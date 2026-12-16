@@ -4,8 +4,6 @@ RaveOS is a web platform for managing an electronic music club's events. It was 
 
 The club used to run its nights through spreadsheets, messages and manual follow-ups. RaveOS replaces that with a single source of truth for events, artists, equipment, bookings and tickets. Its business rules run on the server: artist scheduling conflicts, venue capacity, and equipment stock on a given date.
 
-![Dashboard](docs/screenshots/dashboard.png)
-
 ## Features
 
 **Public portal (raver / artist)**
@@ -76,18 +74,6 @@ scripts/    PowerShell helpers to load .env and start each part
 4. **Log in** with the admin account you set in `.env`. The optional manager and staff demo accounts are configured there too.
 
 **Production build:** `cd backend && ./mvnw -DskipTests package` and `cd frontend && npm run build`.
-
-## Screenshots
-
-| Home | Join a party | Book an artist |
-|------|--------------|----------------|
-| ![](docs/screenshots/home.png) | ![](docs/screenshots/join-party.png) | ![](docs/screenshots/book-artist.png) |
-
-| Events | Calendar | Equipment |
-|--------|----------|-----------|
-| ![](docs/screenshots/events.png) | ![](docs/screenshots/calendar.png) | ![](docs/screenshots/equipment.png) |
-
-You can find more in [`docs/screenshots`](docs/screenshots).
 
 ## Documentation
 
