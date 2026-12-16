@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: raveos
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: ${MONGODB_DATABASE:raveos}
+      auto-index-creation: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+raveos:
+  uploads:
+    dir: ${UPLOAD_DIR:uploads}
+  admin:
+    email: ${ADMIN_EMAIL:admin@raveos.com}
+    password: ${ADMIN_PASSWORD}
+  manager:
+    email: ${MANAGER_EMAIL:}
+    password: ${MANAGER_PASSWORD:}
+  staff:
+    email: ${STAFF_EMAIL:}
+    password: ${STAFF_PASSWORD:}
+  demo:
+    seed: ${SEED_DEMO_DATA:false}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}

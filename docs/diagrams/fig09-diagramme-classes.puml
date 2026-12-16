@@ -1,0 +1,204 @@
+@startuml fig09-diagramme-classes
+' Figure 12 - Diagramme de classes - RaveOS
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam ArrowColor #64748B
+skinparam class {
+  BorderColor #2563EB
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #DBEAFE
+  FontColor #0F172A
+  AttributeFontColor #334155
+}
+skinparam enum {
+  BorderColor #10B981
+  BackgroundColor #F0FDF4
+  FontColor #0F172A
+}
+
+hide methods
+
+class User {
+  - id : String
+  - name : String
+  - email : String {unique}
+  - password : String
+  - role : Role
+  - active : boolean
+  - pendingApproval : boolean
+  - privacyAcceptedAt : Instant
+  - marketingConsent : boolean
+  - deletionRequestedAt : Instant
+  - createdAt : Instant
+}
+
+class Event {
+  - id : String
+  - name : String
+  - location : String
+  - date : LocalDate
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - status : EventStatus
+  - capacity : Integer
+  - theme : String
+  - artistName : String
+  - rules : String
+  - imageUrls : List<String>
+  - equipment : List<EventEquipmentNeed>
+  - earlyBirdPrice : BigDecimal
+  - standardPrice : BigDecimal
+  - vipPrice : BigDecimal
+}
+
+class Artist {
+  - id : String
+  - userId : String
+  - name : String
+  - stageName : String
+  - genre : String
+  - bookingPrice : BigDecimal
+  - imageUrl : String
+  - status : ArtistStatus
+}
+
+class ArtistApplication {
+  - id : String
+  - userId : String
+  - stageName : String
+  - genre : String
+  - bookingPrice : BigDecimal
+  - status : ArtistApplicationStatus
+  - managerMessage : String
+}
+
+class ArtistBookingRequest {
+  - id : String
+  - userId : String
+  - artistId : String
+  - eventType : String
+  - eventDate : LocalDate
+  - quotedPrice : BigDecimal
+  - status : ArtistBookingRequestStatus
+  - managerMessage : String
+}
+
+class EventEquipmentNeed {
+  - equipmentId : String
+  - name : String
+  - quantity : Integer
+}
+
+class Equipment {
+  - id : String
+  - name : String
+  - category : String
+  - quantity : Integer
+  - availableQuantity : Integer
+  - status : EquipmentStatus
+  - imageUrl : String
+}
+
+class Booking {
+  - id : String
+  - eventId : String
+  - artistId : String
+  - bookingDate : LocalDate
+  - status : BookingStatus
+  - amount : BigDecimal
+}
+
+class Ticket {
+  - id : String
+  - eventId : String
+  - customerName : String
+  - customerEmail : String
+  - ticketType : String
+  - price : BigDecimal
+  - status : TicketStatus
+}
+
+class Activity {
+  - id : String
+  - type : String
+  - action : String
+  - title : String
+  - actorId : String
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  STAFF
+  ARTIST
+  USER
+}
+
+enum EventStatus {
+  PLANNED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum ArtistApplicationStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum ArtistBookingRequestStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+}
+
+enum ArtistStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  IN_USE
+  MAINTENANCE
+}
+
+User "1" o-- "0..*" ArtistApplication : dépose >
+User "1" o-- "0..1" Artist : peut devenir >
+Artist "1" o-- "0..*" ArtistBookingRequest : reçoit >
+User "1" o-- "0..*" ArtistBookingRequest : envoie >
+Event "1" *-- "0..*" EventEquipmentNeed : réserve >
+Equipment "1" o-- "0..*" EventEquipmentNeed : est occupé par >
+Event "1" o-- "0..*" Booking : concerne >
+Artist "1" o-- "0..*" Booking : est réservé par >
+Event "1" o-- "0..*" Ticket : émet >
+User "1" o-- "0..*" Activity : déclenche >
+User "1" o-- "0..*" Ticket : achète >
+
+User ..> Role
+Event ..> EventStatus
+ArtistApplication ..> ArtistApplicationStatus
+ArtistBookingRequest ..> ArtistBookingRequestStatus
+Booking ..> BookingStatus
+Ticket ..> TicketStatus
+Artist ..> ArtistStatus
+Equipment ..> EquipmentStatus
+
+@enduml

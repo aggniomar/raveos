@@ -1,0 +1,80 @@
+@startuml fig08c-sequence-demande-artiste
+' Figure 10 - Demande client de réservation d'artiste
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceArrowColor #475569
+skinparam sequenceLifeLineBorderColor #CBD5E1
+skinparam participant {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+  FontColor #0F172A
+}
+skinparam actor {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+}
+
+actor "Raver" as U
+participant "Book an artist" as R
+participant "ArtistBookingRequest\nController" as C
+participant "ArtistBookingRequest\nService" as S
+participant "ArtistRepository" as AR
+database "MongoDB Atlas" as DB
+actor "Artiste ou staff" as M
+
+U -> R : choisit un DJ AVAILABLE
+activate R
+R -> C : POST /api/artist-booking-requests
+activate C
+C -> S : create(requête, principal)
+activate S
+S -> AR : getById(artistId)
+activate AR
+AR -> DB : lecture artists
+activate DB
+DB --> AR : fiche artiste
+deactivate DB
+AR --> S : Artist
+deactivate AR
+
+alt Artiste indisponible ou auto-demande
+  S --> C : 409 / 400
+  C --> R : message d'erreur
+  R --> U : toast d'échec
+else Demande valide
+  S -> DB : insert artist_booking_requests\nstatut PENDING
+  activate DB
+  DB --> S : demande enregistrée
+  deactivate DB
+  S -> S : journalisation ARTIST_REQUEST
+  S --> C : 201 Created
+  C --> R : demande créée
+  R --> U : confirmation + suivi du statut
+end
+deactivate S
+deactivate C
+deactivate R
+
+== Décision ==
+
+M -> R : ouvre la file (inbox artiste\nou Bookings staff)
+activate R
+R -> C : POST /api/.../{id}/confirm|decline
+activate C
+C -> S : decide(id, statut, message)
+activate S
+S -> S : assertCanManage\n(propriétaire ou staff)
+S -> DB : update statut + managerMessage
+activate DB
+DB --> S : demande mise à jour
+deactivate DB
+S --> C : CONFIRMED ou DECLINED
+deactivate S
+C --> R : 200 OK
+R --> U : notification côté raver
+deactivate C
+deactivate R
+
+@enduml

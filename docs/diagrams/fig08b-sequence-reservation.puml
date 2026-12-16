@@ -1,0 +1,87 @@
+@startuml fig08b-sequence-reservation
+' Figure 8 (variante) - Diagramme de séquence : création d'une réservation avec contrôle de conflit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceArrowColor #475569
+skinparam sequenceLifeLineBorderColor #CBD5E1
+skinparam participant {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+  FontColor #0F172A
+}
+skinparam actor {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+}
+skinparam note {
+  BorderColor #F59E0B
+  BackgroundColor #FEF3C7
+}
+
+actor "Manager" as U
+participant "Interface React" as R
+participant "BookingController" as C
+participant "BookingService" as S
+participant "BookingRepository" as BR
+participant "EventRepository" as ER
+database "MongoDB Atlas" as DB
+
+U -> R : remplit le formulaire de réservation
+activate R
+R -> C : POST /api/bookings
+activate C
+C -> C : validation des champs (Bean Validation)
+C -> S : create(requête)
+activate S
+
+S -> ER : findById(eventId)
+activate ER
+ER -> DB : lecture de l'événement
+activate DB
+DB --> ER : document événement
+deactivate DB
+ER --> S : Event
+deactivate ER
+
+S -> BR : réservations existantes de l'artiste
+activate BR
+BR -> DB : lecture de la collection bookings
+activate DB
+DB --> BR : réservations de l'artiste
+deactivate DB
+BR --> S : liste
+deactivate BR
+
+S -> S : comparaison des plages horaires
+
+alt Chevauchement détecté
+  S --> C : 409 Conflit — artiste déjà réservé
+  C --> R : message d'erreur explicite
+  R --> U : affichage de l'erreur
+else Aucun conflit
+  S -> BR : save(réservation)
+  activate BR
+  BR -> DB : insertion du document
+  activate DB
+  DB --> BR : réservation enregistrée
+  deactivate DB
+  BR --> S : Booking
+  deactivate BR
+  S -> S : enregistrement dans l'historique d'activité
+  S --> C : réservation créée
+  C --> R : 201 Created
+  R --> U : confirmation et rafraîchissement de la liste
+end
+deactivate S
+deactivate C
+deactivate R
+
+note over S
+  Règle métier : un artiste ne peut pas
+  être réservé sur deux événements dont
+  les horaires se chevauchent.
+end note
+
+@enduml

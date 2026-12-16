@@ -1,0 +1,118 @@
+@startuml fig07-cas-utilisation
+' Figure 7 - Diagramme de cas d'utilisation - RaveOS
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #64748B
+skinparam actorStyle awesome
+skinparam actor {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+  FontColor #0F172A
+}
+skinparam usecase {
+  BorderColor #CBD5E1
+  BackgroundColor #F8FAFC
+  FontColor #1E293B
+}
+skinparam rectangle {
+  BorderColor #2563EB
+  BackgroundColor #FFFFFF
+  FontColor #0F172A
+  FontStyle bold
+}
+
+left to right direction
+
+actor "Raver\n(USER)" as raver
+actor "Artiste" as artist
+actor "Staff" as staff
+actor "Manager" as manager
+actor "Administrateur" as admin
+
+artist --|> raver
+manager --|> staff
+admin --|> manager
+
+rectangle "Plateforme RaveOS" {
+  usecase "S'inscrire" as UC0
+  usecase "S'authentifier" as UC1
+  usecase "Découvrir le club" as UC2
+  usecase "Rejoindre une soirée" as UC3
+  usecase "Acheter un billet public" as UC4
+  usecase "Demander un artiste" as UC5
+  usecase "Devenir artiste" as UC6
+  usecase "Gérer confidentialité\net compte" as UC7
+
+  usecase "Gérer sa fiche de services" as UC8
+  usecase "Traiter ses demandes clients" as UC9
+
+  usecase "Consulter le tableau de bord" as UC10
+  usecase "Consulter les événements" as UC11
+  usecase "Consulter le calendrier" as UC12
+  usecase "Effectuer une recherche globale" as UC13
+  usecase "Gérer les événements" as UC14
+  usecase "Gérer les artistes" as UC15
+  usecase "Gérer le matériel" as UC16
+  usecase "Gérer les réservations" as UC17
+  usecase "Gérer la billetterie" as UC18
+  usecase "Traiter les demandes artistes" as UC19
+  usecase "Traiter les demandes clients" as UC20
+  usecase "Consulter l'historique" as UC21
+
+  usecase "Gérer les utilisateurs" as UC22
+  usecase "Affecter le matériel\nà un événement" as UC23
+  usecase "Déposer une image" as UC24
+
+  usecase "Vérifier les conflits d'artiste" as UCA
+  usecase "Vérifier la capacité" as UCB
+  usecase "Vérifier la dispo. matériel" as UCC
+}
+
+raver --> UC0
+raver --> UC1
+raver --> UC2
+raver --> UC3
+raver --> UC4
+raver --> UC5
+raver --> UC6
+raver --> UC7
+
+artist --> UC8
+artist --> UC9
+
+staff --> UC1
+staff --> UC10
+staff --> UC11
+staff --> UC12
+staff --> UC13
+staff --> UC17
+staff --> UC18
+staff --> UC19
+staff --> UC20
+
+manager --> UC14
+manager --> UC15
+manager --> UC16
+manager --> UC21
+
+admin --> UC22
+manager --> UC23
+manager --> UC24
+
+UC17 ..> UCA : <<include>>
+UC18 ..> UCB : <<include>>
+UC14 ..> UCB : <<include>>
+UC14 ..> UC23 : <<include>>
+UC23 ..> UCC : <<include>>
+UC4 ..> UCB : <<include>>
+UC3 ..> UC4 : <<include>>
+
+note bottom of UC0
+  Inscription raver : accès immédiat
+  à Discover, Join a party et Book an artist.
+end note
+
+@enduml

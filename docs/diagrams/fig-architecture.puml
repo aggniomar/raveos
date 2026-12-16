@@ -1,0 +1,76 @@
+@startuml fig-architecture
+' Figure 14 - Architecture en couches de RaveOS
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ArrowColor #64748B
+skinparam rectangle {
+  BorderColor #2563EB
+  BackgroundColor #F8FAFC
+  FontColor #0F172A
+}
+skinparam componentStyle rectangle
+skinparam component {
+  BorderColor #CBD5E1
+  BackgroundColor #FFFFFF
+  FontColor #1E293B
+}
+skinparam database {
+  BorderColor #10B981
+  BackgroundColor #F0FDF4
+  FontColor #0F172A
+}
+
+rectangle "Poste client — React 18 / Vite :5173" as client {
+  rectangle "Espace raver / artiste" as pub {
+    component "Discover, Join a party,\nBook an artist" as cui
+    component "Privacy & account" as priv
+  }
+  rectangle "Back-office interne" as back {
+    component "Dashboard, Events,\nArtists, Bookings, Tickets" as bui
+  }
+  component "AuthContext + ToastProvider" as auth
+  component "Routes protégées ROUTE_ROLES" as guard
+  component "Services Axios" as axios
+}
+
+rectangle "API Spring Boot 3 — Java 17 :8080" as server {
+  component "Filtre JWT + Spring Security" as sec
+  component "Auth / Users / Privacy" as c1
+  component "Events / Tickets publics" as c2
+  component "Artist applications\n+ booking requests" as c3
+  component "Bookings / Equipment\n/ Dashboard / Activity" as c4
+  component "Services métier" as svc
+  component "Repositories Spring Data" as repo
+}
+
+database "MongoDB Atlas\nbase « raveos »\n10 collections" as db
+
+cui --> axios
+priv --> axios
+bui --> axios
+auth --> axios
+guard --> cui
+guard --> bui
+axios --> sec : HTTPS / JSON\nAuthorization: Bearer
+sec --> c1
+sec --> c2
+sec --> c3
+sec --> c4
+c1 --> svc
+c2 --> svc
+c3 --> svc
+c4 --> svc
+svc --> repo
+repo --> db
+
+note right of svc
+  Règles : conflits d'artistes,
+  jauge, approbation des comptes
+  internes, propriété des listings
+  ARTIST, consentements RGPD.
+end note
+
+@enduml

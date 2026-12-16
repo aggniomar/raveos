@@ -1,0 +1,40 @@
+package com.raveos.artistrequest.entity;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Document(collection = "artist_booking_requests")
+public class ArtistBookingRequest {
+
+    @Id
+    private String id;
+
+    private String userId;
+    private String customerName;
+    private String contactEmail;
+    private String artistId;
+    private String artistName;
+    private BigDecimal quotedPrice;
+    private String eventType;
+    private LocalDate eventDate;
+    private String location;
+    private Integer expectedGuests;
+    private String description;
+    private ArtistBookingRequestStatus status;
+    private String managerMessage;
+    private boolean notificationRead;
+    private Instant createdAt;
+    private Instant updatedAt;
+}

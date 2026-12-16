@@ -1,0 +1,116 @@
+@startuml fig10-modele-donnees-mongodb
+' Figure 13 - Modèle de données MongoDB - RaveOS
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam ArrowColor #64748B
+skinparam linetype ortho
+
+skinparam class {
+  BorderColor #2563EB
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #DBEAFE
+  FontColor #0F172A
+  FontStyle bold
+  AttributeFontColor #334155
+  StereotypeFontColor #2563EB
+}
+
+hide methods
+hide circle
+
+title Base de données « raveos » — 10 collections
+
+class "users" as users << collection >> {
+  _id : ObjectId
+  name, email unique, password BCrypt
+  role : ADMIN | MANAGER | STAFF | ARTIST | USER
+  active, pendingApproval : Boolean
+  privacyAcceptedAt, marketingConsent
+  deletionRequestedAt, createdAt
+}
+
+class "events" as events << collection >> {
+  _id : ObjectId
+  name, description, location
+  date, startTime, endTime
+  status, capacity, attendance
+  theme, artistName, rules
+  imageUrls : [String]
+  equipment : [{ equipmentId, name, quantity }]
+  earlyBirdPrice, standardPrice, vipPrice
+}
+
+class "artists" as artists << collection >> {
+  _id : ObjectId
+  userId : String — lien compte ARTIST
+  name, stageName, genre
+  bookingPrice : Decimal
+  imageUrl, status, createdAt
+}
+
+class "artist_applications" as apps << collection >> {
+  _id : ObjectId
+  userId, stageName, genre
+  bookingPrice, imageUrl
+  status : PENDING | APPROVED | DECLINED
+  managerMessage, decidedBy
+}
+
+class "artist_booking_requests" as reqs << collection >> {
+  _id : ObjectId
+  userId, artistId
+  eventType, eventDate, location
+  quotedPrice, status
+  managerMessage, notificationRead
+}
+
+class "equipment" as equipment << collection >> {
+  _id : ObjectId
+  name, category
+  quantity, availableQuantity
+  status, description, imageUrl
+}
+
+class "bookings" as bookings << collection >> {
+  _id : ObjectId
+  eventId, artistId
+  bookingDate, status, amount
+}
+
+class "tickets" as tickets << collection >> {
+  _id : ObjectId
+  eventId
+  customerName, customerEmail
+  ticketType : EARLY_BIRD | STANDARD | VIP
+  price, status
+}
+
+class "activities" as activities << collection >> {
+  _id : ObjectId
+  type, action, title
+  actorId, actorName, actorRole
+}
+
+users "1" --> "0..*" apps : userId
+users "1" --> "0..1" artists : userId
+users "1" --> "0..*" reqs : userId
+artists "1" --> "0..*" reqs : artistId
+events "1" --> "0..*" bookings : eventId
+artists "1" --> "0..*" bookings : artistId
+events "1" --> "0..*" tickets : eventId
+events "1" --> "0..*" equipment : equipmentId (occupation)
+users "1" --> "0..*" activities : actorId
+
+note as N1
+  Trois liens métier :
+  bookings = liaison interne événement–artiste
+  artist_booking_requests = demande client
+  event.equipment = occupation datée du matériel
+end note
+
+N1 .. reqs
+
+@enduml

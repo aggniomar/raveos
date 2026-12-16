@@ -1,0 +1,63 @@
+@startuml fig08d-sequence-devenir-artiste
+' Figure 11 - Candidature « Become an artist »
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceArrowColor #475569
+skinparam sequenceLifeLineBorderColor #CBD5E1
+skinparam participant {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+  FontColor #0F172A
+}
+skinparam actor {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+}
+
+actor "Raver (USER)" as U
+participant "Privacy & account" as R
+participant "ArtistApplication\nController" as C
+participant "ArtistApplication\nService" as S
+database "MongoDB Atlas" as DB
+actor "Staff / Manager" as M
+
+U -> R : remplit stage name, genre, tarif
+activate R
+R -> C : POST /api/artist-applications
+activate C
+C -> S : submit(input, principal)
+activate S
+alt Déjà ARTIST ou fiche déjà liée
+  S --> C : 409 — listing déjà existant
+else Candidature acceptée
+  S -> DB : insert artist_applications PENDING
+  activate DB
+  DB --> S : candidature enregistrée
+  deactivate DB
+  S --> C : 201 Created
+end
+deactivate S
+C --> R : résultat
+R --> U : toast de confirmation
+deactivate C
+deactivate R
+
+M -> R : ouvre /artist-applications
+activate R
+R -> C : POST /api/artist-applications/{id}/approve
+activate C
+C -> S : approve(id)
+activate S
+S -> DB : User.role = ARTIST
+S -> DB : insert/update artists\nlié par userId
+S -> DB : application APPROVED
+S --> C : rôle promu
+deactivate S
+C --> R : 200 OK
+R --> U : l'artiste gère désormais\nGET/PUT/DELETE /api/artists/me
+deactivate C
+deactivate R
+
+@enduml

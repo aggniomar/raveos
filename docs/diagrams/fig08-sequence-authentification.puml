@@ -1,0 +1,96 @@
+@startuml fig08-sequence-authentification
+' Figure 8 - Authentification et accès protégé, avec redirection selon le rôle
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceArrowColor #475569
+skinparam sequenceLifeLineBorderColor #CBD5E1
+skinparam participant {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+  FontColor #0F172A
+}
+skinparam actor {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+}
+skinparam note {
+  BorderColor #F59E0B
+  BackgroundColor #FEF3C7
+}
+
+actor "Utilisateur" as U
+participant "Interface React" as R
+participant "JwtAuthenticationFilter" as F
+participant "AuthController" as C
+participant "AuthService" as S
+participant "UserRepository" as Repo
+database "MongoDB Atlas" as DB
+
+== Authentification ==
+
+U -> R : saisit email et mot de passe
+activate R
+R -> C : POST /api/auth/login
+activate C
+C -> S : login(email, motDePasse)
+activate S
+S -> Repo : findByEmail(email)
+activate Repo
+Repo -> DB : requête collection users
+activate DB
+DB --> Repo : document utilisateur
+deactivate DB
+Repo --> S : User
+deactivate Repo
+
+alt Compte interne en attente d'approbation
+  S --> C : 403 — validation administrateur requise
+else Compte désactivé
+  S --> C : 403 — compte désactivé
+else Identifiants valides
+  S -> S : vérification BCrypt
+  S -> S : génération du JWT signé
+  S --> C : jeton + profil (rôle USER, ARTIST,\nSTAFF, MANAGER ou ADMIN)
+end
+deactivate S
+
+C --> R : 200 OK { token, user }
+deactivate C
+R -> R : stocke le jeton (localStorage)
+alt Rôle USER ou ARTIST
+  R --> U : redirection vers /home (Discover)
+else Rôle interne
+  R --> U : redirection vers /dashboard
+end
+deactivate R
+
+== Accès à une ressource protégée ==
+
+U -> R : ouvre une page autorisée
+activate R
+R -> F : GET /api/...\nAuthorization: Bearer <token>
+activate F
+F -> F : valide signature et expiration
+F -> Repo : chargement de l'utilisateur
+
+alt Jeton invalide, expiré, ou compte non autorisé
+  F --> R : 401 / 403
+else Jeton valide et rôle accepté
+  F -> C : requête authentifiée
+  activate C
+  C --> R : 200 OK
+  deactivate C
+end
+deactivate F
+R --> U : affichage de la page
+deactivate R
+
+note over R
+  RoleLanding et ROUTE_ROLES
+  envoient le raver vers Discover
+  et le staff vers le back-office.
+end note
+
+@enduml
