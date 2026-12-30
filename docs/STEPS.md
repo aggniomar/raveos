@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Step 2.1 is done. Next step: 2.2.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 and 2.2 are done. Next step: 2.3.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -211,7 +211,8 @@ Branch `feat/content`. Result: `CONTENT.md`
 - Texts in English and French.
 - **Check:** a list of texts and photos for each public page, with nothing invented about the club.
 
-### 2.2 Front page design `[ ]`
+### 2.2 Front page design `[x]`
+Branch `feat/front-page-design`. Result: `design/front-page.html` and the values in `DESIGN.md`
 - The direction is chosen (D9), so no more choice between 2 or 3. Turn it into one precise front page design, phone first, with the real logo, texts and photos.
 - The next night and the booking button are visible without scrolling. Exact colours, sizes, spacing and glass values go in `DESIGN.md`.
 - Superdesign is optional. Never use paid credits without Omar's yes.

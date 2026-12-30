@@ -39,3 +39,96 @@ The real site uses the real logo, real texts and the club's own photos. Every ex
 - Solid dark background when the browser has no blur or the visitor asks for less transparency.
 - Everything works with the keyboard, with a visible focus.
 - Empty, loading and error states have the same look.
+
+## The front page, exactly
+
+Step 2.2, 30 December 2026. The design is a real page: open `docs/design/front-page.html` in a browser, `front-page-fr.html` for French. The values are in `docs/design/front-page.css`, under the same names as here. Step 2.3 moves them into the site.
+
+The night on it is a sample. To see the other states, add `?state=empty`, `?state=loading` or `?state=error` to the address.
+
+### Order of the page
+
+| Part | Phone | Desktop (from 800 px) |
+|---|---|---|
+| Header, always visible | Logo, Menu | Logo, Nights and Artists, EN / FR, Sign in |
+| First screen | Photo, name, slogan, next night with Reserve | The same. The night is in two columns, and in one single row from 1100 px |
+| United by the beat | Text, then photo | Side by side |
+| What we stand for | 3 rows | 3 columns |
+| What we do | Photo, then 8 rows | Title and photo stay in place on the left, rows on the right |
+| Planning your own night? | Full-width photo with one glass panel | The same, panel at the bottom left |
+| The team | 2 columns | 4 columns |
+| Questions | Rows that open | Title on the left, rows on the right |
+| Footer | Logo, then links | One row |
+
+Reserve is the only white button of the page.
+
+### Colours
+
+| Name | Value | Use |
+|---|---|---|
+| `--black` | `#050505` | Page background, text on a white button |
+| `--solid` | `#1c1c1c` | Replaces the glass when there is no blur |
+| `--white` | `#ffffff` | Main button, titles on glass, focus outline |
+| `--text` | `#f5f5f5` | Titles and main text |
+| `--muted` | `#b8b8b8` | Longer text on black. Never on glass |
+| `--on-glass` | `#ececec` | Text on glass |
+| `--line` | white at 16% | Lines between rows |
+| `--control-line` | white at 55% | Border of an outlined button |
+| Main button, mouse over | `#d9d9d9` | |
+
+### Glass
+
+| Name | Value |
+|---|---|
+| `--glass-tint` | Gradient at 135 degrees, white 18% to white 7% |
+| `--glass-dark` | `rgba(16, 16, 16, 0.5)`, under the tint |
+| `--glass-filter` | `blur(22px) brightness(0.5)` |
+| `--glass-line` | Border of 1 px, white at 28% |
+| Corners | 20 px |
+
+These values keep `--on-glass` at 4.67 to 1 and white at 5.51 to 1 even over a completely white photo. If one changes, calculate again.
+
+### Photos
+
+- Every photo: `grayscale(1) contrast(1.4) brightness(0.85)`.
+- First screen: black from the bottom up to half the height, plus a second shade that starts 160 px above the title and reaches black at 64%. The second one follows the title, so the title stays readable on every screen.
+- Corners of 12 px, except the two full-width photos. Portraits 4:5, equipment photo 4:3.
+
+### Type
+
+Inter, with its large-size shapes (`opsz` 14 to 32). Weights 400, 500 and 600.
+
+| Name | Size | Weight | Line | Letter spacing | Use |
+|---|---|---|---|---|---|
+| `--t-hero` | Smallest of 15.2vw, 20svh, 176 px | 600 | 0.88 | -0.055em | The name, in capitals |
+| `--t-title` | 40 to 80 px (6vw) | 500 | 1 | -0.045em | Title of a part |
+| Title of the glass panel | 36 to 56 px (4vw) | 500 | 1 | -0.045em | |
+| `--t-sub` | 20 to 26 px (2vw) | 500, 600 on the night | 1.2 to 1.25 | -0.02em | Row titles, questions, night |
+| `--t-lead` | 18 to 24 px (1.7vw) | 400 | 1.45 to 1.55 | 0 | Slogan, short introductions |
+| `--t-body` | 16 px | 400 | 1.55 | 0 | Text, buttons, links |
+| `--t-small` | 14 px | 400 | 1.4 to 1.55 | 0 | Labels, roles |
+
+### Spacing and sizes
+
+| Name | Value |
+|---|---|
+| `--space-1` to `--space-8` | 4, 8, 12, 16, 24, 32, 48, 72 px |
+| `--gutter`, side of the page | 16 to 56 px (4vw) |
+| `--section`, above and below a part | 80 to 160 px (11vw) |
+| `--max`, content width | 1360 px |
+| Header | 60 px high, 12 px from the top |
+| Button | 48 px high, full pill, 24 px at the sides, weight 500 |
+| The two buttons of the night on a phone | 12 px at the sides, 15 px text |
+| Night panel, inside | 16 px on a phone, 24 px on desktop |
+| Smallest area to touch | 44 x 44 px |
+| Row of a question | 72 px high |
+
+### Movement and focus
+
+- Only colours and opacity change, in 180 ms. The phone menu fades in. Nothing moves.
+- No transition or animation when the visitor asks for reduced motion.
+- Focus: white outline of 2 px, 3 px away from the control.
+
+### Logo
+
+`frontend/public/logo-white.webp`, made from the club's logo, for dark pages. Width 112 px in the header, 160 px in the footer.
