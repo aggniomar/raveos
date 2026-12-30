@@ -43,7 +43,7 @@ export function signIn(user) {
 }
 
 export function open(path) {
-  render(
+  return render(
     <MemoryRouter initialEntries={[path]}>
       <LanguageProvider>
         <AuthProvider>

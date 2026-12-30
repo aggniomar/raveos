@@ -36,9 +36,8 @@ test("the dashboard explains itself when there is no data", async () => {
   open("/dashboard");
 
   expect(await screen.findByText("No revenue yet.")).toBeInTheDocument();
-  expect(screen.getByText("No events yet.")).toBeInTheDocument();
+  expect(screen.getByText("No nights yet.")).toBeInTheDocument();
   expect(screen.getByText("No bookings yet.")).toBeInTheDocument();
-  expect(document.querySelector("canvas")).toBeNull();
 });
 
 test("an artist application starts without an invented price", async () => {
@@ -47,4 +46,31 @@ test("an artist application starts without an invented price", async () => {
 
   await userEvent.click(await screen.findByRole("button", { name: "Apply" }));
   expect(document.querySelector("input[name=bookingPrice]")).toHaveValue(null);
+});
+
+test("the dashboard of an administrator has every number, and staff do not see the money", async () => {
+  const stats = {
+    revenue: 86500, upcomingEvents: 4, totalBookings: 1, totalEvents: 2, attendance: 265, totalArtists: 3, totalEquipment: 5,
+    totalUsers: 128, eventsByStatus: { PLANNED: 2 }, bookingsByStatus: { PENDING: 1 },
+    eventsPerMonth: [{ label: "Dec 2026", value: 2 }], revenuePerMonth: [{ label: "Dec 2026", value: 86500 }],
+    attendanceByEvent: [{ label: "Closing", value: 265 }],
+    recentActivity: [{ type: "EVENT", title: "Opening", status: "CONFIRMED", at: "2026-12-30T10:00:00Z" }],
+  };
+  signIn(PEOPLE.ADMIN);
+  answers["get /dashboard/stats"] = stats;
+  answers["get /bookings"] = [{ id: "b1", event: NIGHT, artist: { stageName: "DJ Noor" }, bookingDate: "2099-01-10", amount: 2000, status: "PENDING" }];
+  const { unmount } = open("/dashboard");
+
+  expect(await screen.findAllByText("86,500 DH")).toHaveLength(2);
+  expect(screen.getByText("Dec 2026")).toBeInTheDocument();
+  expect(screen.getByText("DJ Noor, 10 January 2099, 2,000 DH")).toBeInTheDocument();
+  expect(within(screen.getByRole("navigation", { name: "Quick actions" })).getAllByRole("link")).toHaveLength(5);
+  unmount();
+
+  signIn(PEOPLE.STAFF);
+  answers["get /dashboard/stats"] = { ...stats, revenue: 0, totalUsers: 0, revenuePerMonth: [] };
+  open("/dashboard");
+  expect(await screen.findByRole("heading", { name: "Nights by month" })).toBeInTheDocument();
+  expect(screen.queryByText("Revenue")).toBeNull();
+  expect(within(screen.getByRole("navigation", { name: "Quick actions" })).getAllByRole("link")).toHaveLength(2);
 });
