@@ -196,8 +196,7 @@ textarea {
   letter-spacing: -0.02em;
 }
 
-.brand-logo-sidebar,
-.brand-logo-auth {
+.brand-logo-sidebar {
   flex-direction: column;
   align-items: stretch;
   overflow: hidden;
@@ -214,19 +213,9 @@ textarea {
   padding: 10px 12px 4px;
 }
 
-.brand-logo-sidebar .brand-logo-copy,
-.brand-logo-auth .brand-logo-copy {
+.brand-logo-sidebar .brand-logo-copy {
   padding: 0 10px 10px;
   background: #fff;
-}
-
-.brand-logo-auth {
-  margin-bottom: 18px;
-  border-radius: 10px;
-}
-
-.brand-logo-auth img {
-  padding: 16px 18px 8px;
 }
 
 .brand-logo-hero img {
@@ -1493,77 +1482,6 @@ input[readonly] {
   text-transform: uppercase;
 }
 
-.privacy-shell {
-  min-height: 100vh;
-  padding: 22px;
-  background: #f3f3f1;
-}
-
-.privacy-header {
-  max-width: 900px;
-  margin: 0 auto 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.privacy-header .brand,
-.privacy-header .brand-logo-link {
-  width: auto;
-  color: inherit;
-}
-
-.privacy-document {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 48px 58px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: var(--shadow);
-}
-
-.privacy-document h1 {
-  margin: 7px 0 12px;
-  color: var(--heading);
-  font-size: clamp(30px, 5vw, 46px);
-  line-height: 1.08;
-}
-
-.privacy-lead {
-  max-width: 680px;
-  color: #5f5f5b;
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.privacy-date {
-  margin-bottom: 35px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.privacy-document section {
-  padding: 24px 0;
-  border-top: 1px solid var(--border);
-}
-
-.privacy-document h2 {
-  margin: 0 0 10px;
-  font-size: 17px;
-}
-
-.privacy-document section p,
-.privacy-document li {
-  color: #5f5f5b;
-  line-height: 1.7;
-}
-
-.privacy-document ul {
-  padding-left: 20px;
-}
-
 body[data-density="comfortable"] .content {
   padding: 30px 28px 38px;
 }
@@ -1661,14 +1579,6 @@ body[data-reduced-motion="true"] *::after {
   .dashboard-welcome {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .privacy-shell {
-    padding: 10px;
-  }
-
-  .privacy-document {
-    padding: 30px 22px;
   }
 }
 

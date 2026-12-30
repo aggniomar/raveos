@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.4 are done. Next step: 2.5.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.5 are done. Next step: 2.6.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -228,7 +228,8 @@ Branch `feat/front-page`. Result: `frontend/src/pages/customer/FrontPage.jsx`
 - Build the chosen direction. Compress the 9 MB of images and split the 580 kB JavaScript file.
 - **Check (approved in advance):** compare it with `DESIGN.md` on phone and desktop, then the other pages can start.
 
-### 2.5 Public pages `[ ]`
+### 2.5 Public pages `[x]`
+Branches, in merge order: `feat/nights-and-reserve`, `feat/reservation-saved`, `feat/artists-page`, `feat/login-register`, `feat/account-page`, `feat/privacy-policy`
 One pull request each: event and booking, reservation confirmed, artists and artist request, login and register, account, privacy policy (new form, WhatsApp and image host included, #25).
 
 ### 2.6 Back office `[ ]`
