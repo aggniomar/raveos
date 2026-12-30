@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
+import fr from "../content/fr.json";
 import api from "../services/api.js";
 import { PEOPLE, answers, lastParams, open, pageOf, sent, signIn } from "../test/app.jsx";
 
@@ -41,14 +42,52 @@ async function fillForm() {
 
 const confirmButton = () => screen.findByRole("button", { name: "Confirm on WhatsApp" });
 
-test("a visitor goes from the event to the form with the chosen type", async () => {
+test("a visitor goes from the list to the form and sees the total", async () => {
   open("/join-party");
-  await userEvent.click(await screen.findByRole("button", { name: "More details" }));
-  await userEvent.click(await screen.findByRole("button", { name: /^VIP/ }));
-  await userEvent.click(screen.getByRole("link", { name: "Reserve VIP" }));
+  await userEvent.click(await screen.findByRole("link", { name: "Reserve: Night" }));
 
-  expect(await screen.findByRole("radio", { name: /VIP.*Free/ })).toBeChecked();
+  expect(await screen.findByRole("heading", { level: 1, name: "Night" })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: /Standard.*150 DH/ })).toBeChecked();
   expect(screen.queryByRole("radio", { name: /Early bird/ })).toBeNull();
+  await userEvent.click(screen.getByRole("radio", { name: /VIP.*Free/ }));
+  await userEvent.selectOptions(screen.getByLabelText("Number of tickets"), "3");
+  const night = screen.getByRole("complementary", { name: "Night" });
+  expect(night).toHaveTextContent("3 x VIP");
+  expect(night).toHaveTextContent("0 DH");
+});
+
+test("a link can choose the type of ticket", async () => {
+  open("/reserve/e1?type=VIP");
+
+  expect(await screen.findByRole("radio", { name: /VIP/ })).toBeChecked();
+});
+
+test("a night can be read and reserved in French", async () => {
+  localStorage.setItem("raveos_language", "fr");
+  open("/reserve/e1");
+
+  expect(await screen.findByText("Samedi 10 janvier, 22:00")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: fr.reserve.toSummary }));
+  expect(screen.getByText(fr.reserve.nameError)).toBeInTheDocument();
+  expect(screen.getByLabelText(fr.reserve.phone)).toBeInvalid();
+});
+
+test("a night that cannot be loaded can be tried again, an unknown one cannot", async () => {
+  answers["get /events/public/e1"] = { status: 503 };
+  open("/reserve/e1");
+  expect(await screen.findByRole("alert")).toHaveTextContent("This night could not be loaded.");
+  answers["get /events/public/e1"] = NIGHT;
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByLabelText("Name")).toBeInTheDocument();
+});
+
+test("an unknown night leads to the others", async () => {
+  answers["get /events/public/e1"] = { status: 404, message: "Event not found" };
+  open("/reserve/e1");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Event not found");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(screen.getByRole("link", { name: "See the nights" })).toHaveAttribute("href", "/join-party");
 });
 
 test("a visitor reserves, WhatsApp opens and the reference stays", async () => {
@@ -80,7 +119,7 @@ test("nothing is sent before the privacy policy is accepted", async () => {
   await userEvent.type(screen.getByLabelText("Phone"), "0612345678");
   await userEvent.click(screen.getByRole("button", { name: "See the summary" }));
 
-  expect(await screen.findByText("Please accept the privacy policy")).toBeInTheDocument();
+  expect(await screen.findByText("Accept the privacy policy to continue")).toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Summary" })).toBeNull();
 });
 
@@ -150,9 +189,9 @@ test("the reservation page without a reservation leads to the events", async () 
 });
 
 test.each([
-  ["sold out", { soldOut: true }, "Sold out"],
+  ["sold out", { soldOut: true }, "This night is sold out."],
   ["without prices", { standardPrice: null, vipPrice: null }, "Tickets are not on sale yet."],
-  ["over", { date: "2020-01-10" }, "This event is over."],
+  ["over", { date: "2020-01-10" }, "This night is over."],
 ])("an event that is %s has no form", async (_, change, text) => {
   answers["get /events/public/e1"] = { ...NIGHT, ...change };
   open("/reserve/e1");

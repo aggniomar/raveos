@@ -46,7 +46,7 @@ test("signing in saves the session and leaves the login page", async () => {
 
 test.each([
   ["/", "Rave Club Morocco"],
-  ["/join-party", /join a party/i],
+  ["/join-party", "Nights"],
   ["/book-artist", /book a dj/i],
 ])("a visitor can open %s without an account", async (path, title) => {
   open(path);
@@ -193,30 +193,6 @@ test("a price left empty in the event form is sent empty", async () => {
     const call = api.defaults.adapter.mock.calls.map(([config]) => config).find((config) => config.method === "put");
     expect(JSON.parse(call.data)).toMatchObject({ earlyBirdPrice: null, standardPrice: 150, vipPrice: 0 });
   });
-});
-
-test("a visitor sees only the ticket types that are on sale", async () => {
-  answers["get /events/public"] = [NIGHT];
-  answers["get /events/public/e1"] = NIGHT;
-  open("/join-party");
-
-  await userEvent.click(await screen.findByRole("button", { name: "More details" }));
-
-  expect(await screen.findByRole("button", { name: /^Standard.*150 DH/ })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /^VIP.*Free/ })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /^Early bird/ })).toBeNull();
-});
-
-test("an event without prices cannot be booked", async () => {
-  const unpriced = { ...NIGHT, standardPrice: null, vipPrice: null };
-  answers["get /events/public"] = [unpriced];
-  answers["get /events/public/e1"] = unpriced;
-  open("/join-party");
-
-  await userEvent.click(await screen.findByRole("button", { name: "More details" }));
-
-  expect(await screen.findByRole("heading", { name: "Book a ticket" })).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: /^Reserve/ })).toBeNull();
 });
 
 test("cancelling a night from its form asks first", async () => {

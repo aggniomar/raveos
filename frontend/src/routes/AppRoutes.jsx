@@ -4,6 +4,7 @@ import AppLayout from "../components/AppLayout.jsx";
 import Loading from "../components/Loading.jsx";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
 import RoleLanding from "../components/RoleLanding.jsx";
+import SiteLayout from "../components/SiteLayout.jsx";
 import FrontPage from "../pages/customer/FrontPage.jsx";
 import { ROUTE_ROLES } from "./access.js";
 
@@ -22,7 +23,7 @@ const Equipment = lazy(() => import("../pages/equipment/Equipment.jsx"));
 const Bookings = lazy(() => import("../pages/bookings/Bookings.jsx"));
 const Tickets = lazy(() => import("../pages/tickets/Tickets.jsx"));
 const BookArtist = lazy(() => import("../pages/customer/BookArtist.jsx"));
-const JoinParty = lazy(() => import("../pages/customer/JoinParty.jsx"));
+const Nights = lazy(() => import("../pages/customer/Nights.jsx"));
 const Reserve = lazy(() => import("../pages/customer/Reserve.jsx"));
 const ReservationSaved = lazy(() => import("../pages/customer/ReservationSaved.jsx"));
 const Reservations = lazy(() => import("../pages/reservations/Reservations.jsx"));
@@ -39,10 +40,12 @@ export default function AppRoutes() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route element={<SiteLayout />}>
+          <Route path="/join-party" element={<Nights />} />
+          <Route path="/reserve/:eventId" element={<Reserve />} />
+        </Route>
         <Route element={<AppLayout />}>
           <Route path="/book-artist" element={<BookArtist />} />
-          <Route path="/join-party" element={<JoinParty />} />
-          <Route path="/reserve/:eventId" element={<Reserve />} />
           <Route path="/reservation" element={<ReservationSaved />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/unauthorized" element={<Unauthorized />} />

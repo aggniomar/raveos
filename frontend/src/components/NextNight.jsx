@@ -4,7 +4,7 @@ import { INSTAGRAM } from "../data/club.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { listPublicEvents } from "../services/artistBookingRequestService.js";
 import { eventSlot } from "../utils/clubTime.js";
-import { typesOnSale } from "../utils/ticketTypes.js";
+import { canReserve } from "../utils/ticketTypes.js";
 
 const startsAt = (night) => eventSlot(night).startsAt;
 
@@ -58,7 +58,6 @@ export default function NextNight() {
 
 function Night({ night }) {
   const { t, formatNight, fromPrice } = useLanguage();
-  const canReserve = !night.soldOut && typesOnSale(night).length > 0;
 
   return (
     <div className="night-state night-ready">
@@ -72,7 +71,7 @@ function Night({ night }) {
       </div>
       <p className="night-price">{night.soldOut ? t("nights.soldOut") : fromPrice(night)}</p>
       <div className="night-actions">
-        {canReserve && <Link className="button button-main" to={`/reserve/${night.id}`}>{t("home.reserve")}</Link>}
+        {canReserve(night) && <Link className="button button-main" to={`/reserve/${night.id}`}>{t("home.reserve")}</Link>}
         <Link className="button" to="/join-party">{t("home.allNights")}</Link>
       </div>
     </div>

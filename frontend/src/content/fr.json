@@ -318,6 +318,7 @@
     "mixer": "Une main sur un contrôleur DJ",
     "decks": "Une main sur une table de mixage, en plein air",
     "stageGear": "Des enceintes et des caisses de matériel derrière une scène",
-    "portrait": "Portrait de {name}"
+    "portrait": "Portrait de {name}",
+    "night": "Photo de la soirée {name}"
   }
 }
