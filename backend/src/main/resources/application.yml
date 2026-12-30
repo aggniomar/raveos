@@ -4,14 +4,19 @@ server:
 spring:
   application:
     name: raveos
+  jackson:
+    deserialization:
+      # A missing true/false field means false.
+      fail-on-null-for-primitives: false
   servlet:
     multipart:
       max-file-size: 5MB
       max-request-size: 20MB
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: ${MONGODB_DATABASE:raveos}
   data:
     mongodb:
-      uri: ${MONGODB_URI}
-      database: ${MONGODB_DATABASE:raveos}
       auto-index-creation: true
 
 jwt:

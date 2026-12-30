@@ -30,3 +30,4 @@ jobs:
       # Step 1.3 lowers this to "high" and includes the development tools.
       - run: npm audit --omit=dev --audit-level=critical
         working-directory: frontend
+      - run: docker run --rm -v "$PWD/backend:/src" ghcr.io/google/osv-scanner:v2.8.1 scan source --lockfile=/src/pom.xml --config=/src/osv-scanner.toml

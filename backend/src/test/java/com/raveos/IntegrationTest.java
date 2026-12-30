@@ -57,9 +57,9 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void settings(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.mongodb.uri",
+        registry.add("spring.mongodb.uri",
                 () -> "mongodb://" + MONGO.getHost() + ":" + MONGO.getMappedPort(27017));
-        registry.add("spring.data.mongodb.database", () -> "raveos_test");
+        registry.add("spring.mongodb.database", () -> "raveos_test");
         registry.add("jwt.secret", () -> "only-for-tests-only-for-tests-only-for-tests");
         registry.add("raveos.admin.email", () -> "first-admin@test.local");
         registry.add("raveos.admin.password", () -> PASSWORD);

@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "GHSA-j78m-9g88-c867"
+ignoreUntil = 2027-03-31
+reason = "Only affects encrypted tokens (JWE). RaveOS only accepts signed tokens. No fixed version exists yet."
