@@ -59,3 +59,21 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 **Morocco changed its clock.** Since 20 September 2026, Morocco is on GMT all year. The Java on this PC (17.0.20.1) was released before that and is one hour ahead. `ClubTime.java` detects an outdated Java and corrects it, so the application is right either way.
 
 **Dates could move by one day.** Dates were saved using the computer's own time zone. A night saved on this PC on 12 March was stored as "11 March, 23:00 GMT", and a server on GMT, such as Azure, would have shown 11 March. Dates are now saved in GMT, and the older records are still read on the right day.
+
+## Security, login and uploads (step 1.5)
+
+| Before | Now |
+|---|---|
+| An old or broken token gave an error, and the site stayed half signed in | 401 "Please sign in again", and the site signs out cleanly |
+| The login message told strangers whether an account existed | Always "Invalid email or password" |
+| Unlimited password attempts | Limited. The visitor can try again later |
+| A stolen token worked until it expired, even after a new password | It stops at once |
+| Events and artists needed an account | Open to everyone, with public information only |
+| Anyone could create a pending STAFF account | That route is gone |
+| Any signed-in user could upload, and the browser said what the file was | Administrators, managers and artists only, and the server checks the file itself |
+
+**Why a version number in the token.** The server does not keep a list of tokens. It compares the number in the token with the one in the account. Raising the account's number refuses all older tokens, with nothing to clean up.
+
+**Artist applications have no photo any more.** Someone who applies is not an artist yet, so they cannot upload. They add the photo after approval.
+
+**Why Cloudinary online.** Free hosts erase their disk at each restart. The code is tested with a fake server. It has never spoken to the real Cloudinary: that needs an account, in Part 3.

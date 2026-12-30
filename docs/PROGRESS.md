@@ -73,3 +73,20 @@ Add only. Never delete an older entry.
   - Title: Accept nights that end after midnight
   - Text: An end time earlier than the start now means the next day, everywhere: artist clashes, equipment, dashboard and the public list. Uses one Morocco clock and saves dates in GMT, so they cannot move by a day on another server. Tested: 57 backend and 22 frontend tests, and the form in a browser.
 - Next: step 1.5.
+
+## 2026-12-30 16:44 | Part 1, step 1.5 Security, login and uploads
+- Pull requests #1 to #4 are merged: `main` holds steps 1.1 to 1.4.
+- Done: every point of step 1.5. What changed is in `EXPLANATION.md`, how it works in `ARCHITECTURE.md`.
+- Tests: 133 backend, 31 frontend, all pass. Lint has no error (the 14 old warnings remain) and the build works. GitHub checks are green for `fix/auth`.
+- Checked on the running application, local database: public pages without login, a visitor sent to login and then back to the page they wanted, the artist form without photo, a real picture accepted, a fake one refused, a customer refused. After an administrator reset the password, the open session ended and the site signed out.
+- Not checked: the real Cloudinary (needs an account, Part 3), and the change password form by hand in the browser.
+- **Git:** `fix/auth` is pushed. `fix/uploads` is committed on the PC but was not pushed when this was written. Push it before opening pull request 7.
+- Left in the local test database only: the account `check15@example.test`, and two tiny test pictures in `backend/uploads`. Safe to delete.
+- New settings: `UPLOAD_STORAGE` and `CLOUDINARY_*`, in `.env.example`.
+- Good to know: people signed in before this version must sign in once more.
+- Tip: `mvnw test -DforkCount=4 -DreuseForks=true` runs the backend tests in about 30 seconds. Docker must be running.
+- The design for steps 1.6 to 1.9 is now written under each step in `STEPS.md`.
+- Question for Omar, not decided: put a private trial online with fake data (3.1 to 3.4) before Part 2, then the front end, then the public launch. Hosting problems would show up earlier. `STEPS.md` keeps the current order until Omar says yes.
+- Pull request 6: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...fix/auth?quick_pull=1&title=Secure%20sessions%20and%20login%2C%20open%20the%20public%20pages&body=Old%20or%20invalid%20tokens%20now%20sign%20the%20user%20out%20cleanly%2C%20and%20a%20password%20change%20or%20deactivation%20ends%20every%20open%20session.%20Login%20attempts%20are%20limited%20and%20the%20message%20is%20always%20the%20same.%20Visitors%20can%20see%20events%20and%20artists%20without%20an%20account%2C%20with%20public%20information%20only.%20The%20open%20staff%20sign-up%20route%20is%20removed.%20Adds%20a%20change%20password%20form%20and%20a%20test%20for%20every%20route%20and%20role.%20Tested%3A%20122%20backend%20and%2031%20frontend%20tests%2C%20and%20the%20pages%20in%20a%20browser.)
+- Pull request 7, after number 6 and after the push: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...fix/uploads?quick_pull=1&title=Check%20uploaded%20pictures%20and%20prepare%20online%20storage&body=Only%20administrators%2C%20managers%20and%20artists%20can%20upload%2C%2040%20pictures%20per%20hour.%20The%20server%20checks%20the%20real%20content%20of%20the%20file.%20Pictures%20are%20kept%20on%20the%20disk%20for%20development%20and%20can%20go%20to%20Cloudinary%20online%20with%20a%20setting.%20The%20artist%20application%20no%20longer%20asks%20for%20a%20photo%3A%20it%20is%20added%20after%20approval.%20Tested%3A%20133%20backend%20and%2031%20frontend%20tests%2C%20and%20uploads%20on%20the%20running%20application.)
+- Next: step 1.6, on a new branch `fix/personal-data` started from `fix/uploads`.

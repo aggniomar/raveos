@@ -1,5 +1,6 @@
 package com.raveos.upload.controller;
 
+import com.raveos.security.UserPrincipal;
 import com.raveos.upload.dto.UploadResponse;
 import com.raveos.upload.service.UploadService;
 import org.springframework.core.io.Resource;
@@ -7,6 +8,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,8 +32,11 @@ public class UploadController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public UploadResponse upload(@RequestParam("file") MultipartFile file) {
-        return uploadService.store(file);
+    public UploadResponse upload(
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return uploadService.store(file, principal.getId());
     }
 
     @GetMapping("/{filename:.+}")

@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/uploads/**", "/api/events/public",
                                 "/api/events/public/**", "/api/artists/available").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/uploads").hasAnyRole("ADMIN", "MANAGER", "ARTIST")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/activities/**").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.POST, "/api/tickets/public")

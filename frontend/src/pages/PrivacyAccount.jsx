@@ -18,7 +18,6 @@ import {
 } from "../services/artistApplicationService.js";
 import { getErrorMessage } from "../services/api.js";
 import { me } from "../services/authService.js";
-import ImageUpload from "../components/ImageUpload.jsx";
 
 const ARTIST_RULES = [
   "You confirm that the information you submit is accurate and that you are available for private bookings in Morocco.",
@@ -45,8 +44,6 @@ export default function PrivacyAccount() {
     register: registerApply,
     handleSubmit: handleApplySubmit,
     reset: resetApply,
-    setValue: setApplyValue,
-    watch: watchApply,
     formState: { errors: applyErrors, isSubmitting: applying },
   } = useForm({
     defaultValues: {
@@ -54,7 +51,6 @@ export default function PrivacyAccount() {
       genre: "",
       phone: "",
       bookingPrice: 500,
-      imageUrl: "",
       description: "",
       acceptedRules: false,
     },
@@ -133,7 +129,6 @@ export default function PrivacyAccount() {
       genre: "",
       phone: "",
       bookingPrice: 500,
-      imageUrl: "",
       description: "",
       acceptedRules: false,
     });
@@ -243,7 +238,7 @@ export default function PrivacyAccount() {
             ) : (
               <div className="privacy-action-block">
                 <strong>Join the roster</strong>
-                <small>Staff (admin, manager or staff) must approve your application before you go live.</small>
+                <small>Staff (admin, manager or staff) must approve your application before you go live. You add your photo after that.</small>
                 <button className="btn" type="button" onClick={openApply}>Become an artist</button>
               </div>
             )}
@@ -309,14 +304,6 @@ export default function PrivacyAccount() {
             <div className="field">
               <label>Starting booking price (€)</label>
               <input type="number" min="0" step="0.01" {...registerApply("bookingPrice", { required: true })} />
-            </div>
-            <div className="field full">
-              <label>Portrait image</label>
-              <input type="hidden" {...registerApply("imageUrl")} />
-              <ImageUpload
-                value={watchApply("imageUrl")}
-                onChange={(url) => setApplyValue("imageUrl", url, { shouldDirty: true })}
-              />
             </div>
             <div className="field full">
               <label>Describe your services</label>

@@ -7,7 +7,7 @@ Status: target approved on 30 December 2026, not built yet. "Today" describes th
 ```text
 Browser (React 18, Vite)  --/api, JWT-->  Spring Boot 4.2, Java 17  -->  MongoDB Atlas "raveos" (live)
                                                |
-                                               +--> images on the server's disk
+                                               +--> images: disk (development) or Cloudinary (online)
 ```
 
 One backend package per feature: event, ticket, booking, artist, artistrequest, artistapplication, equipment, user, upload, dashboard, activity.
@@ -35,6 +35,17 @@ Azure Container Apps (one image: site + API)  -->  MongoDB Atlas Free
 | STAFF | Back office: reservations and door. Reads events, artists, equipment |
 | MANAGER | Plus edits events, artists, equipment. Sees activity |
 | ADMIN | Plus users |
+
+Visitors can read events and artists since step 1.5. Reserving comes in step 1.8. `SecurityConfig.java` holds the rules, and `AccessRulesTest` tries every route with every role. A new route without a rule makes the test fail.
+
+## Login and uploads
+
+Built in step 1.5.
+
+- The login token holds the account id and a version number. Changing or resetting a password, or deactivating an account, raises the version, so older tokens stop working.
+- Limits are counted in MongoDB (`rate_limits`, erased automatically), so they survive a restart: 10 logins per 15 minutes for one email and address, 100 for one address, 20 sign-ups per hour per address, 40 pictures per hour per user. Later steps reuse `RateLimiter.java`.
+- Public pages get `PublicEventResponse` and `ArtistPublicResponse`, never the full record.
+- `ImageStorage` has two versions, chosen by `UPLOAD_STORAGE`: `disk` or `cloudinary`. The type of a picture is read from its content.
 
 ## Reservation
 

@@ -63,7 +63,7 @@ public abstract class IntegrationTest {
     @Autowired
     private JwtService jwtService;
 
-    private MockMvc mvc;
+    protected MockMvc mvc;
     // Hashing is slow on purpose, so the tests do it once.
     private static String passwordHash;
 
@@ -72,6 +72,7 @@ public abstract class IntegrationTest {
         registry.add("spring.mongodb.uri",
                 () -> "mongodb://" + MONGO.getHost() + ":" + MONGO.getMappedPort(27017));
         registry.add("spring.mongodb.database", () -> "raveos_test");
+        registry.add("raveos.uploads.dir", () -> "target/test-uploads");
         registry.add("jwt.secret", () -> SECRET);
         registry.add("raveos.admin.email", () -> "first-admin@test.local");
         registry.add("raveos.admin.password", () -> PASSWORD);
