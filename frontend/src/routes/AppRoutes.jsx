@@ -53,6 +53,7 @@ export default function AppRoutes() {
         </Route>
         <Route element={<OfficeLayout />}>
           <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/reservations" element={<Reservations />} />
             <Route path="/tickets" element={<Tickets />} />
           </Route>
@@ -60,7 +61,6 @@ export default function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route element={<ProtectedRoute />}>
             <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
-              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/events" element={<Events />} />
               <Route path="/calendar" element={<EventCalendar />} />
               <Route path="/artists" element={<Artists />} />

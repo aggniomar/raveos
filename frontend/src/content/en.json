@@ -511,5 +511,52 @@
     "cancelAction": "Cancel the ticket",
     "cancelled": "The ticket is cancelled.",
     "cancelError": "The ticket could not be cancelled. Please try again."
+  },
+  "eventStatus": {
+    "PLANNED": "Planned",
+    "CONFIRMED": "Confirmed",
+    "COMPLETED": "Done",
+    "CANCELLED": "Cancelled"
+  },
+  "activityType": {
+    "EVENT": "Night",
+    "BOOKING": "Artist booking",
+    "TICKET": "Ticket",
+    "ARTIST": "Artist",
+    "ARTIST_APPLICATION": "Application",
+    "ARTIST_REQUEST": "Artist request",
+    "EQUIPMENT": "Equipment",
+    "USER": "Account"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {name}.",
+    "revenue": "Revenue",
+    "revenueHelp": "Confirmed and done artist bookings",
+    "upcoming": "Upcoming nights",
+    "upcomingHelp": "From today, without the cancelled ones",
+    "attendance": "Attendance",
+    "attendanceHelp": "Written on each night when it is over",
+    "allNights": "All nights",
+    "quickActions": "Quick actions",
+    "newNight": "New night",
+    "newArtist": "New artist",
+    "newBooking": "New artist booking",
+    "newEquipment": "New equipment",
+    "revenueByMonth": "Revenue by month",
+    "nightsByMonth": "Nights by month",
+    "nightsByStatus": "Nights by status",
+    "bookingsByStatus": "Artist bookings by status",
+    "attendanceByNight": "Attendance by night",
+    "recentBookings": "Recent artist bookings",
+    "recentActivity": "Recent activity",
+    "seeAll": "See all",
+    "export": "Download (CSV)",
+    "noRevenue": "No revenue yet.",
+    "noNightsInMonths": "No nights in these months.",
+    "noNights": "No nights yet.",
+    "noBookings": "No bookings yet.",
+    "noAttendance": "No attendance written yet.",
+    "noRecentBookings": "No artist bookings yet. Create a night, then book an artist.",
+    "noActivity": "Nothing has happened yet."
   }
 }

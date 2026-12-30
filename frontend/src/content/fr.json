@@ -511,5 +511,52 @@
     "cancelAction": "Annuler le billet",
     "cancelled": "Le billet est annulé.",
     "cancelError": "Le billet n’a pas pu être annulé. Veuillez réessayer."
+  },
+  "eventStatus": {
+    "PLANNED": "Prévue",
+    "CONFIRMED": "Confirmée",
+    "COMPLETED": "Terminée",
+    "CANCELLED": "Annulée"
+  },
+  "activityType": {
+    "EVENT": "Soirée",
+    "BOOKING": "Réservation d’artiste",
+    "TICKET": "Billet",
+    "ARTIST": "Artiste",
+    "ARTIST_APPLICATION": "Candidature",
+    "ARTIST_REQUEST": "Demande d’artiste",
+    "EQUIPMENT": "Matériel",
+    "USER": "Compte"
+  },
+  "dashboard": {
+    "welcome": "Bonjour {name}.",
+    "revenue": "Chiffre d’affaires",
+    "revenueHelp": "Réservations d’artistes confirmées et terminées",
+    "upcoming": "Prochaines soirées",
+    "upcomingHelp": "À partir d’aujourd’hui, hors soirées annulées",
+    "attendance": "Fréquentation",
+    "attendanceHelp": "Notée sur chaque soirée quand elle est finie",
+    "allNights": "Toutes les soirées",
+    "quickActions": "Actions rapides",
+    "newNight": "Nouvelle soirée",
+    "newArtist": "Nouvel artiste",
+    "newBooking": "Nouvelle réservation d’artiste",
+    "newEquipment": "Nouveau matériel",
+    "revenueByMonth": "Chiffre d’affaires par mois",
+    "nightsByMonth": "Soirées par mois",
+    "nightsByStatus": "Soirées par statut",
+    "bookingsByStatus": "Réservations d’artistes par statut",
+    "attendanceByNight": "Fréquentation par soirée",
+    "recentBookings": "Réservations d’artistes récentes",
+    "recentActivity": "Activité récente",
+    "seeAll": "Tout voir",
+    "export": "Télécharger (CSV)",
+    "noRevenue": "Aucun chiffre d’affaires pour le moment.",
+    "noNightsInMonths": "Aucune soirée durant ces mois.",
+    "noNights": "Aucune soirée pour le moment.",
+    "noBookings": "Aucune réservation pour le moment.",
+    "noAttendance": "Aucune fréquentation saisie pour le moment.",
+    "noRecentBookings": "Aucune réservation d’artiste pour le moment. Créez une soirée, puis réservez un artiste.",
+    "noActivity": "Aucune activité pour le moment."
   }
 }

@@ -8,6 +8,11 @@ function isEmpty(value) {
   return value === null || value === undefined || value === "";
 }
 
+/** A count: 9,120 or 9 120. */
+export function number(value, language = "en") {
+  return NUMBER[language].format(value);
+}
+
 /** Every amount on the site is shown by this function, in dirhams. */
 export function money(value, language = "en") {
   if (isEmpty(value)) {

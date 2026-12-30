@@ -10,6 +10,7 @@ const CLUB_CLOCK = new Intl.DateTimeFormat("sv-SE", {
 const DAY_STYLE = { dateStyle: "long", timeZone: "UTC" };
 const MOMENT_STYLE = { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Casablanca" };
 const NIGHT_STYLE = { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" };
+const MONTH_STYLE = { month: "short", year: "numeric", timeZone: "UTC" };
 const DAY = { en: new Intl.DateTimeFormat("en-GB", DAY_STYLE), fr: new Intl.DateTimeFormat("fr", DAY_STYLE) };
 const MOMENT = { en: new Intl.DateTimeFormat("en-GB", MOMENT_STYLE), fr: new Intl.DateTimeFormat("fr", MOMENT_STYLE) };
 const NIGHT = { en: new Intl.DateTimeFormat("en-GB", NIGHT_STYLE), fr: new Intl.DateTimeFormat("fr", NIGHT_STYLE) };
@@ -29,6 +30,12 @@ export function formatNight({ date, startTime }, language = "en") {
 /** A moment sent by the server, in Morocco time. */
 export function formatMoment(instant, language = "en") {
   return MOMENT[language].format(new Date(instant));
+}
+
+/** "Dec 2026", as the server writes it, in the chosen language. */
+export function formatMonth(label, language = "en") {
+  const month = new Date(`1 ${label} UTC`);
+  return Number.isNaN(month.getTime()) ? label : new Intl.DateTimeFormat(language, MONTH_STYLE).format(month);
 }
 
 export function clubNow() {
