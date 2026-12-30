@@ -47,6 +47,16 @@ Built in step 1.5.
 - Public pages get `PublicEventResponse` and `ArtistPublicResponse`, never the full record.
 - `ImageStorage` has two versions, chosen by `UPLOAD_STORAGE`: `disk` or `cloudinary`. The type of a picture is read from its content.
 
+## Personal data
+
+Built in step 1.6.
+
+- A ticket belongs to an account through `Ticket.userId`, never through its email. Tickets added by staff belong to no account. If staff give a ticket to another email, it leaves the account.
+- `PersonalDataService` holds both the export and the deletion (`erase`), so they cover the same data.
+- Deletion removes the artist application, the listing and its picture, and keeps tickets and artist requests without the person. If the picture storage refuses, the deletion stops there and can be tried again.
+- `ImageStorage.delete` ignores addresses that are not ours. `UploadService.deleteUnused` also keeps a picture that an event, some equipment or another artist still uses.
+- MongoDB erases old records by itself, from their creation date: activity after 365 days, tickets and artist requests after 5 years (1,826 days).
+
 ## Reservation
 
 ```text

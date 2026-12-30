@@ -77,3 +77,21 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 **Artist applications have no photo any more.** Someone who applies is not an artist yet, so they cannot upload. They add the photo after approval.
 
 **Why Cloudinary online.** Free hosts erase their disk at each restart. The code is tested with a fake server. It has never spoken to the real Cloudinary: that needs an account, in Part 3.
+
+## Personal data (step 1.6)
+
+| Before | Now |
+|---|---|
+| Tickets were found by email, so taking someone's old email showed their tickets | Found by account |
+| Anyone could change their own email without proof | Only an administrator can |
+| The export left out the artist application and listing | Included |
+| Deleting an account left the application, listing, phone and picture | Deleted too, and the name disappears from the activity list |
+| The activity list named customers | It says "a customer account". Colleagues are still named |
+| "12 months" and "5 years" were only words in the privacy policy (N7) | The database erases the records itself |
+| Nobody could see how long a deletion request had waited | The Users page shows requests first, with their date limit |
+
+**Why the database erases old records.** The free host sleeps, so a timer in the application would not be reliable. MongoDB checks every minute, whatever the application does.
+
+**Who deletes an account.** An administrator still presses the button. The 30 days are a promise shown on the Users page, not an automatic deletion.
+
+**What stays.** An artist's stage name stays in the requests other customers made for them. The privacy policy now says so.

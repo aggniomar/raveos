@@ -12,7 +12,7 @@ public interface TicketRepository extends MongoRepository<Ticket, String> {
 
     List<Ticket> findByStatus(TicketStatus status);
 
-    List<Ticket> findByCustomerEmailIgnoreCase(String customerEmail);
+    List<Ticket> findByUserId(String userId);
 
     long countByStatus(TicketStatus status);
 

@@ -20,5 +20,7 @@ public interface ArtistApplicationRepository extends MongoRepository<ArtistAppli
             ArtistApplicationStatus status
     );
 
+    List<ArtistApplication> findByDecidedBy(String decidedBy);
+
     boolean existsByUserIdAndStatus(String userId, ArtistApplicationStatus status);
 }

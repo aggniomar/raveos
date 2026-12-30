@@ -48,9 +48,14 @@ public class TicketService {
     }
 
     public TicketResponse create(TicketRequest request) {
+        return create(request, null);
+    }
+
+    private TicketResponse create(TicketRequest request, String userId) {
         eventService.getById(request.eventId());
         eventService.assertTicketFitsCapacity(request.eventId(), occupiesSeat(request.status()), null);
         Ticket ticket = Ticket.builder()
+                .userId(userId)
                 .eventId(request.eventId())
                 .customerName(request.customerName().trim())
                 .customerEmail(request.customerEmail().trim().toLowerCase())
@@ -78,7 +83,7 @@ public class TicketService {
                 ticketType,
                 eventService.priceForType(event, ticketType),
                 TicketStatus.VALID
-        ));
+        ), principal.getId());
     }
 
     public TicketResponse update(String id, TicketRequest request) {
@@ -87,7 +92,12 @@ public class TicketService {
         Ticket ticket = getById(id);
         ticket.setEventId(request.eventId());
         ticket.setCustomerName(request.customerName().trim());
-        ticket.setCustomerEmail(request.customerEmail().trim().toLowerCase());
+        String email = request.customerEmail().trim().toLowerCase();
+        if (!email.equalsIgnoreCase(ticket.getCustomerEmail())) {
+            // Now the ticket of another person: it must not appear in the first one's data.
+            ticket.setUserId(null);
+        }
+        ticket.setCustomerEmail(email);
         ticket.setTicketType(request.ticketType().trim());
         ticket.setPrice(request.price());
         ticket.setStatus(request.status());

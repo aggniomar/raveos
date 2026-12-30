@@ -11,6 +11,7 @@ import api from "../services/api.js";
 const PEOPLE = {
   USER: { id: "1", name: "Sara", email: "sara@test.local", role: "USER" },
   STAFF: { id: "2", name: "Ali", email: "ali@test.local", role: "STAFF" },
+  ADMIN: { id: "3", name: "Omar", email: "omar@test.local", role: "ADMIN" },
 };
 
 let answers;
@@ -148,4 +149,36 @@ test("changing the password keeps this session with its new token", async () => 
   await userEvent.type(screen.getByLabelText("Repeat the new password"), "new-password");
   await userEvent.click(screen.getByRole("button", { name: "Change password" }));
   await vi.waitFor(() => expect(localStorage.getItem("raveos_token")).toBe("new-token"));
+});
+
+test("a customer corrects their name but not their email", async () => {
+  signIn(PEOPLE.USER);
+  answers["put /me/profile"] = { token: "token", user: { ...PEOPLE.USER, name: "Sara B" } };
+  open("/privacy-account");
+
+  const email = await screen.findByLabelText("Email");
+  expect(email).toHaveValue(PEOPLE.USER.email);
+  expect(email).toHaveAttribute("readonly");
+  await userEvent.click(screen.getByRole("button", { name: "Save corrections" }));
+
+  await vi.waitFor(() => expect(api.defaults.adapter).toHaveBeenCalledWith(
+    expect.objectContaining({ url: "/me/profile", data: JSON.stringify({ name: "Sara", marketingConsent: false }) })
+  ));
+});
+
+test("deletion requests come first, with their date limit", async () => {
+  signIn(PEOPLE.ADMIN);
+  const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  answers["get /users"] = [
+    { id: "10", name: "Normal", email: "a@test.local", role: "USER", active: true },
+    { id: "11", name: "Recent", email: "b@test.local", role: "USER", active: true, deletionRequestedAt: daysAgo(2) },
+    { id: "12", name: "Late", email: "c@test.local", role: "USER", active: true, deletionRequestedAt: daysAgo(31) },
+  ];
+  open("/users");
+
+  await screen.findByText("Normal");
+  const rows = screen.getAllByRole("row").slice(1);
+  expect(rows[0]).toHaveTextContent(/Late.*Overdue since \d+ \w+ \d{4}/);
+  expect(rows[1]).toHaveTextContent(/Recent.*Delete before \d+ \w+ \d{4}/);
+  expect(rows[2]).toHaveTextContent("Normal");
 });

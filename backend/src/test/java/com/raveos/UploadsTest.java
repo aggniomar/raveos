@@ -1,10 +1,13 @@
 package com.raveos;
 
+import com.raveos.common.ApiException;
 import com.raveos.upload.service.CloudinaryImageStorage;
+import com.raveos.upload.service.DiskImageStorage;
 import com.raveos.upload.service.ImageType;
 import com.raveos.user.entity.Role;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -17,11 +20,14 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -132,5 +138,59 @@ class UploadsTest extends IntegrationTest {
         } finally {
             cloud.stop(0);
         }
+    }
+
+    @Test
+    void theOnlineStorageDeletesOnlyItsOwnPictures() throws Exception {
+        List<String> received = new CopyOnWriteArrayList<>();
+        List<String> answers = new CopyOnWriteArrayList<>(List.of("ok", "not found", "error"));
+        HttpServer cloud = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        cloud.createContext("/", exchange -> {
+            received.add(exchange.getRequestURI() + "\n"
+                    + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.ISO_8859_1));
+            byte[] answer = "{\"result\": \"%s\"}".formatted(answers.remove(0)).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, answer.length);
+            exchange.getResponseBody().write(answer);
+            exchange.close();
+        });
+        cloud.start();
+        try {
+            var storage = new CloudinaryImageStorage(
+                    "http://127.0.0.1:" + cloud.getAddress().getPort(), "demo", "key-1", "secret-1");
+            String ours = "https://res.cloudinary.com/demo/image/upload/v1/raveos/abc.png";
+
+            storage.delete("https://res.cloudinary.com/other/image/upload/v1/raveos/abc.png");
+            storage.delete("https://res.cloudinary.com/demo/image/upload/v1/elsewhere/abc.png");
+            storage.delete("https://example.com/?x=" + ours);
+            storage.delete("/api/uploads/abc.png");
+            assertThat(received).isEmpty();
+
+            storage.delete(ours);
+            storage.delete(ours);
+            assertThat(received).hasSize(2).allSatisfy(request -> assertThat(request)
+                    .startsWith("/demo/image/destroy").contains("raveos/abc", "signature").doesNotContain("secret-1"));
+            assertThatThrownBy(() -> storage.delete(ours)).isInstanceOf(ApiException.class);
+        } finally {
+            cloud.stop(0);
+        }
+    }
+
+    @Test
+    void theDiskStorageDeletesOnlyItsOwnPictures(@TempDir Path folder) throws Exception {
+        Path outside = Files.writeString(folder.resolve("keep.png"), "x");
+        var storage = new DiskImageStorage(folder.resolve("pictures").toString());
+        String url = storage.save(picture("png"), ImageType.PNG);
+        Path saved = folder.resolve("pictures").resolve(url.substring(url.lastIndexOf('/') + 1));
+        assertThat(saved).exists();
+
+        storage.delete("/api/uploads/../keep.png");
+        storage.delete("https://example.com" + url);
+        assertThat(outside).exists();
+        assertThat(saved).exists();
+
+        storage.delete(url);
+        storage.delete(url);
+        assertThat(saved).doesNotExist();
     }
 }

@@ -7,6 +7,22 @@ import { useToast } from "../../context/ToastContext.jsx";
 import { createUser, deleteUser, listUsers, updateUser } from "../../services/userService.js";
 import { getErrorMessage } from "../../services/api.js";
 
+const DAY = 24 * 60 * 60 * 1000;
+const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Casablanca" });
+
+/** The privacy policy promises deletion within 30 days of the request. */
+function deletionLimit(user) {
+  return new Date(new Date(user.deletionRequestedAt).getTime() + 30 * DAY);
+}
+
+/** Deletion requests first, the most urgent at the top. The others keep their order. */
+function byUrgency(a, b) {
+  if (a.deletionRequestedAt && b.deletionRequestedAt) {
+    return deletionLimit(a) - deletionLimit(b);
+  }
+  return Boolean(b.deletionRequestedAt) - Boolean(a.deletionRequestedAt);
+}
+
 const emptyUser = { name: "", email: "", password: "", role: "STAFF", active: true };
 
 export default function Users() {
@@ -20,7 +36,7 @@ export default function Users() {
   async function refresh(q = query) {
     setLoading(true);
     try {
-      setUsers(await listUsers(q));
+      setUsers((await listUsers(q)).sort(byUrgency));
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not load users"));
     } finally {
@@ -64,8 +80,8 @@ export default function Users() {
 
   async function onDelete(user) {
     const prompt = user.deletionRequestedAt
-      ? `Fulfill ${user.name}'s deletion request? Their account will be deleted and related customer records anonymized.`
-      : `Delete ${user.name}? Related customer records will be anonymized.`;
+      ? `Fulfill ${user.name}'s deletion request? Their account, artist profile and picture will be deleted, and their tickets and requests anonymized. This cannot be undone.`
+      : `Delete ${user.name}? Their artist profile and picture will be deleted too, and their tickets and requests anonymized. This cannot be undone.`;
     const confirmed = await toast.confirm(prompt, { danger: true });
     if (!confirmed) {
       return;
@@ -114,7 +130,15 @@ export default function Users() {
                   <td><StatusBadge value={user.role} /></td>
                   <td>
                     {user.deletionRequestedAt
-                      ? <StatusBadge value="DELETION_REQUESTED" />
+                      ? (
+                        <>
+                          <StatusBadge value="DELETION_REQUESTED" />
+                          <small className="field-help">
+                            {deletionLimit(user) < new Date() ? "Overdue since " : "Delete before "}
+                            {DATE.format(deletionLimit(user))}
+                          </small>
+                        </>
+                      )
                       : user.pendingApproval
                       ? <StatusBadge value="PENDING" />
                       : user.active ? "Active" : "Inactive"}
