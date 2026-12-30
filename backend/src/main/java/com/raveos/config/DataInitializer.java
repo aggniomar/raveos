@@ -7,14 +7,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 
+/** Creates the first administrator when there is none. Nothing else is written at startup. */
 @Component
-@Order(1)
 public class DataInitializer implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
@@ -28,18 +27,6 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${raveos.admin.password}")
     private String adminPassword;
 
-    @Value("${raveos.manager.email:}")
-    private String managerEmail;
-
-    @Value("${raveos.manager.password:}")
-    private String managerPassword;
-
-    @Value("${raveos.staff.email:}")
-    private String staffEmail;
-
-    @Value("${raveos.staff.password:}")
-    private String staffPassword;
-
     public DataInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -47,32 +34,27 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (adminEmail == null || adminEmail.isBlank() || adminPassword == null || adminPassword.isBlank()) {
-            log.warn("ADMIN_EMAIL or ADMIN_PASSWORD is not set. Skipping initial admin creation.");
-        } else {
-            createIfMissing("RaveOS Admin", adminEmail, adminPassword, Role.ADMIN);
-        }
-        createIfMissing("RaveOS Manager", managerEmail, managerPassword, Role.MANAGER);
-        createIfMissing("RaveOS Staff", staffEmail, staffPassword, Role.STAFF);
-    }
-
-    private void createIfMissing(String name, String rawEmail, String password, Role role) {
-        if (rawEmail == null || rawEmail.isBlank() || password == null || password.isBlank()) {
+        if (userRepository.countByRole(Role.ADMIN) > 0) {
             return;
         }
-        String email = rawEmail.trim().toLowerCase();
+        if (adminEmail.isBlank() || adminPassword.isBlank()) {
+            log.warn("ADMIN_EMAIL or ADMIN_PASSWORD is not set. Skipping initial admin creation.");
+            return;
+        }
+        String email = adminEmail.trim().toLowerCase();
         if (userRepository.existsByEmail(email)) {
+            log.warn("ADMIN_EMAIL already belongs to another account. Skipping initial admin creation.");
             return;
         }
         userRepository.save(User.builder()
-                .name(name)
+                .name("RaveOS Admin")
                 .email(email)
-                .password(passwordEncoder.encode(password))
-                .role(role)
+                .password(passwordEncoder.encode(adminPassword))
+                .role(Role.ADMIN)
                 .active(true)
                 .pendingApproval(false)
                 .createdAt(Instant.now())
                 .build());
-        log.info("Initial {} user created", role);
+        log.info("First administrator created");
     }
 }

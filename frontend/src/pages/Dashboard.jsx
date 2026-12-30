@@ -137,6 +137,7 @@ export default function Dashboard() {
     URL.revokeObjectURL(url);
   }
 
+  const hasData = (counts) => Object.values(counts || {}).some((count) => count > 0);
   const lineSource = stats.revenuePerMonth.length ? stats.revenuePerMonth : stats.eventsPerMonth;
   const revenuePerMonth = {
     labels: lineSource.map((item) => item.label),
@@ -216,7 +217,11 @@ export default function Dashboard() {
             <h3>{stats.revenuePerMonth.length ? "Revenue overview" : "Events per month"}</h3>
           </div>
           <div style={{ height: 260 }}>
-            <Line data={revenuePerMonth} options={chartOptions} />
+            {lineSource.some((item) => item.value > 0) ? (
+              <Line data={revenuePerMonth} options={chartOptions} />
+            ) : (
+              <div className="empty">{stats.revenuePerMonth.length ? "No revenue yet." : "No events in these months."}</div>
+            )}
           </div>
         </div>
         <div className="card chart-card">
@@ -224,7 +229,11 @@ export default function Dashboard() {
             <h3>Booking status</h3>
           </div>
           <div style={{ height: 260 }}>
-            <Doughnut data={bookingStatus} options={doughnutOptions} />
+            {hasData(stats.bookingsByStatus) ? (
+              <Doughnut data={bookingStatus} options={doughnutOptions} />
+            ) : (
+              <div className="empty">No bookings yet.</div>
+            )}
           </div>
         </div>
       </div>
@@ -235,7 +244,11 @@ export default function Dashboard() {
             <h3>Events by status</h3>
           </div>
           <div style={{ height: 260 }}>
-            <Doughnut data={eventStatus} options={doughnutOptions} />
+            {hasData(stats.eventsByStatus) ? (
+              <Doughnut data={eventStatus} options={doughnutOptions} />
+            ) : (
+              <div className="empty">No events yet.</div>
+            )}
           </div>
         </div>
         <div className="card chart-card">

@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.10.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: the live database part of 1.10.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -183,8 +183,9 @@ Branch `feat/artist-request-whatsapp`
 - **Check:** request saved even if WhatsApp is blocked. No email or phone number in the link.
 - **Design:** reference `RA-XXXXXX`. The link is given only to the person who asked, also in their request list while it is PENDING. Limit of 10 requests per day per user.
 
-### 1.10 Remove demo data `[ ]`
+### 1.10 Remove demo data `[~]`
 Branch `chore/remove-demo-data`
+- **Code: done. Live database: waiting for Omar.** The address in `.env` no longer exists on the internet (30 December 2026). Omar looks in https://cloud.mongodb.com whether the cluster is paused, deleted or renamed.
 - Delete the demo seeder and the five other startup writers (#7, #8), the stock photos (#9), and the manager and staff accounts. Keep only the first administrator (#10).
 - Show Omar what each live collection contains and what would go. Export a backup outside Git.
 - **STOP:** delete from the live database only after Omar's yes.

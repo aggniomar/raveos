@@ -17,7 +17,7 @@ import { getMyArtistProfile, createMyArtistProfile, updateMyArtistProfile, delet
 import { getErrorMessage } from "../../services/api.js";
 import { money } from "../../utils/money.js";
 import { club } from "../../data/raveClub.js";
-import { artistCover } from "../../data/artistPortraits.js";
+import { artistPhoto } from "../../utils/photos.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
 import { clubToday } from "../../utils/clubTime.js";
 
@@ -218,7 +218,7 @@ export default function BookArtist() {
           <img src="/club/service-dj.jpg" alt="Rave Club Morocco DJ" />
           <figcaption>
             <span className="live-dot" />
-            {artists.length || "—"} artists ready
+            {artists.length > 0 ? `${artists.length} artists ready` : "Artists coming soon"}
           </figcaption>
         </figure>
       </section>
@@ -316,9 +316,9 @@ export default function BookArtist() {
           <div className="empty">No artists are available for booking right now.</div>
         ) : (
           <div className="booking-roster">
-            {artists.map((artist, index) => (
+            {artists.map((artist) => (
               <article className="booking-artist" key={artist.id}>
-                <img src={artistCover(artist, index)} alt={artistName(artist)} />
+                <img src={artistPhoto(artist)} alt={artistName(artist)} />
                 <div className="club-card-body">
                   <span className="story-kicker">{artist.genre || "Performer"}</span>
                   <h3>{artistName(artist)}</h3>

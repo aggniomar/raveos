@@ -8,19 +8,13 @@ import { useToast } from "../context/ToastContext.jsx";
 import { getPublicEvent, listPublicEvents } from "../services/artistBookingRequestService.js";
 import { getErrorMessage } from "../services/api.js";
 import { ticketPrice } from "../utils/money.js";
+import { eventPhotos } from "../utils/photos.js";
 import { ticketTypeLabel, typesOnSale } from "../utils/ticketTypes.js";
-
-const FALLBACK_EVENT_IMAGE =
-  "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80";
 
 function formatDate(value) {
   return value
     ? new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(`${value}T12:00:00`))
     : "Date to be announced";
-}
-
-function eventImages(event) {
-  return event?.imageUrls?.length ? event.imageUrls : [FALLBACK_EVENT_IMAGE];
 }
 
 export default function UpcomingRavesSection({
@@ -36,7 +30,7 @@ export default function UpcomingRavesSection({
 
   const onSale = typesOnSale(selected);
   const seatType = onSale.some((type) => type.id === chosenType) ? chosenType : onSale[0]?.id;
-  const selectedImages = useMemo(() => eventImages(selected), [selected]);
+  const selectedImages = useMemo(() => eventPhotos(selected), [selected]);
 
   useEffect(() => {
     listPublicEvents()

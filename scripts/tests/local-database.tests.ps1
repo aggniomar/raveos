@@ -35,7 +35,6 @@ try {
     New-LocalSettingsFile $second
     $text = Get-Content $first -Raw
     if ($text -notmatch "(?m)^MONGODB_URI=mongodb://localhost:27018\r?$") { $failed++; Write-Host "FAIL new settings are not local" }
-    if ($text -notmatch "(?m)^SEED_DEMO_DATA=false\r?$") { $failed++; Write-Host "FAIL demo data is not off" }
     if ($text -notmatch "(?m)^JWT_SECRET=\S{32,}\r?$") { $failed++; Write-Host "FAIL JWT secret is too short" }
     if ($text -eq (Get-Content $second -Raw)) { $failed++; Write-Host "FAIL secrets are not random" }
 } finally {

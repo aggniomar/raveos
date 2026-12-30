@@ -25,7 +25,7 @@ For Omar only. The database password, the JWT secret and the account passwords w
 
 Changing `ADMIN_PASSWORD` in `.env` does **not** change an account that already exists. It must be changed inside the application, on the **Users** page.
 
-Wait for step 1.10: until then, starting the application on the live database also writes demo data. With the database password replaced and the site not online, nobody can use the old admin password in the meantime.
+Since step 1.10, starting the application no longer writes demo data. Do this once the live database is cleaned. With the database password replaced and the site not online, nobody can use the old admin password in the meantime.
 
 ## Clean the old copies
 

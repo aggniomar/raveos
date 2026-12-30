@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import StatusBadge from "./StatusBadge.jsx";
 import { fromPrice } from "../utils/money.js";
+import { eventPhotos } from "../utils/photos.js";
 
 function formatDate(value) {
   return value
@@ -9,9 +10,7 @@ function formatDate(value) {
 }
 
 export default function EventExperienceCard({ event, onDetails }) {
-  const images = event.imageUrls?.length
-    ? event.imageUrls
-    : ["https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80"];
+  const images = eventPhotos(event);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {

@@ -147,3 +147,18 @@ The form and the login stay the same. Once the request is saved, the customer se
 **Only the person who asked gets the link.** The team sees the reference in the Bookings page, so they can match it with the WhatsApp message.
 
 **No email or phone number is added to the message.** The team reads them in the back office. The place is copied as the customer typed it.
+
+## No more demo data (step 1.10)
+
+**Problems #7 and #8.** Seven classes wrote to the database when the application started. One added a fake club. Five others ran every time and filled in real records: an artist without a price got 500, and a night without a photo got a stock photo, a theme and rules.
+**Fix.** Those six are deleted. The seventh creates the first administrator and nothing else.
+
+**Problem #10.** The manager and staff accounts came from a settings file.
+**Fix.** They are created on the Users page, like every other account.
+
+**The first administrator does not come back.** Before, changing the administrator's email made the next start create the old account again, with the old password. Now nothing is created while an administrator exists.
+
+**Problem #9.** Artists and nights without a photo showed a stranger's photo from the internet.
+**Fix.** They show the club's logo until a real photo is added.
+
+**An empty site still makes sense.** The dashboard says "No revenue yet" instead of drawing empty charts, and the artist application no longer suggests a price of 500.

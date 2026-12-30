@@ -3006,6 +3006,16 @@ input[readonly] {
   object-fit: cover;
 }
 
+/* No photo: the whole logo, on white. */
+.booking-artist img[src="/logo.webp"],
+.experience-gallery img[src="/logo.webp"],
+.experience-detail-gallery img[src="/logo.webp"] {
+  padding: 24px;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+}
+
 .seat-picker {
   margin-top: 22px;
   padding-top: 18px;

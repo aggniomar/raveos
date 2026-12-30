@@ -38,6 +38,14 @@ Azure Container Apps (one image: site + API)  -->  MongoDB Atlas Free
 
 Visitors can read events and artists since step 1.5, and reserve since step 1.8. `SecurityConfig.java` holds the rules, and `AccessRulesTest` tries every route with every role. A new route without a rule makes the test fail.
 
+## Startup
+
+Built in step 1.10.
+
+- `DataInitializer` creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, only when the database has no administrator. The application writes no other record at startup. MongoDB only gets its indexes.
+- Every other account is created on the Users page.
+- An artist or a night without a photo shows the club's logo (`frontend/src/utils/photos.js`).
+
 ## Login and uploads
 
 Built in step 1.5.
