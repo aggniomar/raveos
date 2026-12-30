@@ -40,27 +40,20 @@ The club used to run its nights through spreadsheets, messages and manual follow
 backend/    Spring Boot API (one package per feature: controller, dto, entity, repository, service)
 frontend/   React + Vite single-page app
 docs/       Report (PDF), UML diagrams, screenshots, logos
-scripts/    PowerShell helpers to load .env and start each part
+scripts/    PowerShell helpers to start each part
 ```
 
 ## Getting started
 
-**Prerequisites:** Java 17, Node.js 18+, and a MongoDB instance (MongoDB Atlas or local `mongodb://localhost:27017`). Maven is not needed, because the backend ships with the Maven wrapper.
+**Prerequisites:** Java 17, Node.js 22+ and Docker Desktop (running). Maven is not needed, because the backend ships with the Maven wrapper.
 
-1. **Configure.** Copy the example env file and fill in the values:
-   ```bash
-   cp .env.example .env
-   ```
-   Set `MONGODB_URI`, `JWT_SECRET` (at least 32 characters) and `ADMIN_PASSWORD`. Set `SEED_DEMO_DATA=true` to load a demo dataset on the first run.
-
-2. **Run the backend** (on http://localhost:8080):
+1. **Run the backend** (on http://localhost:8080):
    ```powershell
    ./scripts/start-backend.ps1
    ```
-   Or manually, with the variables from `.env` exported:
-   ```bash
-   cd backend && ./mvnw spring-boot:run
-   ```
+   The first run creates `.env.local` with random secrets and starts an empty MongoDB in Docker (port 27018). The script refuses any database that is not on this PC.
+
+2. **Use the live settings only on purpose.** `./scripts/start-backend.ps1 -Live` reads `.env` (see `.env.example`) and can write to the live database.
 
 3. **Run the frontend** (on http://localhost:5173, with `/api` proxied to the backend):
    ```powershell
@@ -71,7 +64,9 @@ scripts/    PowerShell helpers to load .env and start each part
    cd frontend && npm install && npm run dev
    ```
 
-4. **Log in** with the admin account you set in `.env`. The optional manager and staff demo accounts are configured there too.
+4. **Log in** with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env.local`.
+
+To empty the local database: `docker compose down -v`.
 
 **Production build:** `cd backend && ./mvnw -DskipTests package` and `cd frontend && npm run build`.
 
