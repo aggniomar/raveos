@@ -42,3 +42,5 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 | Registration failed when an optional yes/no field was missing | A missing value means "no" again |
 
 **One accepted alert.** The library that reads login tokens has an alert about *encrypted* tokens. RaveOS only accepts *signed* ones, so it is not affected. No fixed version exists yet. The exception is written in `backend/osv-scanner.toml` and ends on 31 March 2027, so it cannot be forgotten.
+
+**Frontend packages.** Vite went from 5 to 8 and React Router from 6 to 7. The 8 security alerts (1 critical, 4 high, 3 moderate) are now 0. From now on the checks turn red for any high or critical alert, development tools included.

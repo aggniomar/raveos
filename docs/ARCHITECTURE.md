@@ -5,7 +5,7 @@ Status: target approved on 30 December 2026, not built yet. "Today" describes th
 ## Today
 
 ```text
-Browser (React 18, Vite)  --/api, JWT-->  Spring Boot 3.3, Java 17  -->  MongoDB Atlas "raveos" (live)
+Browser (React 18, Vite)  --/api, JWT-->  Spring Boot 4.2, Java 17  -->  MongoDB Atlas "raveos" (live)
                                                |
                                                +--> images on the server's disk
 ```
