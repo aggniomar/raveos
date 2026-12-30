@@ -96,7 +96,7 @@ Branch `chore/safe-start`
 - Write the steps for Omar to replace the database password, JWT secret and admin password (#5). Do not wait for it.
 - **Check:** the app starts with an empty local database, and nothing connects to Atlas.
 
-### 1.2 Tests and automatic checks `[ ]`
+### 1.2 Tests and automatic checks `[~]`
 Branch `chore/ci`
 - Backend: JUnit with a real MongoDB in a container. Frontend: Vitest, Testing Library, ESLint (#18).
 - GitHub Actions on every pushed branch and pull request: build, tests, lint, dependency check, secret check. Model: the FlowLens workflows.

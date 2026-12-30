@@ -31,3 +31,13 @@ Add only. Never delete an older entry.
   - Title: Use a local database for development
   - Text: Starting the project used the live database. The start script now runs on a local MongoDB in Docker and refuses any other address unless `-Live` is given. The personal settings file is no longer packed in the build. Tested: guard script tests, a start on an empty database, and the content of the built jar.
 - Next: step 1.2.
+
+## 2026-12-30 16:02 | Part 1, step 1.2 Tests and automatic checks
+- Backend: JUnit on a real MongoDB in Docker, 2 tests. Frontend: Vitest, Testing Library and ESLint, 13 tests. All pass on the PC.
+- ESLint shows 14 warnings about effect dependencies in old pages. They do not block; each page is cleaned when it is rebuilt in Part 2.
+- GitHub Actions: `ci.yml` and `security.yml`, on every push. Secret scan of the whole history: nothing found.
+- The package check blocks only critical alerts in the packages the site uses. Step 1.3 makes it stricter, once the upgrades are done.
+- Azure, read only: the subscription allows Germany West Central, Austria East, Spain Central, Belgium Central and Denmark East. Container Apps exists in the first four. The service is not switched on yet for the subscription (`Microsoft.App` is "NotRegistered"): step 3.1 does it after Omar's yes. Nothing was created.
+- Pull request 2, after number 1: https://github.com/aggniomar/raveos/compare/main...chore/ci
+  - Title: Add tests and automatic checks
+  - Text: Adds the first backend and frontend tests, lint, and two GitHub workflows that run on every push: build, tests, lint, secret scan and package alerts. Tested: every command of the workflows was run on the PC.
