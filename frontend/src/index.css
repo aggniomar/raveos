@@ -1493,29 +1493,6 @@ input[readonly] {
   text-transform: uppercase;
 }
 
-.consent-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-top: 14px;
-  color: var(--text);
-  font-size: 11px;
-  line-height: 1.45;
-  cursor: pointer;
-}
-
-.consent-row.optional {
-  color: var(--muted);
-}
-
-.consent-row input {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-  margin-top: 1px;
-  accent-color: #171715;
-}
-
 .privacy-shell {
   min-height: 100vh;
   padding: 22px;
@@ -1587,85 +1564,6 @@ input[readonly] {
   padding-left: 20px;
 }
 
-.privacy-account-page {
-  max-width: 1050px;
-}
-
-.privacy-control-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.privacy-control-grid .danger-zone {
-  grid-column: 1 / -1;
-}
-
-.privacy-field {
-  margin-top: 16px;
-}
-
-.privacy-action-block {
-  margin-top: 22px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-}
-
-.privacy-action-block strong,
-.privacy-action-block small {
-  display: block;
-}
-
-.privacy-action-block small {
-  margin: 5px 0 16px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.artist-apply-card .privacy-action-block .btn {
-  margin-top: 4px;
-}
-
-.artist-apply-rules {
-  margin-bottom: 18px;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: #f6f6f3;
-  border: 1px solid var(--border);
-}
-
-.artist-apply-rules h3 {
-  margin: 0 0 10px;
-  font-size: 15px;
-}
-
-.artist-apply-rules ol {
-  margin: 0;
-  padding-left: 18px;
-  color: #5f5f5a;
-  line-height: 1.55;
-}
-
-.artist-apply-rules li {
-  margin-bottom: 8px;
-}
-
-.danger-zone {
-  border-color: #fecdd3;
-}
-
-.deletion-status {
-  margin: 18px 0;
-  padding: 11px 13px;
-  border-radius: 7px;
-  color: var(--danger);
-  background: var(--danger-soft);
-  font-size: 11px;
-  font-weight: 600;
-}
-
 body[data-density="comfortable"] .content {
   padding: 30px 28px 38px;
 }
@@ -1687,8 +1585,7 @@ body[data-reduced-motion="true"] *::after {
 @media (max-width: 1100px) {
   .kpi-grid,
   .dash-grid,
-  .settings-layout,
-  .privacy-control-grid {
+  .settings-layout {
     grid-template-columns: 1fr 1fr;
   }
 }

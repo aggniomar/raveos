@@ -99,12 +99,12 @@ test("changing the password keeps this session with its new token", async () => 
   await userEvent.type(await screen.findByLabelText("Current password"), "old-password");
   await userEvent.type(screen.getByLabelText("New password"), "new-password");
   await userEvent.type(screen.getByLabelText("Repeat the new password"), "different");
-  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  await userEvent.click(screen.getByRole("button", { name: "Change the password" }));
   expect(await screen.findByText("The two passwords are different")).toBeInTheDocument();
 
   await userEvent.clear(screen.getByLabelText("Repeat the new password"));
   await userEvent.type(screen.getByLabelText("Repeat the new password"), "new-password");
-  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  await userEvent.click(screen.getByRole("button", { name: "Change the password" }));
   await vi.waitFor(() => expect(localStorage.getItem("raveos_token")).toBe("new-token"));
 });
 
@@ -116,7 +116,7 @@ test("a customer corrects their name but not their email", async () => {
   const email = await screen.findByLabelText("Email");
   expect(email).toHaveValue(PEOPLE.USER.email);
   expect(email).toHaveAttribute("readonly");
-  await userEvent.click(screen.getByRole("button", { name: "Save corrections" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await vi.waitFor(() => expect(api.defaults.adapter).toHaveBeenCalledWith(
     expect.objectContaining({ url: "/me/profile", data: JSON.stringify({ name: "Sara", marketingConsent: false }) })

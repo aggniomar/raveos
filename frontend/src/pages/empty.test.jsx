@@ -45,6 +45,6 @@ test("an artist application starts without an invented price", async () => {
   signIn(PEOPLE.USER);
   open("/privacy-account");
 
-  await userEvent.click(await screen.findByRole("button", { name: "Become an artist" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Apply" }));
   expect(document.querySelector("input[name=bookingPrice]")).toHaveValue(null);
 });

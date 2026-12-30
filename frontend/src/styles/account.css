@@ -1,0 +1,47 @@
+/* Calm panels: two columns when there is room. */
+.account-grid,
+.account-column {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.account-panel {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+}
+
+.account-panel > :is(.form, .form-message) {
+  width: 100%;
+}
+
+.account-panel > .form {
+  margin-top: 0;
+}
+
+.account-panel h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.account-panel .button {
+  justify-self: start;
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.25em;
+  list-style: decimal;
+}
+
+@media (min-width: 960px) {
+  .account-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .account-grid,
+  .account-column {
+    gap: var(--space-5);
+  }
+}
