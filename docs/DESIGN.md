@@ -143,7 +143,7 @@ Inter, with its large-size shapes (`opsz` 14 to 32). Weights 400, 500 and 600.
 
 Step 2.3, 30 December 2026. To see them, open `docs/design/components.html` in a browser. It uses the real style files of the site, in `frontend/src/styles`.
 
-A page takes the new look with `class="site"` on its outer element. The values are on `.site`, not on `:root`, because the old pages use some of the same names.
+A page takes the look with `class="site"` on its outer element.
 
 ### Form fields
 
@@ -203,3 +203,21 @@ Step 2.5, 30 December 2026. Everything above stays true. These parts are new, in
 | Account | `account.css` | Panels in two columns from 960 px |
 | Privacy policy | `policy.css` | Text 820 px wide at most, with the list of its parts beside it from 960 px |
 | Messages and questions | `messages.css` | `--solid` background. The safe answer has the focus, and Escape closes |
+
+## The back office, as built
+
+Step 2.6, 30 December 2026. The same black, glass, white and Inter. These parts are new, in `frontend/src/styles/office.css`:
+
+| Part | Class | What to know |
+|---|---|---|
+| Page | `office-page`, `office-head` | One title, and one white button at most |
+| Menu | `office-side` | Glass, 240 px wide from 1100 px. Below that, a bar and a window with rows of 48 px |
+| Figures | `figures` | Label, number in `--t-sub` or larger, one line of help |
+| Table | `rows` | Under 860 px each row becomes a block, with the name of each value on the left. Actions are underlined words |
+| Status | `status`, `status-strong` | Outlined. White only when someone must do something |
+| Window | `dialog` | `--solid`, 640 px at most. Closed with Escape, Close, or a click beside it |
+| Charts | `month-bars`, `line-bars`, `meter` | White on grey, with every number written |
+| Night, equipment, artist, application | `night-row`, `gear-card`, `office-cards`, `person-row` | A small photo with the facts beside it, so many fit on one screen |
+| Calendar | `calendar` | A month in a grid. On a phone, a list of the days that have a night |
+
+There are no decorative icons and no red here either. Measured on every page and window, in both languages, from 360 to 1440 px: text contrast is at least 4.5 to 1, touch areas on a phone are at least 44 px high, and nothing is wider than the screen.

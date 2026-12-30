@@ -38,6 +38,11 @@ export function formatMonth(label, language = "en") {
   return Number.isNaN(month.getTime()) ? label : new Intl.DateTimeFormat(language, MONTH_STYLE).format(month);
 }
 
+/** The day of a moment, in Morocco: "2027-03-12". */
+export function clubDay(instant) {
+  return CLUB_CLOCK.format(new Date(instant)).slice(0, 10);
+}
+
 export function clubNow() {
   return CLUB_CLOCK.format(new Date()).replace(" ", "T");
 }

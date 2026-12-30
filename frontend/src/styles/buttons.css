@@ -66,7 +66,7 @@
   text-underline-offset: 3px;
 }
 
-/* EN / FR. Also shown on the old pages, so it uses no value of .site. */
+/* EN / FR */
 .lang {
   display: flex;
 }

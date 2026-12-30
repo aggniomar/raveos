@@ -1,57 +1,60 @@
 import { useEffect } from "react";
-import Loading from "../../components/Loading.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Pager from "../../components/Pager.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import Pager from "../../components/office/Pager.jsx";
+import Status from "../../components/office/Status.jsx";
 import { listActivities } from "../../services/activityService.js";
 import { usePagedList } from "../../utils/usePagedList.js";
 
 export default function Activity() {
-  const list = usePagedList(listActivities, "Could not load activity history");
-  const { items, loading } = list;
+  const { t, label, serverText, formatMoment } = useLanguage();
+  const list = usePagedList(listActivities);
 
   useEffect(() => {
     list.load();
   }, []);
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Activity history</h1>
-          <p className="subtitle">Recent actions recorded for administrators and managers.</p>
-        </div>
-      </div>
-      {loading ? <Loading /> : items.length === 0 ? (
-        <div className="empty">No activity yet. Create or update an event, artist, or booking.</div>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>When</th>
-                <th>User</th>
-                <th>Role</th>
-                <th>Type</th>
-                <th>Action</th>
-                <th>Details</th>
+    <div className="office-page">
+      <header className="office-head">
+        <h1>{t("office.activity")}</h1>
+      </header>
+      <ListState
+        loading={list.loading}
+        error={list.error}
+        onRetry={list.reload}
+        empty={list.items.length === 0 && t("officeActivity.none")}
+      >
+        <table className="rows">
+          <thead>
+            <tr>
+              <th>{t("officeActivity.what")}</th>
+              <th>{t("officeActivity.who")}</th>
+              <th>{t("officeActivity.action")}</th>
+              <th>{t("officeActivity.when")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.items.map((item) => (
+              <tr key={item.id}>
+                <td className="row-title">
+                  <strong>{serverText(item.title)}</strong>
+                  <small>{label("activityType", item.type)}</small>
+                </td>
+                <td data-label={t("officeActivity.who")}>
+                  <span>
+                    {item.actorName || t("officeActivity.system")}
+                    {item.actorRole && <small>{label("roles", item.actorRole)}</small>}
+                  </span>
+                </td>
+                <td data-label={t("officeActivity.action")}><Status of="activityAction" value={item.action} strong={false} /></td>
+                <td data-label={t("officeActivity.when")}>{item.createdAt ? formatMoment(item.createdAt) : "—"}</td>
               </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</td>
-                  <td>{item.actorName || "System"}</td>
-                  <td><StatusBadge value={item.actorRole} /></td>
-                  <td>{item.type}</td>
-                  <td><StatusBadge value={item.action} /></td>
-                  <td>{item.title}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {!loading && <Pager list={list} />}
+            ))}
+          </tbody>
+        </table>
+        <Pager list={list} />
+      </ListState>
     </div>
   );
 }

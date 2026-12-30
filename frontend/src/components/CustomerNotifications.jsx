@@ -35,7 +35,7 @@ export default function CustomerNotifications() {
   return (
     <aside className="customer-notification" role="status">
       <button className="notification-close" type="button" onClick={dismiss} aria-label={t("common.close")}>×</button>
-      <span className="eyebrow">{t("artists.answerTitle")}</span>
+      <p className="notification-title">{t("artists.answerTitle")}</p>
       {notifications.map((request) => (
         <div className="notification-item" key={request.id}>
           <p>
