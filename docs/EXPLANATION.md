@@ -135,3 +135,15 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 **Why reservations are tickets with a reference.** The seat count, event cancellation, data export and five-year deletion already work on tickets, so they cover reservations too.
 
 **The number is a setting, `WHATSAPP_NUMBER`.** It is empty until step 3.7. Until then the page shows the reference without a WhatsApp button.
+
+## Asking for an artist with WhatsApp (step 1.9)
+
+The form and the login stay the same. Once the request is saved, the customer sees a reference such as RA-7K4P2M and a button that opens WhatsApp with the message ready: reference, artist, date and place.
+
+**A button, and not a window that opens by itself.** Browsers often block windows that open by themselves. They do not block a normal link that the person presses.
+
+**The link can be used again.** It stays under "Your requests" until the team accepts or refuses.
+
+**Only the person who asked gets the link.** The team sees the reference in the Bookings page, so they can match it with the WhatsApp message.
+
+**No email or phone number is added to the message.** The team reads them in the back office. The place is copied as the customer typed it.

@@ -5,6 +5,7 @@ import com.raveos.common.ApiException;
 import com.raveos.common.PageResponse;
 import com.raveos.common.PhoneNumber;
 import com.raveos.common.RateLimiter;
+import com.raveos.common.References;
 import com.raveos.common.TextSearch;
 import com.raveos.common.WhatsApp;
 import com.raveos.event.entity.Event;
@@ -30,7 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -39,7 +39,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.springframework.data.mongodb.core.query.Criteria.where;
@@ -53,8 +52,6 @@ import static org.springframework.data.mongodb.core.query.Query.query;
 public class ReservationService {
 
     private static final Duration HOLD = Duration.ofHours(24);
-    // Without 0, O, 1, I and L, which look alike.
-    private static final String LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
     private final MongoTemplate mongo;
     private final EventService events;
@@ -63,7 +60,6 @@ public class ReservationService {
     private final WhatsApp whatsApp;
     private final ActivityService activity;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
 
     /**
      * Two clicks on the same button wait for each other, so the second gets the answer of the first
@@ -87,7 +83,7 @@ public class ReservationService {
     public ReservationReceipt reserve(ReservationRequest request, String address, String userId) {
         TicketType type = TicketType.from(request.ticketType());
         // One line only, or the name could add lines to the message.
-        String name = request.name().trim().replaceAll("[\\s\\p{Cntrl}]+", " ");
+        String name = WhatsApp.oneLine(request.name());
         String phone = PhoneNumber.from(request.phone());
         Ticket wanted = Ticket.builder()
                 .userId(userId)
@@ -149,8 +145,7 @@ public class ReservationService {
     /** Null when this request is already saved. */
     private Ticket saveWithReference(Ticket ticket) {
         for (int attempt = 0; attempt < 5; attempt++) {
-            ticket.setReference("RC-" + random.ints(6, 0, LETTERS.length())
-                    .mapToObj(i -> String.valueOf(LETTERS.charAt(i))).collect(Collectors.joining()));
+            ticket.setReference(References.random("RC-"));
             try {
                 return mongo.insert(ticket);
             } catch (DuplicateKeyException ex) {

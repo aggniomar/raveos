@@ -80,7 +80,8 @@ export default function PrivacyPolicy() {
             Data is available only to authorized RaveOS roles where required for their work. Passwords are
             hashed and access is protected by authenticated, role-based API controls. RaveOS does not sell
             personal data. To confirm a reservation, WhatsApp opens with a message that holds your name, your
-            reference and your order. You choose whether to send it, and WhatsApp then handles it under its own
+            reference and your order. For an artist request, the message holds the reference, the artist, the date
+            and the place. You choose whether to send it, and WhatsApp then handles it under its own
             privacy policy. Production deployments should use HTTPS and restricted database access.
           </p>
         </section>

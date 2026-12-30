@@ -22,6 +22,10 @@ public class ArtistBookingRequest {
     @Id
     private String id;
 
+    /** For example RA-7K4P2M. Empty on requests older than this field. */
+    @Indexed(unique = true, sparse = true)
+    private String reference;
+
     @Indexed
     private String userId;
     private String customerName;

@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.9.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.10.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -176,7 +176,7 @@ Branches `feat/reservation-api`, `feat/reservation-pages`
   - Setting `WHATSAPP_NUMBER`, empty by default. French message as in section 4 of the prompt, without email or phone in the link.
   - Remove `/api/tickets/public`. Update `AccessRulesTest`: it fails when a route has no rule.
 
-### 1.9 Artist requests through WhatsApp `[ ]`
+### 1.9 Artist requests through WhatsApp `[x]`
 Branch `feat/artist-request-whatsapp`
 - Keep the current form and login. The request is saved first, then a button opens WhatsApp with the artist, date, place and reference already written.
 - Reuse the message builder, the number setting and the "open again" page from 1.8. Staff still accept or refuse in the back office.
