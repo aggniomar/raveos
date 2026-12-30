@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import Loading from "../../components/Loading.jsx";
 import Modal from "../../components/Modal.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
+import WhatsAppStep from "../../components/WhatsAppStep.jsx";
 import BrandLogo from "../../components/BrandLogo.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -38,6 +39,9 @@ export default function BookArtist() {
   const [requests, setRequests] = useState([]);
   const [myProfile, setMyProfile] = useState(null);
   const [selectedArtist, setSelectedArtist] = useState(null);
+  const [savedRequest, setSavedRequest] = useState(null);
+  // Set at once: a double click is faster than the next drawing of the button.
+  const sending = useRef(false);
   const [loading, setLoading] = useState(true);
   const [deletingProfile, setDeletingProfile] = useState(false);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
@@ -116,17 +120,22 @@ export default function BookArtist() {
   }
 
   async function onSubmit(values) {
+    if (sending.current) {
+      return;
+    }
+    sending.current = true;
     try {
-      await createArtistBookingRequest({
+      setSavedRequest(await createArtistBookingRequest({
         ...values,
         artistId: selectedArtist.id,
         expectedGuests: values.expectedGuests ? Number(values.expectedGuests) : null,
-      });
+      }));
       setSelectedArtist(null);
-      toast.success("Your request was sent. The Rave Club Morocco team will review it and contact you by email.");
       await refresh();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not send your request"));
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -354,7 +363,15 @@ export default function BookArtist() {
                     </div>
                     <h3>{request.artistName}</h3>
                     <p>{formatDate(request.eventDate)} · {money(request.quotedPrice)}</p>
+                    {request.reference && <p>Reference: <strong>{request.reference}</strong></p>}
                     <small>{request.managerMessage || "Waiting for a reply from the team."}</small>
+                    {request.whatsappUrl && (
+                      <p>
+                        <a className="btn secondary" href={request.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                          Open WhatsApp
+                        </a>
+                      </p>
+                    )}
                   </div>
                 </article>
               ))}
@@ -377,6 +394,17 @@ export default function BookArtist() {
         </div>
       </footer>
 
+      {savedRequest && (
+        <Modal title="Your request is saved" onClose={() => setSavedRequest(null)}>
+          <WhatsAppStep
+            reference={savedRequest.reference}
+            url={savedRequest.whatsappUrl}
+            purpose="answer your request"
+          />
+          <p>You can find this request again on this page, under Your requests.</p>
+        </Modal>
+      )}
+
       {selectedArtist && (
         <Modal title={`Request ${artistName(selectedArtist)}`} onClose={() => setSelectedArtist(null)}>
           <div className="booking-quote">
@@ -385,29 +413,30 @@ export default function BookArtist() {
           </div>
           <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
             <div className="field">
-              <label>Type of event</label>
-              <input placeholder="Birthday, wedding, company party..." {...register("eventType", { required: "Event type is required" })} />
+              <label htmlFor="request-type">Type of event</label>
+              <input id="request-type" placeholder="Birthday, wedding, company party..." {...register("eventType", { required: "Event type is required" })} />
               {errors.eventType && <small className="error">{errors.eventType.message}</small>}
             </div>
             <div className="field">
-              <label>Event date</label>
-              <input type="date" min={clubToday()} {...register("eventDate", { required: "Date is required" })} />
+              <label htmlFor="request-date">Event date</label>
+              <input id="request-date" type="date" min={clubToday()} {...register("eventDate", { required: "Date is required" })} />
             </div>
             <div className="field">
-              <label>Location</label>
-              <input placeholder="Venue or city" {...register("location", { required: "Location is required" })} />
+              <label htmlFor="request-location">Location</label>
+              <input id="request-location" placeholder="Venue or city" {...register("location", { required: "Location is required" })} />
             </div>
             <div className="field">
-              <label>Expected guests</label>
-              <input type="number" min="1" {...register("expectedGuests")} />
+              <label htmlFor="request-guests">Expected guests</label>
+              <input id="request-guests" type="number" min="1" {...register("expectedGuests")} />
             </div>
             <div className="field full">
-              <label>Contact email</label>
-              <input type="email" {...register("contactEmail", { required: "Email is required" })} />
+              <label htmlFor="request-email">Contact email</label>
+              <input id="request-email" type="email" {...register("contactEmail", { required: "Email is required" })} />
             </div>
             <div className="field full">
-              <label>Describe your event and expectations</label>
+              <label htmlFor="request-description">Describe your event and expectations</label>
               <textarea
+                id="request-description"
                 placeholder="Tell us about the atmosphere, audience, schedule and any special requirements..."
                 {...register("description", {
                   required: "Description is required",

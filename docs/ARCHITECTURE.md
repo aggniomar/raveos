@@ -104,6 +104,15 @@ Built in step 1.8, on the seat counter of step 1.7.
 - There is no public search by reference. The visitor's page keeps the answer in `sessionStorage`.
 - `WhatsApp.java` builds the link from `WHATSAPP_NUMBER`. While it is empty, the link is null and the page shows only the reference. The message never holds a phone number or an email.
 
+### Artist requests
+
+- Same idea, with an account: `POST /api/artist-booking-requests` saves the request with a reference `RA-XXXXXX`, then the page shows a button that opens WhatsApp. Nothing opens by itself, so no browser can block it.
+- The answer holds `whatsappUrl` only for the person who asked, and only while the request is PENDING. The team and the artist see the reference, never the link.
+- The message holds the reference, artist, date and place. The email and the description stay in the back office.
+- Limit: 10 saved requests per day for one account. A refused request does not count.
+- `References.java` makes both kinds of reference, and `WhatsAppStep.jsx` is the shared "reference and button" part of both screens.
+- Requests made before this version have no reference, so no link.
+
 ### Ways considered
 
 | Way | Good | Bad |

@@ -9,6 +9,7 @@ import java.time.LocalDate;
 
 public record ArtistBookingRequestResponse(
         String id,
+        String reference,
         String customerName,
         String contactEmail,
         String artistId,
@@ -23,11 +24,18 @@ public record ArtistBookingRequestResponse(
         String managerMessage,
         boolean notificationRead,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        /** Only for the person who asked, while the request waits for an answer. */
+        String whatsappUrl
 ) {
     public static ArtistBookingRequestResponse from(ArtistBookingRequest request) {
+        return from(request, null);
+    }
+
+    public static ArtistBookingRequestResponse from(ArtistBookingRequest request, String whatsappUrl) {
         return new ArtistBookingRequestResponse(
                 request.getId(),
+                request.getReference(),
                 request.getCustomerName(),
                 request.getContactEmail(),
                 request.getArtistId(),
@@ -42,7 +50,8 @@ public record ArtistBookingRequestResponse(
                 request.getManagerMessage(),
                 request.isNotificationRead(),
                 request.getCreatedAt(),
-                request.getUpdatedAt()
+                request.getUpdatedAt(),
+                whatsappUrl
         );
     }
 }

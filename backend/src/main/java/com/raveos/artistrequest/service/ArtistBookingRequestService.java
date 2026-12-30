@@ -14,12 +14,17 @@ import com.raveos.artistrequest.entity.ArtistBookingRequestStatus;
 import com.raveos.artistrequest.repository.ArtistBookingRequestRepository;
 import com.raveos.common.ApiException;
 import com.raveos.common.PageResponse;
+import com.raveos.common.RateLimiter;
+import com.raveos.common.References;
+import com.raveos.common.WhatsApp;
 import com.raveos.security.UserPrincipal;
 import com.raveos.user.entity.Role;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -30,17 +35,23 @@ public class ArtistBookingRequestService {
     private final ArtistService artistService;
     private final ArtistRepository artistRepository;
     private final ActivityService activityService;
+    private final RateLimiter limits;
+    private final WhatsApp whatsApp;
 
     public ArtistBookingRequestService(
             ArtistBookingRequestRepository repository,
             ArtistService artistService,
             ArtistRepository artistRepository,
-            ActivityService activityService
+            ActivityService activityService,
+            RateLimiter limits,
+            WhatsApp whatsApp
     ) {
         this.repository = repository;
         this.artistService = artistService;
         this.artistRepository = artistRepository;
         this.activityService = activityService;
+        this.limits = limits;
+        this.whatsApp = whatsApp;
     }
 
     public ArtistBookingRequestResponse create(ArtistBookingRequestCreate input, UserPrincipal principal) {
@@ -55,6 +66,8 @@ public class ArtistBookingRequestService {
                 }
             });
         }
+
+        limits.check("artist-request", principal.getId(), 10, Duration.ofDays(1));
 
         Instant now = Instant.now();
         ArtistBookingRequest request = ArtistBookingRequest.builder()
@@ -75,18 +88,37 @@ public class ArtistBookingRequestService {
                 .updatedAt(now)
                 .build();
 
-        ArtistBookingRequest saved = repository.save(request);
+        ArtistBookingRequest saved = saveWithReference(request);
         activityService.record(
                 "ARTIST_REQUEST",
                 "CREATED",
                 "New customer request for \"" + saved.getArtistName() + "\""
         );
-        return ArtistBookingRequestResponse.from(saved);
+        return forTheCustomer(saved);
+    }
+
+    private ArtistBookingRequest saveWithReference(ArtistBookingRequest request) {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            request.setReference(References.random("RA-"));
+            try {
+                return repository.insert(request);
+            } catch (DuplicateKeyException ex) {
+                // The reference is taken: try another one.
+            }
+        }
+        throw new IllegalStateException("No free reference found");
+    }
+
+    /** With the WhatsApp link, while the team has not answered. */
+    private ArtistBookingRequestResponse forTheCustomer(ArtistBookingRequest request) {
+        boolean waiting = request.getStatus() == ArtistBookingRequestStatus.PENDING && request.getReference() != null;
+        return ArtistBookingRequestResponse.from(request,
+                waiting ? whatsApp.link(ArtistRequestMessage.of(request)) : null);
     }
 
     public List<ArtistBookingRequestResponse> findMine(String userId) {
         return repository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(ArtistBookingRequestResponse::from)
+                .map(this::forTheCustomer)
                 .toList();
     }
 

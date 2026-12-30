@@ -94,6 +94,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
           <table>
             <thead>
               <tr>
+                <th>Reference</th>
                 <th>Customer</th>
                 {!isArtist && <th>Artist</th>}
                 <th>Event</th>
@@ -107,6 +108,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
             <tbody>
               {requests.map((request) => (
                 <tr key={request.id}>
+                  <td>{request.reference || "—"}</td>
                   <td><strong>{request.customerName}</strong><br /><small>{request.contactEmail}</small></td>
                   {!isArtist && <td>{request.artistName}</td>}
                   <td>
@@ -156,6 +158,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
           onClose={() => setDecision(null)}
         >
           <dl className="request-details">
+            {decision.request.reference && <div><dt>Reference</dt><dd>{decision.request.reference}</dd></div>}
             <div><dt>Customer</dt><dd>{decision.request.customerName} · {decision.request.contactEmail}</dd></div>
             <div><dt>Artist</dt><dd>{decision.request.artistName} · {money(decision.request.quotedPrice)}</dd></div>
             <div><dt>Event</dt><dd>{decision.request.eventType} · {decision.request.eventDate}</dd></div>

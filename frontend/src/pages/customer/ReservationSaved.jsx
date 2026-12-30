@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import WhatsAppStep from "../../components/WhatsAppStep.jsx";
 import { lastReceipt } from "../../services/reservationService.js";
 import { formatDay, formatMoment } from "../../utils/clubTime.js";
 import { money } from "../../utils/money.js";
@@ -24,17 +25,13 @@ export default function ReservationSaved() {
     <div className="reserve-page">
       <h1 className="page-title">Your seats are held</h1>
       <div className="panel">
-        <p>Your reference</p>
-        <p className="reserve-reference">{receipt.reference}</p>
-        {receipt.whatsappUrl ? (
-          <>
-            {state?.blocked && <p role="alert">WhatsApp did not open. Use the button below.</p>}
-            <p>Send the message on WhatsApp so the team can confirm your reservation.</p>
-            <a className="btn" href={receipt.whatsappUrl} target="_blank" rel="noopener noreferrer">
-              {state?.blocked ? "Open WhatsApp" : "Open WhatsApp again"}
-            </a>
-          </>
-        ) : <p>Keep this reference and give it to the club&apos;s team to confirm your reservation.</p>}
+        <WhatsAppStep
+          reference={receipt.reference}
+          url={receipt.whatsappUrl}
+          purpose="confirm your reservation"
+          blocked={state?.blocked}
+          label={state?.blocked ? "Open WhatsApp" : "Open WhatsApp again"}
+        />
         <dl className="request-details">
           <div><dt>Event</dt><dd>{receipt.eventName}</dd></div>
           <div><dt>When</dt><dd>{formatDay(receipt.date)}, {receipt.startTime?.slice(0, 5)}</dd></div>
