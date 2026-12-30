@@ -1,128 +1,106 @@
 import { useEffect, useMemo, useState } from "react";
-import Modal from "../../components/Modal.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Loading from "../../components/Loading.jsx";
-import { useToast } from "../../context/ToastContext.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { listEvents } from "../../services/eventService.js";
-import { getErrorMessage } from "../../services/api.js";
 import { clubToday } from "../../utils/clubTime.js";
+import { useLoaded } from "../../utils/useLoaded.js";
+import EventDetails from "./EventDetails.jsx";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const VISIBLE_STATUSES = new Set(["PLANNED", "CONFIRMED"]);
+const isOn = (night) => night.status === "PLANNED" || night.status === "CONFIRMED";
+const loadNights = async () => (await listEvents()).filter(isOn);
 
-function today() {
-  return new Date(`${clubToday()}T00:00`);
+// A month is its first day, in universal time: no clock change can move it.
+const firstDay = (date) => new Date(`${date.slice(0, 7)}-01T00:00:00Z`);
+const isoDay = (date) => date.toISOString().slice(0, 10);
+
+function addMonths(month, amount) {
+  return new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + amount, 1));
 }
 
-function startOfMonth(date) {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-
-function addMonths(date, amount) {
-  return new Date(date.getFullYear(), date.getMonth() + amount, 1);
-}
-
-function monthCells(current) {
-  const first = startOfMonth(current);
-  const startOffset = (first.getDay() + 6) % 7;
-  const daysInMonth = new Date(current.getFullYear(), current.getMonth() + 1, 0).getDate();
-  const cells = [];
-  for (let i = 0; i < startOffset; i += 1) {
-    cells.push(null);
-  }
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    cells.push(new Date(current.getFullYear(), current.getMonth(), day));
-  }
-  while (cells.length % 7 !== 0) {
-    cells.push(null);
-  }
-  return cells;
-}
-
-function sameDay(eventDate, cellDate) {
-  return eventDate === [
-    cellDate.getFullYear(),
-    String(cellDate.getMonth() + 1).padStart(2, "0"),
-    String(cellDate.getDate()).padStart(2, "0"),
-  ].join("-");
+/** The days of the month as "2027-03-12", in weeks from Monday to Sunday. The days outside the month are null. */
+function weeksOf(month) {
+  const before = (month.getUTCDay() + 6) % 7;
+  const length = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+  return Array.from({ length: Math.ceil((before + length) / 7) }, (_, week) => (
+    Array.from({ length: 7 }, (_, weekday) => {
+      const day = week * 7 + weekday - before + 1;
+      return day >= 1 && day <= length ? isoDay(new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), day))) : null;
+    })
+  ));
 }
 
 export default function EventCalendar() {
-  const toast = useToast();
-  const [month, setMonth] = useState(() => startOfMonth(today()));
-  const [events, setEvents] = useState([]);
+  const { t, language } = useLanguage();
+  const [month, setMonth] = useState(() => firstDay(clubToday()));
   const [selected, setSelected] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, error, load } = useLoaded(loadNights);
+  const weeks = useMemo(() => weeksOf(month), [month]);
 
   useEffect(() => {
-    listEvents()
-      .then((data) => setEvents(data.filter((event) => VISIBLE_STATUSES.has(event.status))))
-      .catch((err) => toast.error(getErrorMessage(err, "Could not load calendar")))
-      .finally(() => setLoading(false));
+    load();
   }, []);
 
-  const cells = useMemo(() => monthCells(month), [month]);
-  const label = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const format = (options) => new Intl.DateTimeFormat(language, { ...options, timeZone: "UTC" });
+  const title = format({ month: "long", year: "numeric" }).format(month);
+  // 1 January 2024 is a Monday.
+  const weekdays = Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(2024, 0, index + 1)));
+  const nightsOf = (day) => (data || []).filter((night) => night.date === day)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const isEmpty = weeks.flat().every((day) => !day || nightsOf(day).length === 0);
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Event calendar</h1>
-          <p className="subtitle">Month view of planned and confirmed events. Click an event for details.</p>
+    <div className="office-page">
+      <header className="office-head">
+        <h1 aria-live="polite">{title[0].toUpperCase() + title.slice(1)}</h1>
+        <div className="actions">
+          <button className="button" type="button" onClick={() => setMonth(addMonths(month, -1))}>{t("office.previous")}</button>
+          <button className="button" type="button" onClick={() => setMonth(firstDay(clubToday()))}>{t("officeEvents.today")}</button>
+          <button className="button" type="button" onClick={() => setMonth(addMonths(month, 1))}>{t("office.next")}</button>
         </div>
-        <div className="row-actions">
-          <button className="btn secondary" type="button" onClick={() => setMonth(addMonths(month, -1))}>Previous</button>
-          <button className="btn secondary" type="button" onClick={() => setMonth(startOfMonth(today()))}>Today</button>
-          <button className="btn secondary" type="button" onClick={() => setMonth(addMonths(month, 1))}>Next</button>
-        </div>
-      </div>
-
-      <div className="card calendar-toolbar">
-        <strong>{label}</strong>
-      </div>
-
-      {loading ? <Loading /> : (
-        <div className="card calendar">
-          <div className="calendar-weekdays">
-            {WEEKDAYS.map((day) => <div key={day}>{day}</div>)}
-          </div>
-          <div className="calendar-grid">
-            {cells.map((cell, index) => {
-              const dayEvents = cell
-                ? events.filter((event) => event.date && sameDay(event.date, cell))
-                : [];
-              const isToday = cell && sameDay(clubToday(), cell);
-              return (
-                <div key={index} className={`calendar-cell ${cell ? "" : "empty-day"} ${isToday ? "today" : ""}`}>
-                  {cell && <div className="calendar-day">{cell.getDate()}</div>}
-                  {dayEvents.map((event) => (
-                    <button
-                      key={event.id}
-                      type="button"
-                      className={`calendar-event ${event.status.toLowerCase()}`}
-                      onClick={() => setSelected(event)}
-                    >
-                      {event.startTime?.slice(0, 5)} {event.name}
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {selected && (
-        <Modal title={selected.name} onClose={() => setSelected(null)}>
-          <p>{selected.description || "No description"}</p>
-          <p className="subtitle">
-            {selected.location} · {selected.date} · {selected.startTime}–{selected.endTime}
-          </p>
-          <p>Expected {selected.expectedAttendance} · Seats taken {selected.enrolled} · Attendance {selected.actualAttendance} · Capacity {selected.capacity}</p>
-          <StatusBadge value={selected.status} />
-        </Modal>
-      )}
+      </header>
+      <ListState loading={loading} error={error} onRetry={load}>
+        {isEmpty && <p className="notice">{t("officeEvents.noneInMonth")}</p>}
+        <table className="calendar">
+          <thead>
+            <tr>
+              {weekdays.map((day) => (
+                <th key={day.getTime()} scope="col" abbr={format({ weekday: "long" }).format(day)}>{format({ weekday: "short" }).format(day)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((week, index) => (
+              <tr key={index}>
+                {week.map((day, weekday) => {
+                  const nights = day ? nightsOf(day) : [];
+                  return (
+                    <td key={weekday} className={nights.length > 0 ? "has-nights" : undefined} aria-current={day === clubToday() ? "date" : undefined}>
+                      {day && (
+                        <time dateTime={day}>
+                          <span className="calendar-weekday">{format({ weekday: "long" }).format(new Date(day))}</span>
+                          {Number(day.slice(8))}
+                        </time>
+                      )}
+                      {nights.map((night) => (
+                        <button
+                          key={night.id}
+                          type="button"
+                          className={night.status === "CONFIRMED" ? "calendar-night calendar-night-sure" : "calendar-night"}
+                          onClick={() => setSelected(night)}
+                        >
+                          {night.startTime.slice(0, 5)} {night.name}
+                        </button>
+                      ))}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="calendar-key">{t("officeEvents.calendarKey")}</p>
+      </ListState>
+      {selected && <EventDetails event={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

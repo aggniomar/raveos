@@ -12,6 +12,7 @@ export const PEOPLE = {
   USER: { id: "1", name: "Sara", email: "sara@test.local", role: "USER" },
   STAFF: { id: "2", name: "Ali", email: "ali@test.local", role: "STAFF" },
   ADMIN: { id: "3", name: "Omar", email: "omar@test.local", role: "ADMIN" },
+  MANAGER: { id: "3", name: "Omar", email: "omar@test.local", role: "MANAGER" },
 };
 
 /** What the pretend server answers, for example answers["get /events"]. Empty before each test. */
