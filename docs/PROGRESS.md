@@ -195,3 +195,9 @@ Add only. Never delete an older entry.
 - Added to later steps: Atlas access (3.5) and the email of the privacy policy (3.7). The `raveclub.ma` links (D4) are still in the pages and change with the content in Part 2.
 - Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...fix/part-1-review?quick_pull=1&title=Close%20Part%201%3A%20final%20review&body=The%20final%20review%20of%20Part%201%20found%20five%20problems.%20Each%20has%20a%20test%20that%20failed%20before%20the%20fix.%0A%0A-%20An%20event%20can%20no%20longer%20move%20to%20a%20night%20when%20its%20artist%20plays%20elsewhere.%0A-%20The%20last%20active%20administrator%20keeps%20the%20role.%0A-%20A%20refused%20reservation%20no%20longer%20counts%20towards%20the%20limit%20of%20a%20phone.%0A-%20Cancelling%20an%20event%20from%20its%20form%20asks%20first.%0A-%20A%20password%20that%20is%20too%20long%20gives%20a%20clear%20message.%0A%0AAlso%20adds%20the%20note%20about%20the%20replaced%20secrets%2C%20which%20missed%20pull%20request%2013%2C%20and%20updates%20the%20docs.%0A%0ATested%3A%20288%20backend%20and%2075%20frontend%20tests%2C%20and%20the%20reservation%20path%20in%20a%20browser.)
 - **STOP:** Omar tries the application locally and approves Part 1. Then step 2.1.
+
+## 2026-12-30 19:38 | Part 1 approved
+- Omar approved Part 1. Step 1.11 is closed.
+- Pull request #14 is merged, with its last commit: `main` holds all of Part 1.
+- Pull request, docs only: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/part-1-approved?quick_pull=1&title=Part%201%20approved&body=Omar%20approved%20Part%201.%20The%20plan%20now%20points%20to%20step%202.1.%20Only%20the%20docs%20change.)
+- Next: step 2.1 (content), in a new chat. Needed from Omar: any extra photos the club may use, and a Superdesign sign-in if it asks. If the docs pull request above is not merged yet, start the next branch from `docs/part-1-approved`.

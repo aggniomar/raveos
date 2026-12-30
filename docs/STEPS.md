@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next: Omar tries the application and approves Part 1 (STOP of step 1.11).**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Next step: 2.1.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -9,14 +9,14 @@ Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = w
 
 1. Read this file, then the last entry of `PROGRESS.md`, then `ARCHITECTURE.md`. The background is in `D:\RAVE LIVE\PROMPT-GO-LIVE.md`.
 2. **This file wins over the prompt** where they differ. The differences are in section 2.
-3. Work only in `D:\RAVE LIVE\Stage`. Never start the backend with the current `.env` before 1.1 is done: it writes to the live database.
+3. Work only in `D:\RAVE LIVE\Stage`. Start the application with `scripts/start-backend.ps1` and `scripts/start-frontend.ps1`: they use the local database. Never use `-Live` without Omar's yes: it can write to the live database.
 4. After each step: tests pass, tick the step here, update `ARCHITECTURE.md` and `EXPLANATION.md` if they changed, add a dated entry to `PROGRESS.md`.
 
 **Working without Omar**
-- Steps 1.1 to 1.9 have no STOP and can run in a row. Git access to the private repo was tested on 30 December 2026.
+- Git access to the private repo was tested on 30 December 2026.
 - Start Docker Desktop if it is not running: `C:\Users\PC\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe`.
 - One branch per topic. Commit and push the branch. Start the next branch from the previous one, so nothing waits for a merge. Never push directly to `main`.
-- `gh` is not installed: for each branch, put the pull request link, title and text in `PROGRESS.md`. Omar opens and merges them in order, at the latest at step 1.11.
+- `gh` is not installed: for each branch, put the pull request link, title and text in `PROGRESS.md`. Omar opens and merges them in order. Before starting, check that the last commit of the previous branch is in `main`.
 - Commits use the Git user already configured and follow the naming rules in section 8 of the prompt.
 - Stop early only for: a secret found in Git, anything that costs money, deleting live data, or a choice that changes what gets built.
 
@@ -190,9 +190,9 @@ Branch `chore/remove-demo-data`
 - **STOP:** delete from the live database only after Omar's yes.
 - **Check:** every page still makes sense when empty. Restarting the app writes nothing.
 
-### 1.11 Close Part 1 `[~]`
+### 1.11 Close Part 1 `[x]`
 - [x] Full review and full test run. Update `ARCHITECTURE.md`, `EXPLANATION.md` and `PROGRESS.md`.
-- **STOP:** Omar tries the application locally and approves Part 1.
+- [x] **STOP:** Omar approved Part 1 on 30 December 2026.
 
 ---
 
