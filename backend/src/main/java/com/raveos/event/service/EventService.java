@@ -208,6 +208,7 @@ public class EventService {
     }
 
     public List<PublicEventResponse> publicUpcoming() {
+        seats.releaseExpired();
         return upcoming().stream()
                 .filter(event -> event.getStatus() == EventStatus.PLANNED
                         || event.getStatus() == EventStatus.CONFIRMED)
@@ -217,6 +218,7 @@ public class EventService {
     }
 
     public PublicEventResponse publicById(String id) {
+        seats.releaseExpired();
         Event event = getById(id);
         if (event.getStatus() == EventStatus.CANCELLED) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");

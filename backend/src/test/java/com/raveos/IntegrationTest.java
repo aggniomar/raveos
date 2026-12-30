@@ -38,8 +38,17 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 /** Runs the whole application on a real, empty MongoDB in Docker. */
 @SpringBootTest
@@ -82,6 +91,7 @@ public abstract class IntegrationTest {
         registry.add("jwt.secret", () -> SECRET);
         registry.add("raveos.admin.email", () -> "first-admin@test.local");
         registry.add("raveos.admin.password", () -> PASSWORD);
+        registry.add("raveos.whatsapp.number", () -> "+212 600-000-000");
     }
 
     /** The application's clock. Tests can move it. */
@@ -202,5 +212,64 @@ public abstract class IntegrationTest {
     /** Reads one value of the answer, for example "$.id". */
     protected <T> T read(ResultActions result, String jsonPath) throws Exception {
         return JsonPath.read(result.andReturn().getResponse().getContentAsString(), jsonPath);
+    }
+
+    private static final AtomicInteger visitors = new AtomicInteger();
+
+    /** Reserves as a new visitor each time: another phone and another address, so no limit is reached. */
+    protected ResultActions reserve(String eventId, String type, int quantity, String token) throws Exception {
+        int visitor = visitors.incrementAndGet();
+        return reserve("10.1.%d.%d".formatted(visitor / 250, visitor % 250), token, """
+                {"eventId": "%s", "ticketType": "%s", "quantity": %d, "name": "Sara Alami", "phone": "06%08d",
+                 "privacyAccepted": true, "requestKey": "%s"}"""
+                .formatted(eventId, type, quantity, visitor, UUID.randomUUID()));
+    }
+
+    protected ResultActions reserve(String address, String token, String body) throws Exception {
+        MockHttpServletRequestBuilder request = MockMvcRequestBuilders.post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON).content(body)
+                .with(http -> {
+                    http.setRemoteAddr(address);
+                    return http;
+                });
+        if (token != null) {
+            request.header("Authorization", "Bearer " + token);
+        }
+        return mvc.perform(request);
+    }
+
+    /** Starts everything at the same moment and gives the answers. */
+    protected static List<Integer> together(List<Callable<Integer>> actions) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        try (Pool pool = new Pool(actions.size())) {
+            List<Future<Integer>> answers = new ArrayList<>();
+            for (Callable<Integer> action : actions) {
+                answers.add(pool.threads.submit(() -> {
+                    start.await();
+                    return action.call();
+                }));
+            }
+            start.countDown();
+            List<Integer> results = new ArrayList<>();
+            for (Future<Integer> answer : answers) {
+                results.add(answer.get());
+            }
+            return results;
+        }
+    }
+
+    private record Pool(ExecutorService threads) implements AutoCloseable {
+        Pool(int size) {
+            this(Executors.newFixedThreadPool(size));
+        }
+
+        @Override
+        public void close() {
+            threads.shutdownNow();
+        }
+    }
+
+    protected static List<Callable<Integer>> times(int count, Callable<Integer> action) {
+        return IntStream.range(0, count).mapToObj(i -> action).toList();
     }
 }

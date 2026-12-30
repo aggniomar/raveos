@@ -40,7 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/login",
-                                "/api/auth/register/customer"
+                                "/api/auth/register/customer",
+                                "/api/reservations"
                         ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/uploads/**", "/api/events/public",
@@ -48,8 +49,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/uploads").hasAnyRole("ADMIN", "MANAGER", "ARTIST")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/activities/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.POST, "/api/tickets/public")
-                        .hasAnyRole("ADMIN", "MANAGER", "STAFF", "ARTIST", "USER")
                         .requestMatchers("/api/artist-booking-requests/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF", "ARTIST", "USER")
                         .requestMatchers(HttpMethod.POST, "/api/artist-applications").hasRole("USER")
@@ -68,7 +67,7 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF")
                         .requestMatchers("/api/events/**", "/api/artists/**", "/api/equipment/**")
                         .hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers("/api/bookings/**", "/api/tickets/**")
+                        .requestMatchers("/api/bookings/**", "/api/tickets/**", "/api/reservations/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF")
                         .anyRequest().authenticated()
                 )

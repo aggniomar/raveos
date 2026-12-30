@@ -80,7 +80,11 @@ class AccessRulesTest extends IntegrationTest {
             POST   /api/tickets                                  401 403 403 400 400 400
             PUT    /api/tickets/{id}                             401 403 403 400 400 400
             DELETE /api/tickets/{id}                             401 403 403 404 404 404
-            POST   /api/tickets/public                           401 400 400 400 400 400
+            POST   /api/reservations                             400 400 400 400 400 400
+            GET    /api/reservations                             401 403 403 200 200 200
+            POST   /api/reservations/{id}/confirm                401 403 403 404 404 404
+            POST   /api/reservations/{id}/cancel                 401 403 403 404 404 404
+            POST   /api/reservations/{id}/admit                  401 403 403 400 400 400
             GET    /api/artist-booking-requests                  401 403 403 200 200 200
             GET    /api/artist-booking-requests/mine             401 200 200 200 200 200
             GET    /api/artist-booking-requests/inbox            401 403 404 403 403 403

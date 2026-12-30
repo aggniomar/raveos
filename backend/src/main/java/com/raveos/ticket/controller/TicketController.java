@@ -1,8 +1,6 @@
 package com.raveos.ticket.controller;
 
 import com.raveos.common.PageResponse;
-import com.raveos.security.UserPrincipal;
-import com.raveos.ticket.dto.PublicTicketRequest;
 import com.raveos.ticket.dto.TicketRequest;
 import com.raveos.ticket.dto.TicketResponse;
 import com.raveos.ticket.dto.TicketStatsResponse;
@@ -19,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -51,15 +48,6 @@ public class TicketController {
     @GetMapping("/{id}")
     public TicketResponse get(@PathVariable String id) {
         return ticketService.findById(id);
-    }
-
-    @PostMapping("/public")
-    @ResponseStatus(HttpStatus.CREATED)
-    public TicketResponse bookPublic(
-            @Valid @RequestBody PublicTicketRequest request,
-            @AuthenticationPrincipal UserPrincipal principal
-    ) {
-        return ticketService.bookPublic(request, principal);
     }
 
     @PostMapping

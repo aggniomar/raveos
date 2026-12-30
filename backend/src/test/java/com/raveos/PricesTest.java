@@ -25,12 +25,10 @@ class PricesTest extends IntegrationTest {
     private EventExperienceInitializer startupWriter;
 
     private String manager;
-    private String customer;
 
     @BeforeEach
     void signIn() {
         manager = tokenFor(createUser(Role.MANAGER));
-        customer = tokenFor(createUser(Role.USER));
     }
 
     private static String event(String prices) {
@@ -40,8 +38,7 @@ class PricesTest extends IntegrationTest {
     }
 
     private ResultActions book(String eventId, String type) throws Exception {
-        return post("/api/tickets/public", customer, """
-                {"eventId": "%s", "ticketType": "%s"}""".formatted(eventId, type));
+        return reserve(eventId, type, 1, null);
     }
 
     @Test
@@ -61,8 +58,8 @@ class PricesTest extends IntegrationTest {
     @Test
     void aPriceThatIsRemovedStopsTheSale() throws Exception {
         String id = read(post("/api/events", manager, event(", \"standardPrice\": 150, \"vipPrice\": 0")), "$.id");
-        book(id, "STANDARD").andExpect(status().isCreated()).andExpect(jsonPath("$.price").value(150));
-        book(id, "VIP").andExpect(status().isCreated()).andExpect(jsonPath("$.price").value(0));
+        book(id, "STANDARD").andExpect(status().isCreated()).andExpect(jsonPath("$.total").value(150));
+        book(id, "VIP").andExpect(status().isCreated()).andExpect(jsonPath("$.total").value(0));
 
         send(HttpMethod.PUT, "/api/events/" + id, manager, event(", \"vipPrice\": 0"))
                 .andExpect(status().isOk())

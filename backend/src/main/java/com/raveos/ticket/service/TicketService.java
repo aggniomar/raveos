@@ -7,8 +7,6 @@ import com.raveos.common.TextSearch;
 import com.raveos.event.entity.Event;
 import com.raveos.event.entity.EventStatus;
 import com.raveos.event.service.EventService;
-import com.raveos.security.UserPrincipal;
-import com.raveos.ticket.dto.PublicTicketRequest;
 import com.raveos.ticket.dto.TicketRequest;
 import com.raveos.ticket.dto.TicketResponse;
 import com.raveos.ticket.dto.TicketStatsResponse;
@@ -59,6 +57,7 @@ public class TicketService {
     }
 
     public PageResponse<TicketResponse> find(String eventId, TicketStatus status, String text, int page, int size) {
+        seats.releaseExpired();
         PageRequest pageable = PageResponse.newestFirst(page, size);
         Query query = new Query();
         if (eventId != null && !eventId.isBlank()) {
@@ -73,6 +72,7 @@ public class TicketService {
                     where("customerName").regex(pattern),
                     where("customerEmail").regex(pattern),
                     where("ticketType").regex(pattern),
+                    where("reference").regex(pattern),
                     where("eventId").in(eventService.idsNamed(pattern))));
         }
         long total = mongo.count(query, Ticket.class);
@@ -84,11 +84,13 @@ public class TicketService {
         Document figures = mongo.getCollection(mongo.getCollectionName(Ticket.class)).aggregate(List.of(
                 Document.parse("""
                         { $group: { _id: null,
-                            total: { $sum: 1 },
-                            valid: { $sum: { $cond: [ { $eq: [ '$status', 'VALID' ] }, 1, 0 ] } },
-                            used: { $sum: { $cond: [ { $eq: [ '$status', 'USED' ] }, 1, 0 ] } },
-                            revenue: { $sum: { $cond: [ { $eq: [ '$status', 'CANCELLED' ] },
-                                0, { $toDecimal: '$price' } ] } } } }"""))).first();
+                            total: { $sum: { $ifNull: [ '$quantity', 1 ] } },
+                            valid: { $sum: { $cond: [ { $eq: [ '$status', 'VALID' ] },
+                                { $ifNull: [ '$quantity', 1 ] }, 0 ] } },
+                            used: { $sum: { $cond: [ { $eq: [ '$status', 'USED' ] },
+                                { $ifNull: [ '$quantity', 1 ] }, 0 ] } },
+                            revenue: { $sum: { $cond: [ { $in: [ '$status', [ 'VALID', 'USED' ] ] },
+                                { $toDecimal: '$price' }, 0 ] } } } }"""))).first();
         if (figures == null) {
             return new TicketStatsResponse(0, 0, 0, BigDecimal.ZERO);
         }
@@ -107,13 +109,9 @@ public class TicketService {
     }
 
     public TicketResponse create(TicketRequest request) {
-        return create(request, null);
-    }
-
-    private TicketResponse create(TicketRequest request, String userId) {
+        refuseReservationStatus(request);
         eventService.getById(request.eventId());
         Ticket ticket = Ticket.builder()
-                .userId(userId)
                 .eventId(request.eventId())
                 .customerName(request.customerName().trim())
                 .customerEmail(request.customerEmail().trim().toLowerCase())
@@ -139,26 +137,10 @@ public class TicketService {
         return TicketResponse.from(saved);
     }
 
-    public TicketResponse bookPublic(PublicTicketRequest request, UserPrincipal principal) {
-        Event event = eventService.getById(request.eventId());
-        TicketType type = TicketType.from(request.ticketType());
-        BigDecimal price = event.priceOf(type);
-        if (price == null) {
-            throw new ApiException(HttpStatus.CONFLICT, "This ticket type is not on sale");
-        }
-        return create(new TicketRequest(
-                event.getId(),
-                principal.getUser().getName(),
-                principal.getUser().getEmail(),
-                type.name(),
-                price,
-                TicketStatus.VALID
-        ), principal.getId());
-    }
-
     /** Takes the new seat first, then changes the ticket, then frees the old seat. */
     public TicketResponse update(String id, TicketRequest request) {
-        Ticket old = getById(id);
+        refuseReservationStatus(request);
+        Ticket old = plainTicket(id);
         eventService.getById(request.eventId());
         Update change = new Update()
                 .set("eventId", request.eventId())
@@ -207,7 +189,7 @@ public class TicketService {
     }
 
     public TicketResponse cancel(String id) {
-        countSeats(getById(id).getEventId());
+        countSeats(plainTicket(id).getEventId());
         if (free(id)) {
             activityService.record("TICKET", "CANCELLED", "Cancelled a ticket");
         }
@@ -242,6 +224,21 @@ public class TicketService {
         if (mongo.exists(query(where("id").is(eventId)), Event.class)) {
             seats.taken(eventId);
         }
+    }
+
+    private void refuseReservationStatus(TicketRequest request) {
+        if (request.status() == TicketStatus.PENDING || request.status() == TicketStatus.EXPIRED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Only a reservation can have this status");
+        }
+    }
+
+    /** A reservation holds several seats and has its own rules: see ReservationService. */
+    private Ticket plainTicket(String id) {
+        Ticket ticket = getById(id);
+        if (ticket.isReservation()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Change this one on the Reservations page");
+        }
+        return ticket;
     }
 
     private Ticket getById(String id) {

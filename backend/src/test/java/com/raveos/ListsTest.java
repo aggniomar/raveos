@@ -189,7 +189,7 @@ class ListsTest extends IntegrationTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"tickets, eventId", "tickets, userId", "bookings, eventId", "bookings, artistId",
+    @CsvSource({"tickets, eventId", "tickets, userId", "tickets, reference", "tickets, requestKey", "tickets, status", "bookings, eventId", "bookings, artistId",
             "artist_booking_requests, userId", "artist_booking_requests, artistId", "events, date",
             "artists, userId", "artist_applications, userId", "activities, createdAt"})
     void whatPagesSearchByHasAnIndex(String collection, String field) {

@@ -13,7 +13,7 @@ public interface TicketRepository extends MongoRepository<Ticket, String> {
 
     /** Changes only these fields, so a ticket cancelled at the same moment stays cancelled. */
     @Query("{ 'userId': ?0 }")
-    @Update("{ '$set': { 'customerName': 'Deleted customer' }, '$unset': { 'userId': '', 'customerEmail': '' } }")
+    @Update("{ '$set': { 'customerName': 'Deleted customer' }, '$unset': { 'userId': '', 'customerEmail': '', 'customerPhone': '', 'requestKey': '' } }")
     void forgetOwner(String userId);
 
     boolean existsByEventId(String eventId);

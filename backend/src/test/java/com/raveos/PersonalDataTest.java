@@ -43,10 +43,8 @@ class PersonalDataTest extends IntegrationTest {
                 .standardPrice(BigDecimal.TEN).status(EventStatus.CONFIRMED).build());
     }
 
-    private String bookedTicket(User user) throws Exception {
-        return read(post("/api/tickets/public", tokenFor(user), """
-                {"eventId": "%s", "ticketType": "STANDARD"}""".formatted(savedEvent().getId()))
-                .andExpect(status().isCreated()), "$.id");
+    private void bookedTicket(User user) throws Exception {
+        reserve(savedEvent().getId(), "STANDARD", 1, tokenFor(user)).andExpect(status().isCreated());
     }
 
     private Ticket staffTicket(String email) {
@@ -94,14 +92,17 @@ class PersonalDataTest extends IntegrationTest {
         get("/api/me/export", tokenFor(sara)).andExpect(jsonPath("$.tickets", hasSize(1)));
 
         delete(eve);
-        assertThat(mongo.findAll(Ticket.class)).extracting(Ticket::getCustomerEmail)
-                .containsOnly("sara@test.local");
+        assertThat(mongo.findAll(Ticket.class)).extracting(Ticket::getCustomerName)
+                .containsOnly("Sara", "Sara Alami");
     }
 
     @Test
     void aTicketGivenToAnotherPersonLeavesTheAccount() throws Exception {
         User sara = createUser(Role.USER, "sara@test.local");
-        String id = bookedTicket(sara);
+        Ticket ticket = staffTicket("sara@test.local");
+        ticket.setUserId(sara.getId());
+        ticket.setEventId(savedEvent().getId());
+        String id = mongo.save(ticket).getId();
         String change = """
                 {"eventId": "%s", "customerName": "Someone", "customerEmail": "%s", "ticketType": "STANDARD",
                  "price": 10, "status": "VALID"}""";
