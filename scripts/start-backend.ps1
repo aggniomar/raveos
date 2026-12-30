@@ -1,7 +1,22 @@
-$ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "load-env.ps1")
+# Starts the API on the local Docker database, with the settings in .env.local.
+# -Live uses .env and can write to the live database.
+param([switch]$Live)
 
-$backendDir = Join-Path $PSScriptRoot "..\backend"
+$ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "local-database.ps1")
+
+$rootDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$backendDir = Join-Path $rootDir "backend"
+$envFile = Join-Path $rootDir $(if ($Live) { ".env" } else { ".env.local" })
+
+if (-not $Live -and -not (Test-Path $envFile)) {
+    New-LocalSettingsFile $envFile
+    Write-Host "Created .env.local. The local admin email and password are in that file."
+}
+
+# Spring reads these before the settings file, so a leftover value could change the database.
+Get-ChildItem Env: | Where-Object { $_.Name -like "SPRING_*" } | ForEach-Object { Remove-Item "Env:$($_.Name)" }
+. (Join-Path $PSScriptRoot "load-env.ps1") -EnvFile $envFile
 
 # Java: JAVA_HOME if set, otherwise java on PATH.
 if ($env:JAVA_HOME) {
@@ -26,13 +41,22 @@ if (Test-Path $mvnwPath) {
 }
 
 if (-not $env:MONGODB_URI) {
-    Write-Error "MONGODB_URI is not set. Copy .env.example to .env and add your MongoDB Atlas connection string."
+    Write-Error "MONGODB_URI is not set. Check $envFile."
 }
 if (-not $env:JWT_SECRET) {
-    Write-Error "JWT_SECRET is not set. Copy .env.example to .env first."
+    Write-Error "JWT_SECRET is not set. Check $envFile."
 }
 if (-not $env:ADMIN_PASSWORD) {
-    Write-Error "ADMIN_PASSWORD is not set. Copy .env.example to .env first."
+    Write-Error "ADMIN_PASSWORD is not set. Check $envFile."
+}
+
+if ($Live) {
+    Write-Warning "Using .env: this run can write to the live database."
+} elseif (-not (Test-LocalMongoUri $env:MONGODB_URI)) {
+    Write-Error "Refused: MONGODB_URI in .env.local is not a database on this PC."
+} else {
+    docker compose -f (Join-Path $rootDir "compose.yaml") up -d --wait
+    if ($LASTEXITCODE -ne 0) { Write-Error "The local database did not start. Is Docker Desktop running?" }
 }
 
 Write-Host "Starting RaveOS backend on Java 17..."

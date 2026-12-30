@@ -1,0 +1,250 @@
+# RaveOS: the plan, step by step
+
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.2.**
+Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
+
+## 0. Start here (new chat)
+
+"Get to work" means: do the first step that is not `[x]`, then continue to the next one until a **STOP**. "Do 1.1 to 1.4" means exactly those steps.
+
+1. Read this file, then the last entry of `PROGRESS.md`, then `ARCHITECTURE.md`. The background is in `D:\RAVE LIVE\PROMPT-GO-LIVE.md`.
+2. **This file wins over the prompt** where they differ. The differences are in section 2.
+3. Work only in `D:\RAVE LIVE\Stage`. Never start the backend with the current `.env` before 1.1 is done: it writes to the live database.
+4. After each step: tests pass, tick the step here, update `ARCHITECTURE.md` and `EXPLANATION.md` if they changed, add a dated entry to `PROGRESS.md`.
+
+**Working without Omar**
+- Steps 1.1 to 1.9 have no STOP and can run in a row. Git access to the private repo was tested on 30 December 2026.
+- Start Docker Desktop if it is not running: `C:\Users\PC\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe`.
+- One branch per topic. Commit and push the branch. Start the next branch from the previous one, so nothing waits for a merge. Never push directly to `main`.
+- `gh` is not installed: for each branch, put the pull request link, title and text in `PROGRESS.md`. Omar opens and merges them in order, at the latest at step 1.11.
+- Commits use the Git user already configured and follow the naming rules in section 8 of the prompt.
+- Stop early only for: a secret found in Git, anything that costs money, deleting live data, or a choice that changes what gets built.
+
+**Only Omar can do**
+- [ ] Replace the exposed database password, JWT secret and admin password (steps in `REPLACE-SECRETS.md`). Does not block Part 1, but must be done before 3.3.
+- [ ] Open and merge the pull requests.
+- [ ] Answer at each STOP, and give the WhatsApp number at step 3.7.
+
+## 1. The big picture
+
+| Part | Goal | Finished when |
+|---|---|---|
+| **1. Fix** | Every bug fixed, tests and checks in place, WhatsApp booking working, demo data gone | A visitor can reserve on a plain page and staff can confirm it, with all tests green |
+| **2. Front end** | New look, front page first, then every page | Omar has approved every page on phone and desktop |
+| **3. Deployment** | Online, monitored, backed up, handed over | A real booking works on the live site from a phone |
+
+We do them in this order, and one step at a time inside each part.
+
+### The two folders
+
+| Folder | GitHub repo | Use |
+|---|---|---|
+| `D:\RAVE LIVE\Stage` | `aggniomar/raveos` (private) | All the work happens here |
+| `D:\RAVE LIVE\_published\raveos-showcase` | `aggniomar/raveos-showcase` (public) | For recruiters. Not touched until step 3.8 |
+
+### Change from the prompt
+
+The prompt asked for a hosting trial before the bug fixes. Omar now wants deployment last, so the trial opens Part 3.
+Part 1 keeps one small, read-only check that Azure allows Container Apps on the student subscription (step 1.2). It creates nothing.
+
+## 2. Decisions (Omar, 30 December 2026)
+
+| # | Subject | Decision |
+|---|---|---|
+| D1 | Host | Azure, with the same student subscription as FlowLens. Reference: `D:\PFA_5th\flowlens\docs\06-deploiement.md`. RaveOS gets its own resource group and Container App. It does not go on the FlowLens server, whose memory is nearly full. The subscription allows only five regions; FlowLens uses Austria East |
+| D2 | WhatsApp number | Added last, at step 3.7, after the build and the deployment. Until then it is an empty setting |
+| D3 | Languages | English by default, with a switch to French, on the whole site |
+| D4 | Club website | `rave.ma` is the correct one. Replace the `raveclub.ma` links with it. Most of its content has been removed, so it gives style more than text |
+| D5 | Club content | Reuse what the project already has (`frontend/src/data/raveClub.js`), team members included. Contacts and address are checked at step 3.7 |
+| D6 | Artist requests | Also go through WhatsApp (step 1.9). Not complicated: it reuses the ticket booking work |
+| D7 | `docs/` | Stays in the private repo and is updated with the code, because this is the repo we keep working in. This replaces section 9 of the prompt. Never put a secret in it. The public showcase repo never gets it |
+| D8 | Spring Boot | 4.2, the version with free support until 31 December 2027. Omar said "4.1", but 4.1 stops on 31 July 2027. The upgrade passes through 4.1, so stopping there stays possible |
+
+## 3. What the check found
+
+**Confirmed from the prompt**
+- `Stage` is the copy to use. The application code in `D:\S-complet\Stage` is the same apart from the main class file, and it is older, with no Git history.
+- `aggniomar/raveos` is not visible to the public. The database address, JWT secret and passwords in the current `.env` never appear in its history.
+- Every code problem that was marked **[read]** and re-read today is really in the code. Each still gets a failing test before its fix.
+
+**New: not in the prompt.** Each one is in the step shown and gets fixed there, with a test.
+
+| # | Problem | Fixed in |
+|---|---|---|
+| N1 | `scripts/start-backend.ps1` loads `.env`, so simply starting the project writes to the live database | 1.1 |
+| N2 | A second file holds real secrets: `backend/src/main/resources/application-local.yml`. Git ignores it, but it would be packed inside the built application | 1.1 |
+| N3 | Moving a ticket from one event to another updates only the new event's count. The old event stays wrong | 1.7 |
+| N4 | Cancelling or deleting an event leaves its tickets VALID | 1.7 |
+| N5 | The public event answer includes the equipment list and attendance figures. Harmless behind a login, wrong once the page is public | 1.5 |
+| N6 | `/api/auth/register` lets anyone on the internet create a pending STAFF account. The website does not use it | 1.5 |
+| N7 | The privacy policy promises deletion within 30 days and 12 months of activity history. Nothing in the code does this | 1.6 |
+| N8 | An unknown ticket type is silently sold as STANDARD | 1.8 |
+| N9 | A host that sleeps cannot run a timer reliably, so "expires after 24 hours" cannot depend on one | 1.8 |
+
+---
+
+## PART 1. Fix everything
+
+Rule for each fix: write a test that fails, fix the code, see it pass, open a pull request, Omar merges.
+Item numbers (#1 to #25) refer to section 3 of the prompt.
+
+### 1.1 Safe start `[x]`
+Branch `chore/safe-start`
+- Local MongoDB in Docker for development, a separate settings file for it, and the start script refuses the live database by default (N1).
+- Remove secrets from `application-local.yml` and keep it out of the build (N2).
+- Commit the new files in `docs/` (D7), after checking they hold no secret.
+- Write the steps for Omar to replace the database password, JWT secret and admin password (#5). Do not wait for it.
+- **Check:** the app starts with an empty local database, and nothing connects to Atlas.
+
+### 1.2 Tests and automatic checks `[ ]`
+Branch `chore/ci`
+- Backend: JUnit with a real MongoDB in a container. Frontend: Vitest, Testing Library, ESLint (#18).
+- GitHub Actions on every pushed branch and pull request: build, tests, lint, dependency check, secret check. Model: the FlowLens workflows.
+- Read-only check that the Azure subscription allows Container Apps, and in which region.
+- **Check:** a deliberately broken test turns the pull request red.
+
+### 1.3 Upgrades `[ ]`
+Branches `chore/spring-boot`, `chore/frontend-deps`
+- First write tests for login, roles and events as they work today, so the upgrade cannot break them unseen.
+- Spring Boot 3.3 to 3.5, then 4.1, then 4.2 (#19, D8). Vite and React Router (#20).
+- If the Spring upgrade drags on: stay on the last version that passes, write it in `PROGRESS.md`, and continue.
+- **Check:** tests green, `npm audit` shows no critical or high alert.
+
+### 1.4 Nights after midnight and Morocco time `[ ]`
+Branch `fix/night-events`
+- An end time earlier than the start time means the next day (#2). Equal times are refused.
+- One shared "when does it start and end" rule, used by events, artist clashes, equipment, calendar and dashboard.
+- Clock set to `Africa/Casablanca` everywhere. A night stays visible until it really ends (#12).
+- **Check:** 22:00 to 05:00 is accepted. An artist playing until 05:00 cannot be booked at 03:00 the next day. At 01:00 the night is still listed.
+
+### 1.5 Security and login `[ ]`
+Branches `fix/auth`, `fix/uploads`
+- Expired, invalid or orphan tokens return 401 and sign the user out cleanly (#13).
+- Same login message whatever the account state, and an attempt limit (#15).
+- "Change my password", reset by an administrator, and tokens that stop working after a password change or deactivation (#16).
+- Log unexpected errors, without personal data (#14).
+- Public pages open without login, with a public event answer holding only public fields (#3, N5). Close the staff sign-up route (N6).
+- Uploads: staff, and artists for their own profile, only. Check the real file content, limit the number (#6). Storage behind one interface: disk for development, Cloudinary for production.
+- **Check:** one test per role and per route: who may enter, who may not.
+
+### 1.6 Personal data `[ ]`
+Branch `fix/personal-data`
+- Link tickets to the account, not the email. Block email changes for now (#4).
+- Make the privacy policy and the application agree: either do what it promises or change the text (N7).
+- **Check:** a user who takes someone else's email sees none of their tickets.
+
+### 1.7 Correct counts, prices and speed `[ ]`
+Branch `fix/capacity-and-data`
+- Seats reserved in one indivisible database operation, so they cannot be oversold (#11).
+- Correct counts when a ticket moves (N3). Cancelled event: tickets cancelled. Event with tickets: cannot be deleted (N4).
+- No invented prices (#17): a ticket type without a price is not on sale.
+- Dirhams through one shared formatting function (#22). Existing amounts are not converted.
+- Pages for long lists, indexes, no query per row (#21).
+- **Check:** 50 simultaneous requests for the last seat give exactly 1 ticket.
+
+### 1.8 WhatsApp booking `[ ]`
+Branches `feat/reservation-api`, `feat/reservation-pages`
+- Working pages with simple styling. Part 2 makes them beautiful (#1).
+- Server: price calculated by the server, random reference, 6 tickets maximum, request limit, unknown ticket type refused (N8), refused for past, cancelled or full events.
+- PENDING holds the seats for 24 hours. Expired holds are released whenever someone reserves or staff open the list, so no timer is needed (N9).
+- Visitor: ticket, form, summary, WhatsApp, then a page with the reference and a button to open WhatsApp again.
+- Back office: pending list, search by reference, confirm, cancel, and admit at the door. A booking of 4 can arrive in two groups.
+- The number is a setting (D2). While it is empty, the reservation is still saved and the page shows the reference without a WhatsApp button. Use a clearly fake number in tests.
+- **Check:** the full path in a browser, blocked WhatsApp window, double click, expiry, late confirmation when seats are gone.
+
+### 1.9 Artist requests through WhatsApp `[ ]`
+Branch `feat/artist-request-whatsapp`
+- Keep the current form and login. The request is saved first, then a button opens WhatsApp with the artist, date, place and reference already written.
+- Reuse the message builder, the number setting and the "open again" page from 1.8. Staff still accept or refuse in the back office.
+- **Check:** request saved even if WhatsApp is blocked. No email or phone number in the link.
+
+### 1.10 Remove demo data `[ ]`
+Branch `chore/remove-demo-data`
+- Delete the demo seeder and the five other startup writers (#7, #8), the stock photos (#9), and the manager and staff accounts. Keep only the first administrator (#10).
+- Show Omar what each live collection contains and what would go. Export a backup outside Git.
+- **STOP:** delete from the live database only after Omar's yes.
+- **Check:** every page still makes sense when empty. Restarting the app writes nothing.
+
+### 1.11 Close Part 1 `[ ]`
+- Full review and full test run. Update `ARCHITECTURE.md`, `EXPLANATION.md` and `PROGRESS.md`.
+- **STOP:** Omar tries the application locally and approves Part 1.
+
+---
+
+## PART 2. The front end
+
+### 2.1 Content `[ ]`
+- Start from the project's own content (D5) and the style of `rave.ma` and Instagram. Instagram shows only the profile without a login, so Omar provides any extra photos. Only photos we may use (#24).
+- Omar signs in to Superdesign if it asks. Tell him first if it needs paid credits.
+
+### 2.2 Three directions `[ ]`
+- Superdesign skill, front page, phone first. Keep the club's logo and black and white identity. The next night and the booking button are visible without scrolling.
+- **STOP:** Omar picks one of 2 or 3 directions.
+
+### 2.3 Foundations `[ ]`
+Branch `feat/design-system`
+- Colours, type, spacing, buttons, forms, cards. Replace the 5,035-line `index.css` with small files, page by page.
+- English and French texts in one place, English by default, with a visible switch (#23, D3).
+
+### 2.4 Front page `[ ]`
+Branch `feat/front-page`
+- Build the chosen direction. Compress the 9 MB of images and split the 580 kB JavaScript file.
+- **STOP:** Omar approves it before the other pages.
+
+### 2.5 Public pages `[ ]`
+One pull request each: event and booking, reservation confirmed, artists and artist request, login and register, account, privacy policy (new form, WhatsApp and image host included, #25).
+
+### 2.6 Back office `[ ]`
+One pull request each: reservations and door, dashboard, events and calendar, artists and applications, artist bookings, equipment, users, activity, settings.
+
+For every page: phone and desktop, empty, loading and error states, wording, keyboard, speed. Omar gets a short list each time.
+
+### 2.7 Close Part 2 `[ ]`
+- Full path tested in a browser at phone and desktop sizes. **STOP:** Omar approves Part 2.
+
+---
+
+## PART 3. Deployment
+
+### 3.1 Confirm host and cost `[ ]`
+- Same student subscription, new resource group (D1). Never touch `flowlens-rg`.
+- Show the exact resources and expected cost (target: 0). Include where the image is stored: the code is private, so the image must be private too.
+- **STOP:** nothing is created without Omar's yes.
+
+### 3.2 One image `[ ]`
+Branch `chore/docker`
+- Dockerfile holding the site and the API, health check, no secret inside.
+- **Check:** it starts locally with an empty database, within 1 GiB of memory.
+
+### 3.3 Hosting trial `[ ]`
+- Put it online with no real data. Measure the first slow visit after sleep, and check visitor addresses are read correctly for the request limits.
+
+### 3.4 Automatic deployment `[ ]`
+Branch `chore/cd`
+- After green checks on `main`: build, test the image, wait for Omar's approval, deploy, check that the new version answers.
+- Secrets in GitHub and Azure only. **Omar types them.**
+
+### 3.5 Protection `[ ]`
+- HTTPS, security headers, spending alert, database backup, and one real restore test. Atlas Free has no included backup.
+
+### 3.6 Go live `[ ]`
+- **STOP:** Omar's yes, then deploy.
+- **Check on the live site:** a reservation is saved, staff can confirm it, and one night ends after midnight.
+
+### 3.7 WhatsApp number and club confirmation `[ ]`
+- **STOP:** Omar gives the confirmed number (the project has `+212 718-638-801`; `rave.ma` shows `+212 8 08 59 92 34`). Set it in the configuration: no code change.
+- Omar confirms the public email (`Contact@raveclub.ma` uses a domain that no longer loads) and the address ("135 W 46nd Street, Kenitra" looks like template text).
+- **Check:** ticket booking and artist request on a real phone, up to the WhatsApp message.
+- Share the link publicly only after this step.
+
+### 3.8 Handover and showcase `[ ]`
+- README, and a short guide for the club's team.
+- Update `raveos-showcase`: new screenshots, true features, live link. No source code, secrets or personal data.
+- **STOP:** Omar sees it before it is pushed.
+
+---
+
+## If time is short
+
+Smallest safe version to go live: all of Part 1, then 2.1 to 2.4 plus the booking and login pages, then 3.1 to 3.7.
+Security fixes and tests are never skipped.
