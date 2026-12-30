@@ -26,7 +26,9 @@ export default function EventDetails({ event, onClose }) {
         {event.equipment?.length > 0 && (
           <div>
             <dt>{t("office.equipment")}</dt>
-            {event.equipment.map((item) => <dd key={item.equipmentId}>{item.quantity} x {item.name}</dd>)}
+            <dd>
+              <ul>{event.equipment.map((item) => <li key={item.equipmentId}>{item.quantity} x {item.name}</li>)}</ul>
+            </dd>
           </div>
         )}
       </dl>
