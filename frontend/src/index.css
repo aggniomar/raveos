@@ -2395,22 +2395,10 @@ body[data-reduced-motion="true"] *::after {
 }
 
 /* Reservation pages. Simple on purpose: Part 2 of the plan designs them. */
-.reserve-page {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.reserve-page .panel {
-  margin-top: 16px;
-}
 
 .reserve-reference {
   margin: 4px 0 16px;
   font-size: 32px;
   font-weight: 700;
   letter-spacing: 0.06em;
-}
-
-.reserve-page .request-details {
-  margin-top: 20px;
 }
