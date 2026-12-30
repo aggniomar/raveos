@@ -41,3 +41,13 @@ Add only. Never delete an older entry.
 - Pull request 2, after number 1: https://github.com/aggniomar/raveos/compare/main...chore/ci
   - Title: Add tests and automatic checks
   - Text: Adds the first backend and frontend tests, lint, and two GitHub workflows that run on every push: build, tests, lint, secret scan and package alerts. Tested: every command of the workflows was run on the PC.
+
+## 2026-12-30 16:11 | Part 1, step 1.2 confirmed, step 1.3 Spring Boot
+- Step 1.2 check done on GitHub: a test broken on purpose turned the checks red, and the normal branch is green. The temporary branch `check/broken-test` was deleted.
+- 29 new tests record login, roles (19 routes, 6 kinds of visitor) and events before the upgrade. Backend total: 31.
+- Spring Boot 3.3.13 to 3.5.16, 4.1.4, then 4.2.1. All 31 tests pass on each one. Two breaks found and fixed, see `EXPLANATION.md`.
+- Real start on the local database: login, dashboard, image upload and the 5 MB limit all work.
+- The security workflow now also scans the Java packages. One accepted alert (JWT library, encrypted tokens only, no fix published), valid until 31 March 2027.
+- Pull request 3, after number 2: https://github.com/aggniomar/raveos/compare/main...chore/spring-boot
+  - Title: Upgrade to Spring Boot 4.2
+  - Text: Spring Boot 3.3 no longer gets free updates. Adds tests for login, roles and events first, then upgrades to 4.2.1. Adjusts the renamed database settings and keeps optional yes/no fields optional. Tested: 31 tests, and a real start with login and upload.

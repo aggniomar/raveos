@@ -1,7 +1,6 @@
 package com.raveos;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jayway.jsonpath.JsonPath;
 import com.raveos.security.JwtService;
 import com.raveos.user.entity.Role;
 import com.raveos.user.entity.User;
@@ -54,14 +53,13 @@ public abstract class IntegrationTest {
     @Autowired
     private JwtService jwtService;
 
-    private final ObjectMapper json = new ObjectMapper();
     private MockMvc mvc;
 
     @DynamicPropertySource
     static void settings(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.mongodb.uri",
+        registry.add("spring.mongodb.uri",
                 () -> "mongodb://" + MONGO.getHost() + ":" + MONGO.getMappedPort(27017));
-        registry.add("spring.data.mongodb.database", () -> "raveos_test");
+        registry.add("spring.mongodb.database", () -> "raveos_test");
         registry.add("jwt.secret", () -> "only-for-tests-only-for-tests-only-for-tests");
         registry.add("raveos.admin.email", () -> "first-admin@test.local");
         registry.add("raveos.admin.password", () -> PASSWORD);
@@ -115,7 +113,8 @@ public abstract class IntegrationTest {
         return send(HttpMethod.POST, path, token, body);
     }
 
-    protected JsonNode read(ResultActions result) throws Exception {
-        return json.readTree(result.andReturn().getResponse().getContentAsString());
+    /** Reads one value of the answer, for example "$.id". */
+    protected <T> T read(ResultActions result, String jsonPath) throws Exception {
+        return JsonPath.read(result.andReturn().getResponse().getContentAsString(), jsonPath);
     }
 }

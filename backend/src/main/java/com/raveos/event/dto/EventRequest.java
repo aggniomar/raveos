@@ -27,7 +27,7 @@ public record EventRequest(
         @Size(max = 120) String artistName,
         @Size(max = 2000) String rules,
         List<@Size(max = 400) String> imageUrls,
-        @Valid List<EventEquipmentRequest> equipment,
+        List<@Valid EventEquipmentRequest> equipment,
         @jakarta.validation.constraints.DecimalMin("0.0") BigDecimal earlyBirdPrice,
         @jakarta.validation.constraints.DecimalMin("0.0") BigDecimal standardPrice,
         @jakarta.validation.constraints.DecimalMin("0.0") BigDecimal vipPrice

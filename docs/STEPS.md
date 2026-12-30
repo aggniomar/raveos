@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.2.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.3.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -96,14 +96,14 @@ Branch `chore/safe-start`
 - Write the steps for Omar to replace the database password, JWT secret and admin password (#5). Do not wait for it.
 - **Check:** the app starts with an empty local database, and nothing connects to Atlas.
 
-### 1.2 Tests and automatic checks `[~]`
+### 1.2 Tests and automatic checks `[x]`
 Branch `chore/ci`
 - Backend: JUnit with a real MongoDB in a container. Frontend: Vitest, Testing Library, ESLint (#18).
 - GitHub Actions on every pushed branch and pull request: build, tests, lint, dependency check, secret check. Model: the FlowLens workflows.
 - Read-only check that the Azure subscription allows Container Apps, and in which region.
 - **Check:** a deliberately broken test turns the pull request red.
 
-### 1.3 Upgrades `[ ]`
+### 1.3 Upgrades `[~]`
 Branches `chore/spring-boot`, `chore/frontend-deps`
 - First write tests for login, roles and events as they work today, so the upgrade cannot break them unseen.
 - Spring Boot 3.3 to 3.5, then 4.1, then 4.2 (#19, D8). Vite and React Router (#20).
