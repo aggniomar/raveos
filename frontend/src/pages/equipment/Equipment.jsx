@@ -219,7 +219,7 @@ export default function Equipment() {
                     {item.occupancies?.length ? (
                       <ul className="occupancy-list">
                         {item.occupancies.map((occupancy) => (
-                          <li key={`${occupancy.eventId}-${occupancy.occupiedFrom}`}>
+                          <li key={`${occupancy.eventId}-${occupancy.startsAt}`}>
                             {occupancyLabel(occupancy)}
                           </li>
                         ))}

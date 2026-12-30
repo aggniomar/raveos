@@ -11,6 +11,7 @@ import { listEquipment } from "../../services/equipmentService.js";
 import { getErrorMessage } from "../../services/api.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
 import { availableOn } from "../../utils/equipmentAvailability.js";
+import { clubNow, endsNextDay, eventSlot, hasEnded } from "../../utils/clubTime.js";
 import PageStats, { countBy } from "../../components/PageStats.jsx";
 
 const emptyEvent = {
@@ -58,13 +59,13 @@ function categoryLabel(category) {
 }
 
 function eventStats(inventory) {
-  const today = new Date().toISOString().slice(0, 10);
+  const now = clubNow();
   const upcoming = countBy(inventory, (event) =>
-    (event.status === "PLANNED" || event.status === "CONFIRMED") && event.date >= today
+    (event.status === "PLANNED" || event.status === "CONFIRMED") && !hasEnded(event, now)
   );
   return [
     { label: "Total events", value: inventory.length, icon: "events", tone: "slate", hint: "All nights in the calendar" },
-    { label: "Upcoming", value: upcoming, icon: "calendar", tone: "green", hint: "Planned or confirmed from today" },
+    { label: "Upcoming", value: upcoming, icon: "calendar", tone: "green", hint: "Planned or confirmed, not over yet" },
     { label: "Completed", value: countBy(inventory, (event) => event.status === "COMPLETED"), icon: "events", tone: "blue", hint: "Past nights already closed" },
     { label: "Cancelled", value: countBy(inventory, (event) => event.status === "CANCELLED"), icon: "events", tone: "orange", hint: "Nights that were called off" },
   ];
@@ -100,7 +101,7 @@ export default function Events() {
   const [selected, setSelected] = useState(null);
   const [catalog, setCatalog] = useState([]);
   const { register, handleSubmit, reset, setValue, watch } = useForm({ defaultValues: emptyEvent });
-  const eventDate = watch("date");
+  const [eventDate, startTime, endTime] = watch(["date", "startTime", "endTime"]);
   const selectedGear = watch("equipment") || [];
   const excludeEventId = editing && editing !== "new" ? editing.id : null;
 
@@ -320,7 +321,11 @@ export default function Events() {
             <div className="field"><label>Location</label><input {...register("location", { required: true })} /></div>
             <div className="field"><label>Date</label><input type="date" {...register("date", { required: true })} /></div>
             <div className="field"><label>Start</label><input type="time" {...register("startTime", { required: true })} /></div>
-            <div className="field"><label>End</label><input type="time" {...register("endTime", { required: true })} /></div>
+            <div className="field">
+              <label>End</label>
+              <input type="time" {...register("endTime", { required: true })} />
+              {endsNextDay({ startTime, endTime }) && <small className="field-help">Ends the next day.</small>}
+            </div>
             <div className="field">
               <label>Status</label>
               <select {...register("status")}>
@@ -351,7 +356,7 @@ export default function Events() {
                     <section key={category} className="equipment-category">
                       <h3>{categoryLabel(category)}</h3>
                       {items.map((item) => {
-                        const available = availableOn(item, eventDate, excludeEventId);
+                        const available = availableOn(item, eventSlot({ date: eventDate, startTime, endTime }), excludeEventId);
                         const quantity = selectedQty(item.id);
                         const selected = quantity > 0;
                         const blocked = item.status === "MAINTENANCE" || (available <= 0 && !selected);

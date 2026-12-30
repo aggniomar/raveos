@@ -16,13 +16,15 @@ import com.raveos.event.repository.EventRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 @Service
 public class EquipmentService {
@@ -32,15 +34,18 @@ public class EquipmentService {
     private final EquipmentRepository equipmentRepository;
     private final EventRepository eventRepository;
     private final ActivityService activityService;
+    private final Clock clock;
 
     public EquipmentService(
             EquipmentRepository equipmentRepository,
             EventRepository eventRepository,
-            ActivityService activityService
+            ActivityService activityService,
+            Clock clock
     ) {
         this.equipmentRepository = equipmentRepository;
         this.eventRepository = eventRepository;
         this.activityService = activityService;
+        this.clock = clock;
     }
 
     public List<EquipmentResponse> findAll(String query, String category, EquipmentStatus status) {
@@ -105,12 +110,11 @@ public class EquipmentService {
 
     public List<EventEquipmentNeed> resolveAndReserve(
             List<EventEquipmentRequest> requests,
-            LocalDate date,
-            EventStatus eventStatus,
+            Event schedule,
             String excludeEventId
     ) {
         List<EventEquipmentNeed> needs = mergeRequests(requests);
-        if (needs.isEmpty() || eventStatus == EventStatus.CANCELLED) {
+        if (needs.isEmpty() || schedule.getStatus() == EventStatus.CANCELLED) {
             return needs;
         }
         List<Event> events = eventRepository.findAll();
@@ -120,11 +124,11 @@ public class EquipmentService {
             if (item.getStatus() == EquipmentStatus.MAINTENANCE) {
                 throw new ApiException(HttpStatus.CONFLICT, item.getName() + " is in maintenance and cannot be booked");
             }
-            int available = availableOn(item, date, excludeEventId, events);
+            int available = availableFor(item, schedule, excludeEventId, events);
             if (need.getQuantity() > available) {
                 throw new ApiException(
                         HttpStatus.CONFLICT,
-                        item.getName() + " has only " + available + " unit(s) available on " + date
+                        item.getName() + " has only " + available + " unit(s) available on " + schedule.getDate()
                 );
             }
         }
@@ -133,10 +137,10 @@ public class EquipmentService {
 
     public void refreshAvailability() {
         List<Event> events = eventRepository.findAll();
-        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         List<Equipment> updated = new ArrayList<>();
         for (Equipment item : equipmentRepository.findAll()) {
-            int reservedToday = reservedOn(item.getId(), today, null, events);
+            int reservedToday = reserved(item.getId(), events, event -> occupiesToday(event, now));
             int available = item.getStatus() == EquipmentStatus.MAINTENANCE
                     ? 0
                     : Math.max(0, owned(item) - reservedToday);
@@ -158,7 +162,8 @@ public class EquipmentService {
 
     private EquipmentResponse toResponse(Equipment equipment, List<Event> events) {
         List<EquipmentOccupancy> occupancies = occupanciesFor(equipment.getId(), events);
-        int reservedToday = reservedOn(equipment.getId(), LocalDate.now(), null, events);
+        LocalDateTime now = LocalDateTime.now(clock);
+        int reservedToday = reserved(equipment.getId(), events, event -> occupiesToday(event, now));
         int available = equipment.getStatus() == EquipmentStatus.MAINTENANCE
                 ? 0
                 : Math.max(0, owned(equipment) - reservedToday);
@@ -182,7 +187,7 @@ public class EquipmentService {
                 .filter(event -> event.getStatus() != EventStatus.CANCELLED)
                 .map(event -> occupancy(equipmentId, event))
                 .filter(occupancy -> occupancy != null)
-                .sorted(Comparator.comparing(EquipmentOccupancy::occupiedFrom))
+                .sorted(Comparator.comparing(EquipmentOccupancy::startsAt))
                 .toList();
     }
 
@@ -197,28 +202,36 @@ public class EquipmentService {
         return new EquipmentOccupancy(
                 event.getId(),
                 event.getName(),
-                event.getDate(),
-                event.getDate(),
+                event.startsAt(),
+                event.endsAt(),
                 quantity,
                 event.getStatus() == null ? null : event.getStatus().name()
         );
     }
 
-    private int availableOn(Equipment item, LocalDate date, String excludeEventId, List<Event> events) {
-        if (item.getStatus() == EquipmentStatus.MAINTENANCE) {
-            return 0;
-        }
-        return Math.max(0, owned(item) - reservedOn(item.getId(), date, excludeEventId, events));
+    private int availableFor(Equipment item, Event schedule, String excludeEventId, List<Event> events) {
+        int taken = reserved(item.getId(), events, event ->
+                (excludeEventId == null || !excludeEventId.equals(event.getId()))
+                        && needsSameEquipmentTime(schedule, event));
+        return Math.max(0, owned(item) - taken);
     }
 
-    private int reservedOn(String equipmentId, LocalDate date, String excludeEventId, List<Event> events) {
-        if (date == null) {
-            return 0;
-        }
+    /** Equipment stays with one event for its whole date, and until that event ends. */
+    private boolean needsSameEquipmentTime(Event first, Event second) {
+        return first.getDate().equals(second.getDate()) || first.overlaps(second);
+    }
+
+    /** Events of today, and last night's event while it is still running. */
+    private boolean occupiesToday(Event event, LocalDateTime now) {
+        return event.getDate().equals(now.toLocalDate())
+                || (!event.startsAt().isAfter(now) && !event.hasEnded(now));
+    }
+
+    private int reserved(String equipmentId, List<Event> events, Predicate<Event> sameTime) {
         return events.stream()
                 .filter(this::occupiesStock)
-                .filter(event -> excludeEventId == null || !excludeEventId.equals(event.getId()))
-                .filter(event -> date.equals(event.getDate()))
+                .filter(event -> event.getDate() != null)
+                .filter(sameTime)
                 .mapToInt(event -> needsOf(event).stream()
                         .filter(need -> equipmentId.equals(need.getEquipmentId()))
                         .mapToInt(need -> need.getQuantity() == null ? 0 : need.getQuantity())

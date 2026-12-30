@@ -44,3 +44,18 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 **One accepted alert.** The library that reads login tokens has an alert about *encrypted* tokens. RaveOS only accepts *signed* ones, so it is not affected. No fixed version exists yet. The exception is written in `backend/osv-scanner.toml` and ends on 31 March 2027, so it cannot be forgotten.
 
 **Frontend packages.** Vite went from 5 to 8 and React Router from 6 to 7. The 8 security alerts (1 critical, 4 high, 3 moderate) are now 0. From now on the checks turn red for any high or critical alert, development tools included.
+
+## Nights after midnight and Morocco time (step 1.4)
+
+**The rule.** If the end time is earlier than the start time, the event ends the next day. It is written once, in `Event.java` (`startsAt`, `endsAt`, `overlaps`, `hasEnded`), and everything uses it. The screens have the same rule in `clubTime.js`.
+
+| Before | Now |
+|---|---|
+| 22:00 to 05:00 was refused | Accepted, and the form says "Ends the next day" |
+| An artist playing until 05:00 could be booked at 03:00 | Refused |
+| Equipment was free again at midnight | Taken until the night ends. It also stays with one event per date, as before |
+| The night disappeared from the site at midnight | Visible until its real end |
+
+**Morocco changed its clock.** Since 20 September 2026, Morocco is on GMT all year. The Java on this PC (17.0.20.1) was released before that and is one hour ahead. `ClubTime.java` detects an outdated Java and corrects it, so the application is right either way.
+
+**Dates could move by one day.** Dates were saved using the computer's own time zone. A night saved on this PC on 12 March was stored as "11 March, 23:00 GMT", and a server on GMT, such as Azure, would have shown 11 March. Dates are now saved in GMT, and the older records are still read on the right day.

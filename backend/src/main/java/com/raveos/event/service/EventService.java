@@ -15,8 +15,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -28,17 +29,20 @@ public class EventService {
     private final TicketRepository ticketRepository;
     private final EquipmentService equipmentService;
     private final ActivityService activityService;
+    private final Clock clock;
 
     public EventService(
             EventRepository eventRepository,
             TicketRepository ticketRepository,
             EquipmentService equipmentService,
-            ActivityService activityService
+            ActivityService activityService,
+            Clock clock
     ) {
         this.eventRepository = eventRepository;
         this.ticketRepository = ticketRepository;
         this.equipmentService = equipmentService;
         this.activityService = activityService;
+        this.clock = clock;
     }
 
     public List<EventResponse> findAll(String query, EventStatus status) {
@@ -72,7 +76,7 @@ public class EventService {
     public EventResponse create(EventRequest request) {
         validateScheduleAndCapacity(null, request);
         List<EventEquipmentNeed> equipment = equipmentService.resolveAndReserve(
-                request.equipment(), request.date(), request.status(), null);
+                request.equipment(), schedule(request), null);
         Instant now = Instant.now();
         Event event = Event.builder()
                 .name(request.name().trim())
@@ -106,7 +110,7 @@ public class EventService {
         validateScheduleAndCapacity(id, request);
         Event event = getById(id);
         List<EventEquipmentNeed> equipment = equipmentService.resolveAndReserve(
-                request.equipment(), request.date(), request.status(), id);
+                request.equipment(), schedule(request), id);
         event.setName(request.name().trim());
         event.setDescription(emptyToNull(request.description()));
         event.setLocation(request.location().trim());
@@ -149,18 +153,20 @@ public class EventService {
         activityService.record("EVENT", "DELETED", "Deleted event \"" + event.getName() + "\"");
     }
 
-    public List<Event> upcoming(int limit) {
+    /** Events that are not cancelled and not over yet. A night stays here until it really ends. */
+    public List<Event> upcoming() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        // Two days back: last night's event, and older records saved one hour early.
         return eventRepository
-                .findByDateGreaterThanEqualAndStatusNotOrderByDateAsc(LocalDate.now(), EventStatus.CANCELLED)
+                .findByDateGreaterThanEqualAndStatusNotOrderByDateAsc(
+                        now.toLocalDate().minusDays(2), EventStatus.CANCELLED)
                 .stream()
-                .limit(limit)
+                .filter(event -> !event.hasEnded(now))
                 .toList();
     }
 
     public List<EventResponse> publicUpcoming() {
-        return eventRepository
-                .findByDateGreaterThanEqualAndStatusNotOrderByDateAsc(LocalDate.now(), EventStatus.CANCELLED)
-                .stream()
+        return upcoming().stream()
                 .filter(event -> event.getStatus() == EventStatus.PLANNED
                         || event.getStatus() == EventStatus.CONFIRMED)
                 .limit(12)
@@ -215,9 +221,18 @@ public class EventService {
         }
     }
 
+    private Event schedule(EventRequest request) {
+        return Event.builder()
+                .date(request.date())
+                .startTime(request.startTime())
+                .endTime(request.endTime())
+                .status(request.status())
+                .build();
+    }
+
     private void validateScheduleAndCapacity(String eventId, EventRequest request) {
-        if (!request.endTime().isAfter(request.startTime())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "End time must be after start time");
+        if (request.endTime().equals(request.startTime())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Start and end time cannot be the same");
         }
         if (request.expectedAttendance() != null && request.expectedAttendance() > request.capacity()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Expected attendance cannot exceed capacity");

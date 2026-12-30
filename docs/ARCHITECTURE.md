@@ -64,7 +64,9 @@ Azure Container Apps (one image: site + API)  -->  MongoDB Atlas Free
 
 ## Event times
 
-An event stores its date, start and end. If the end is earlier than the start, it ends the next day. Everything uses `Africa/Casablanca`.
+An event stores its date, start and end. If the end is earlier than the start, it ends the next day. This rule is in `Event.java` only. Built in step 1.4.
+
+Everything uses `Africa/Casablanca` through one clock (`ClubTime.java`), which is GMT all year since 20 September 2026. Dates and times are saved in GMT, so they do not depend on where the server is.
 
 ## Pipeline
 

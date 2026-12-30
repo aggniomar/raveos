@@ -16,6 +16,4 @@ public interface EventRepository extends MongoRepository<Event, String> {
     List<Event> findByDateGreaterThanEqualAndStatusNotOrderByDateAsc(LocalDate date, EventStatus status);
 
     long countByStatus(EventStatus status);
-
-    long countByDateGreaterThanEqualAndStatusNot(LocalDate date, EventStatus status);
 }

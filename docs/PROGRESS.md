@@ -59,3 +59,17 @@ Add only. Never delete an older entry.
   - Title: Upgrade the frontend packages
   - Text: Moves to Vite 8 and React Router 7 and clears every npm security alert. The security check now blocks high and critical alerts. Tested: 13 tests, lint, build and npm audit.
 - Next: step 1.4.
+
+## 2026-12-30 16:17 | Part 1, step 1.4 Nights after midnight and Morocco time
+- Omar merged `chore/ci` into `main` as pull request #1. It contained `chore/safe-start`, so steps 1.1 and 1.2 are both in `main` and pull request 1 of this journal is not needed.
+- One shared rule for the start and end of an event, used by events, artists, equipment, dashboard, public list and screens.
+- Found: Morocco is on GMT all year since 20 September 2026, and the Java on this PC does not know it. The application corrects this itself.
+- Found and fixed: saved dates depended on the computer's time zone and would have moved by one day on Azure. Older records are still read correctly.
+- Tests: 57 backend, 22 frontend, all pass. The three checks of the step each have a test.
+- Checked in a browser on the local database: a 22:00 to 05:00 event saved from the form, equipment shown as taken until 05:00 the next day, and a night dated yesterday but still running stayed on the public list.
+- Choice: two events on the same date still cannot share the same equipment, even at different hours, as before.
+- Known and not changed: moving an event to another time does not check again whether its artists are free. Only a booking does.
+- Pull request 5, after `chore/spring-boot` and `chore/frontend-deps`: https://github.com/aggniomar/raveos/compare/main...fix/night-events
+  - Title: Accept nights that end after midnight
+  - Text: An end time earlier than the start now means the next day, everywhere: artist clashes, equipment, dashboard and the public list. Uses one Morocco clock and saves dates in GMT, so they cannot move by a day on another server. Tested: 57 backend and 22 frontend tests, and the form in a browser.
+- Next: step 1.5.
