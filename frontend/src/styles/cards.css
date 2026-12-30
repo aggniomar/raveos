@@ -1,0 +1,75 @@
+/* A grid of cards: 1 column on a phone, then as many as fit. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-4);
+}
+
+/* With "glass": a photo, then text and actions. */
+.photo-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.photo-card > img {
+  aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--glass-line);
+}
+
+.photo-card-portrait > img {
+  aspect-ratio: 4 / 5;
+}
+
+.photo-card-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+
+.photo-card-date {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.photo-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+/* Name and value on one line: the summary of a reservation. */
+:where(h1, h2, h3) + .facts {
+  margin-top: var(--space-5);
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.facts dd {
+  color: var(--white);
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 800px) {
+  .cards {
+    gap: var(--space-5);
+  }
+
+  .photo-card-text {
+    padding: var(--space-5);
+  }
+}

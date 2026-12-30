@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import BrandLogo from "../../components/BrandLogo.jsx";
 import UpcomingRavesSection from "../../components/UpcomingRavesSection.jsx";
-import { club } from "../../data/raveClub.js";
 
 export default function JoinParty() {
   return (
@@ -14,7 +13,7 @@ export default function JoinParty() {
         </div>
 
         <div className="booking-hero-copy">
-          <span className="story-kicker">{club.program}</span>
+          <span className="story-kicker">Upcoming nights</span>
           <h1>Join a <em>party.</em></h1>
           <p>
             Find every available Rave Club Morocco night in one place — pick your seat,
@@ -28,7 +27,7 @@ export default function JoinParty() {
         </div>
 
         <figure className="booking-hero-photo">
-          <img src="/club/radar-gig.jpg" alt="Rave Club Morocco party" />
+          <img src="/club/radar-gig.webp" alt="Rave Club Morocco party" />
           <figcaption>
             <span className="live-dot" />
             Open ticket nights
@@ -37,9 +36,9 @@ export default function JoinParty() {
       </section>
 
       <div className="club-hero-strip" aria-hidden="true">
-        {(club.heroImages || []).map((src) => (
-          <img key={src} src={src} alt="" />
-        ))}
+        <img src="/club/hero-side1.webp" alt="" />
+        <img src="/club/hero-side2.webp" alt="" />
+        <img src="/club/gallery-1.webp" alt="" />
       </div>
 
       <UpcomingRavesSection />

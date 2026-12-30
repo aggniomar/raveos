@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Next step: 2.1.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.4 are done. Next step: 2.5.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -60,8 +60,8 @@ Part 1 keeps one small, read-only check that Azure allows Container Apps on the 
 | D1 | Host | Azure, with the same student subscription as FlowLens. Reference: `D:\PFA_5th\flowlens\docs\06-deploiement.md`. RaveOS gets its own resource group and Container App. It does not go on the FlowLens server, whose memory is nearly full. The subscription allows only five regions; FlowLens uses Austria East |
 | D2 | WhatsApp number | Added last, at step 3.7, after the build and the deployment. Until then it is an empty setting |
 | D3 | Languages | English by default, with a switch to French, on the whole site |
-| D4 | Club website | `rave.ma` is the correct one. Replace the `raveclub.ma` links with it. Most of its content has been removed, so it gives style more than text |
-| D5 | Club content | Reuse what the project already has (`frontend/src/data/raveClub.js`), team members included. Contacts and address are checked at step 3.7 |
+| D4 | Club website | `rave.ma` is the correct one. Replace the `raveclub.ma` links with it. Most of its content has been removed, so it gives style more than text. **In doubt since step 2.1:** it looks like another organisation (`CONTENT.md`), so no website is linked until Omar confirms |
+| D5 | Club content | Reuse what the project already has (`frontend/src/data/raveClub.js`, replaced by `frontend/src/content` in step 2.4), team members included. Contacts and address are checked at step 3.7 |
 | D6 | Artist requests | Also go through WhatsApp (step 1.9). Not complicated: it reuses the ticket booking work |
 | D7 | `docs/` | Stays in the private repo and is updated with the code, because this is the repo we keep working in. This replaces section 9 of the prompt. Never put a secret in it. The public showcase repo never gets it |
 | D8 | Spring Boot | 4.2, the version with free support until 31 December 2027. Omar said "4.1", but 4.1 stops on 31 July 2027. The upgrade passes through 4.1, so stopping there stays possible |
@@ -205,24 +205,26 @@ Branch `chore/remove-demo-data`
 
 ## PART 2. The front end
 
-### 2.1 Content `[ ]`
+### 2.1 Content `[x]`
+Branch `feat/content`. Result: `CONTENT.md`
 - Start from the project's own content (D5) and the style of `rave.ma` and Instagram. Instagram shows only the profile without a login, so Omar provides any extra photos. Without them, go on with the project's photos. Only photos we may use (#24).
 - Texts in English and French.
 - **Check:** a list of texts and photos for each public page, with nothing invented about the club.
 
-### 2.2 Front page design `[ ]`
+### 2.2 Front page design `[x]`
+Branch `feat/front-page-design`. Result: `design/front-page.html` and the values in `DESIGN.md`
 - The direction is chosen (D9), so no more choice between 2 or 3. Turn it into one precise front page design, phone first, with the real logo, texts and photos.
 - The next night and the booking button are visible without scrolling. Exact colours, sizes, spacing and glass values go in `DESIGN.md`.
 - Superdesign is optional. Never use paid credits without Omar's yes.
 - **Check (approved in advance):** a page that opens in the browser at phone and desktop size and follows `DESIGN.md`.
 
-### 2.3 Foundations `[ ]`
-Branch `feat/design-system`
+### 2.3 Foundations `[x]`
+Branch `feat/design-system`. Result: `frontend/src/styles`, `design/components.html` and `frontend/src/content/language.js`
 - Colours, type, spacing, buttons, forms, cards. Replace the 5,035-line `index.css` with small files, page by page.
 - English and French texts in one place, English by default, with a visible switch (#23, D3).
 
-### 2.4 Front page `[ ]`
-Branch `feat/front-page`
+### 2.4 Front page `[x]`
+Branch `feat/front-page`. Result: `frontend/src/pages/customer/FrontPage.jsx`
 - Build the chosen direction. Compress the 9 MB of images and split the 580 kB JavaScript file.
 - **Check (approved in advance):** compare it with `DESIGN.md` on phone and desktop, then the other pages can start.
 
@@ -270,6 +272,7 @@ Branch `chore/cd`
 ### 3.7 WhatsApp number and club confirmation `[ ]`
 - **STOP:** Omar gives the confirmed number (the project has `+212 718-638-801`; `rave.ma` shows `+212 8 08 59 92 34`). Set it in the configuration: no code change.
 - Omar confirms the public email (`Contact@raveclub.ma` uses a domain that no longer loads), the email of the privacy policy (`privacy@raveos.com`, not known to be ours) and the address ("135 W 46nd Street, Kenitra" looks like template text).
+- Omar answers the four questions at the end of `CONTENT.md`: website, origin of the photos, team, payment and age.
 - **Check:** ticket booking and artist request on a real phone, up to the WhatsApp message.
 - Share the link publicly only after this step.
 

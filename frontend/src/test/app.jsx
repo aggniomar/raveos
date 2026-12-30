@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, vi } from "vitest";
 import App from "../App.jsx";
 import { AuthProvider } from "../context/AuthContext.jsx";
+import { LanguageProvider } from "../context/LanguageContext.jsx";
 import { ToastProvider } from "../context/ToastContext.jsx";
 import api from "../services/api.js";
 
@@ -44,11 +45,13 @@ export function signIn(user) {
 export function open(path) {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </MemoryRouter>
   );
 }

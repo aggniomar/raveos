@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rave Club Morocco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="front-page.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header glass">
+    <a class="logo" href="#"><img src="../../frontend/public/logo-white.webp" alt="Rave Club Morocco" width="640" height="160"></a>
+    <nav class="nav" aria-label="Menu">
+      <a class="text-link" href="#">Soirées</a>
+      <a class="text-link" href="#">Artistes</a>
+    </nav>
+    <div class="header-side">
+      <div class="lang" role="group" aria-label="Langue">
+        <a href="front-page.html" hreflang="en" lang="en" aria-label="English">EN</a>
+        <a href="front-page-fr.html" hreflang="fr" lang="fr" aria-label="Français" aria-current="page">FR</a>
+      </div>
+      <a class="text-link" href="#">Se connecter</a>
+    </div>
+    <button type="button" class="text-link menu-button" aria-haspopup="dialog">Menu</button>
+  </header>
+  <dialog id="menu" class="menu glass" aria-label="Menu">
+    <button type="button" class="text-link menu-close">Fermer</button>
+    <nav>
+      <a class="text-link" href="#">Soirées</a>
+      <a class="text-link" href="#">Artistes</a>
+      <a class="text-link" href="#">Se connecter</a>
+      <div class="lang" role="group" aria-label="Langue">
+        <a href="front-page.html" hreflang="en" lang="en" aria-label="English">EN</a>
+        <a href="front-page-fr.html" hreflang="fr" lang="fr" aria-label="Français" aria-current="page">FR</a>
+      </div>
+    </nav>
+  </dialog>
+  <main id="main">
+    <section class="hero">
+      <img class="hero-photo" src="../../frontend/public/club/about-photo-2.webp" alt="Une foule devant une scène éclairée à contre-jour" width="1600" height="1181" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <h1>Rave Club Morocco</h1>
+        <p class="hero-slogan">On vient, on rave, on aime.</p>
+      </div>
+      <section class="night glass" aria-live="polite">
+        <div class="night-state night-ready" data-state="ready">
+          <div class="night-when">
+            <p class="label">Prochaine soirée</p>
+            <p class="night-date"><time datetime="2027-01-16T22:00">Samedi 16 janvier, 22:00</time></p>
+          </div>
+          <div class="night-what">
+            <h2>Nom de la soirée</h2>
+            <p>Artiste, lieu</p>
+          </div>
+          <p class="night-price">À partir de 100 DH</p>
+          <div class="night-actions">
+            <a class="button button-main" href="#">Réserver</a>
+            <a class="button" href="#">Voir toutes les soirées</a>
+          </div>
+        </div>
+        <div class="night-state" data-state="empty" hidden>
+          <h2>Aucune soirée n’est ouverte pour le moment</h2>
+          <p>Les nouvelles dates apparaîtront ici. Vous pouvez aussi suivre le club sur Instagram.</p>
+          <a class="button" href="https://www.instagram.com/raveclubmorocco/">Suivre sur Instagram</a>
+        </div>
+        <div class="night-state" data-state="loading" hidden>
+          <p class="label">Prochaine soirée</p>
+          <p>Chargement...</p>
+        </div>
+        <div class="night-state" data-state="error" hidden>
+          <p>Une erreur est survenue. Veuillez réessayer.</p>
+          <button type="button" class="button">Réessayer</button>
+        </div>
+      </section>
+    </section>
+    <section class="section about">
+      <div>
+        <h2>Unis par le son</h2>
+        <p class="lead">Rave Club Morocco est un collectif avec une mission : rassembler les passionnés de rave de tout le pays. Nous organisons des événements, soutenons les nouveaux DJ et producteurs, et aidons la scène rave marocaine à grandir.</p>
+      </div>
+      <img src="../../frontend/public/club/gallery-1.webp" alt="Un DJ sous des faisceaux lumineux croisés, devant une foule" width="946" height="476" loading="lazy">
+    </section>
+    <section class="section values">
+      <h2>Nos valeurs</h2>
+      <div class="values-list">
+        <article>
+          <h3>L’harmonie dans la diversité</h3>
+          <p>Des parcours, des styles et des sons différents. Chacun peut y contribuer et en profiter.</p>
+        </article>
+        <article>
+          <h3>L’énergie de l’expression</h3>
+          <p>Sur le dancefloor ou derrière les platines, soyez vous-même.</p>
+        </article>
+        <article>
+          <h3>L’envie de grandir</h3>
+          <p>Nous allons au-delà des événements, avec la formation et la collaboration, pour les futurs DJ, producteurs et ravers.</p>
+        </article>
+      </div>
+    </section>
+    <section class="section services">
+      <div class="services-head">
+        <h2>Ce que nous faisons</h2>
+        <img src="../../frontend/public/club/service-equipment.webp" alt="Des enceintes et des caisses de matériel derrière une scène" width="1600" height="1566" loading="lazy">
+      </div>
+      <ul>
+        <li>
+          <h3>Soirées et festivals</h3>
+          <p>Nous organisons des soirées et des festivals, de la première idée à la soirée elle-même.</p>
+        </li>
+        <li>
+          <h3>Production et matériel</h3>
+          <p>Son, lumière, scénographie et matériel audiovisuel, pour une soirée privée ou un festival.</p>
+        </li>
+        <li>
+          <h3>Services DJ</h3>
+          <p>Des DJ pour les pubs, lounges, boîtes de nuit, rooftops et lieux privés.</p>
+        </li>
+        <li>
+          <h3>Management d’artistes</h3>
+          <p>Accompagnement des DJ et producteurs : image, contacts et dates.</p>
+        </li>
+        <li>
+          <h3>Masterclasses DJ</h3>
+          <p>Formation au mix et à la production de musique électronique.</p>
+        </li>
+        <li>
+          <h3>Services de label</h3>
+          <p>Enregistrement, édition musicale et aide sur les droits d’auteur.</p>
+        </li>
+        <li>
+          <h3>Montage audiovisuel</h3>
+          <p>Clips, vidéos promotionnelles et temps forts des événements.</p>
+        </li>
+        <li>
+          <h3>Voyages musicaux</h3>
+          <p>Des voyages pour les passionnés de musique, avec transport et séjour organisés ensemble.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="book">
+      <img src="../../frontend/public/club/hero-side1.webp" alt="Une main sur un contrôleur DJ" width="1600" height="917" loading="lazy">
+      <div class="book-panel glass">
+        <h2>Vous préparez votre propre soirée ?</h2>
+        <p>Choisissez un artiste et envoyez votre demande à l’équipe.</p>
+        <a class="button" href="#">Réserver un artiste</a>
+      </div>
+    </section>
+    <section class="section team">
+      <h2>L’équipe</h2>
+      <ul>
+        <li>
+          <img src="../../frontend/public/club/team-nizar.webp" alt="Portrait de Nizar Houar" width="800" height="861" loading="lazy">
+          <h3>Nizar Houar</h3>
+          <p>Direction générale et fondation du club</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-aymane.webp" alt="Portrait de Aymane Chotbi" width="800" height="861" loading="lazy">
+          <h3>Aymane Chotbi</h3>
+          <p>Direction artistique et formation des DJ</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-zainab.webp" alt="Portrait de Zainab Ibnmansour" width="800" height="861" loading="lazy">
+          <h3>Zainab Ibnmansour</h3>
+          <p>Image de marque et relations publiques</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-mohamed.webp" alt="Portrait de Mohamed Arzou" width="800" height="861" loading="lazy">
+          <h3>Mohamed Arzou</h3>
+          <p>Sécurité et affaires juridiques</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-hamza.webp" alt="Portrait de Hamza Baycha" width="800" height="861" loading="lazy">
+          <h3>Hamza Baycha</h3>
+          <p>Développement web et numérique</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-wadiae.webp" alt="Portrait de Wadiae Taiaa" width="800" height="861" loading="lazy">
+          <h3>Wadiae Taiaa</h3>
+          <p>Responsable de la logistique</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-hind.webp" alt="Portrait de Hind Mohdadi" width="800" height="861" loading="lazy">
+          <h3>Hind Mohdadi</h3>
+          <p>Stratégie de la communauté en ligne</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-abderahman.webp" alt="Portrait de Abderahman Gayedi" width="800" height="861" loading="lazy">
+          <h3>Abderahman Gayedi</h3>
+          <p>Photographie et contenu graphique</p>
+        </li>
+      </ul>
+    </section>
+    <section class="section faq">
+      <h2>Questions</h2>
+      <div>
+        <details>
+          <summary>Comment réserver ?</summary>
+          <p>Choisissez une soirée et vos billets, puis indiquez votre nom et votre numéro de téléphone. Vous recevez une référence et l’équipe confirme votre réservation.</p>
+        </details>
+        <details>
+          <summary>Faut-il un compte ?</summary>
+          <p>Pas pour réserver des billets. Il en faut un pour réserver un artiste.</p>
+        </details>
+        <details>
+          <summary>Le paiement se fait-il en ligne ?</summary>
+          <p>Non. Aucun paiement ne se fait sur ce site.</p>
+        </details>
+        <details>
+          <summary>Combien de temps mes places sont-elles gardées ?</summary>
+          <p>Jusqu’à 24 heures, le temps que l’équipe confirme. Si la soirée se termine avant, vos places ne sont plus gardées.</p>
+        </details>
+        <details>
+          <summary>Y a-t-il un âge minimum ?</summary>
+          <p>Cela dépend de la soirée. Lisez son règlement avant de réserver et demandez à l’équipe en cas de doute.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="logo" href="#"><img src="../../frontend/public/logo-white.webp" alt="Rave Club Morocco" width="640" height="160"></a>
+      <a class="text-link" href="#">Soirées</a>
+      <a class="text-link" href="#">Artistes</a>
+      <a class="text-link" href="https://www.instagram.com/raveclubmorocco/">Instagram</a>
+      <a class="text-link" href="#">Politique de confidentialité</a>
+    </div>
+  </footer>
+  <script>
+    const menu = document.getElementById("menu");
+    document.querySelector(".menu-button").addEventListener("click", () => menu.showModal());
+    menu.addEventListener("click", (event) => {
+      if (event.target === menu || event.target.closest("a, .menu-close")) menu.close();
+    });
+
+    // To look at the other states: ?state=empty, ?state=loading or ?state=error
+    const wanted = new URLSearchParams(location.search).get("state");
+    const states = [...document.querySelectorAll(".night-state")];
+    if (states.some((state) => state.dataset.state === wanted)) {
+      states.forEach((state) => { state.hidden = state.dataset.state !== wanted; });
+    }
+  </script>
+</body>
+</html>

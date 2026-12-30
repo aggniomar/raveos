@@ -1,0 +1,363 @@
+/* The values are explained in docs/DESIGN.md, "The front page, exactly". */
+/* First screen */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  padding: 88px var(--gutter) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-5);
+}
+
+.hero-photo {
+  position: absolute;
+  z-index: -2;
+  inset: -12% 0 auto;
+  height: 104%;
+  object-position: 57% 50%;
+}
+
+.hero-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to top, var(--black) 2%, rgba(5, 5, 5, 0) 50%);
+}
+
+.hero-content,
+.night {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+/* This shade follows the title, so the title stays readable on every screen */
+.hero-content {
+  position: relative;
+}
+
+.hero-content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -160px -100vw -100vh;
+  background: linear-gradient(to bottom, rgba(5, 5, 5, 0), rgba(5, 5, 5, 0.64) 160px);
+}
+
+.hero h1 {
+  max-width: 6.4em;
+  font-size: var(--t-hero);
+  font-weight: 600;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  margin-left: -0.05em;
+}
+
+.hero-slogan {
+  margin-top: var(--space-4);
+  font-size: var(--t-lead);
+}
+
+.night {
+  padding: var(--space-4);
+}
+
+.night h2,
+.night-date {
+  font-size: var(--t-sub);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+.label {
+  font-size: var(--t-small);
+}
+
+.night-state {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.night-what p {
+  font-size: var(--t-small);
+}
+
+.night-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.night-actions .button {
+  flex: 1 1 auto;
+  padding-inline: var(--space-3);
+  font-size: 0.9375rem;
+}
+
+/* Sections */
+.about p,
+.values p,
+.services p,
+.team p,
+.faq p {
+  color: var(--muted);
+}
+
+.about img,
+.services img,
+.team img {
+  border-radius: var(--radius-s);
+}
+
+.values > h2,
+.team > h2,
+.faq > h2 {
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+.about {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.about .lead {
+  margin-top: var(--space-5);
+  max-width: 34em;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.values,
+.team {
+  padding-top: 0;
+}
+
+.values-list {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.values-list article {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-5);
+}
+
+.values-list p {
+  margin-top: var(--space-3);
+  max-width: 32em;
+}
+
+.services {
+  display: grid;
+  gap: var(--space-7);
+  padding-top: 0;
+}
+
+.services-head img {
+  margin-top: var(--space-6);
+  aspect-ratio: 4 / 3;
+  object-position: 50% 80%;
+}
+
+.services li {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.services li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Book an artist */
+.book {
+  position: relative;
+  min-height: 620px;
+  padding: var(--gutter);
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: var(--section);
+}
+
+.book > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.book-panel {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  padding: var(--space-5);
+}
+
+.book-panel h2 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  color: var(--white);
+}
+
+.book-panel p {
+  margin: var(--space-4) 0 var(--space-5);
+  font-size: var(--t-lead);
+}
+
+/* Team */
+.team ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6) var(--space-3);
+}
+
+.team img {
+  aspect-ratio: 4 / 5;
+}
+
+.team h3 {
+  margin-top: var(--space-3);
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+.team p {
+  margin-top: var(--space-1);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+/* Questions */
+.faq {
+  padding-top: 0;
+  display: grid;
+}
+
+.faq details {
+  border-top: 1px solid var(--line);
+}
+
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 72px;
+  padding-block: var(--space-3);
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "+" / "";
+  font-weight: 400;
+}
+
+.faq [open] summary::after {
+  content: "\2212" / "";
+}
+
+.faq details p {
+  max-width: 42em;
+  padding-bottom: var(--space-5);
+}
+
+/* Desktop */
+@media (min-width: 800px) {
+  .hero {
+    padding-bottom: var(--space-5);
+  }
+
+  .hero-photo {
+    inset: 0;
+    height: 100%;
+    object-position: 50% 100%;
+  }
+
+  .night {
+    padding: var(--space-5);
+  }
+
+  .night-ready {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-6);
+  }
+
+  .night-actions .button {
+    padding-inline: var(--space-5);
+    font-size: var(--t-body);
+  }
+
+  .night-state > .button {
+    justify-self: start;
+  }
+
+  .about,
+  .services {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(48px, 7vw, 112px);
+  }
+
+  .about {
+    align-items: center;
+  }
+
+  .values-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+  }
+
+  .services-head {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+  }
+
+  .book {
+    min-height: min(86svh, 800px);
+  }
+
+  .book-panel {
+    padding: var(--space-7);
+  }
+
+  .team ul {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-7) var(--space-5);
+  }
+
+  .faq {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(48px, 7vw, 112px);
+  }
+
+  .faq > h2 {
+    margin: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .night-ready {
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    column-gap: var(--space-7);
+  }
+}

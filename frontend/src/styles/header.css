@@ -1,0 +1,160 @@
+/* The header, the phone menu and the footer of every new page. */
+.site-header {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  left: var(--gutter);
+  right: var(--gutter);
+  max-width: var(--max);
+  margin-inline: auto;
+  height: 60px;
+  padding-inline: var(--space-4) var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.logo img {
+  width: 112px;
+}
+
+.nav,
+.header-side {
+  display: none;
+}
+
+/* Phone menu */
+.menu {
+  position: fixed;
+  inset: 12px var(--gutter) auto;
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  overflow: auto;
+  padding: var(--space-2) var(--space-2) var(--space-5) var(--space-4);
+}
+
+.menu::backdrop {
+  background: rgba(5, 5, 5, 0.6);
+}
+
+.menu .text-link:not(.menu-close) {
+  padding: 0;
+  min-height: 60px;
+  font-size: 2.25rem;
+  letter-spacing: -0.04em;
+}
+
+.menu[open] {
+  animation: fade 180ms ease;
+}
+
+.menu-close {
+  display: flex;
+  margin-left: auto;
+}
+
+.menu nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.menu .lang {
+  margin: var(--space-4) 0 0 calc(var(--space-3) * -1);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The team's answer to an artist request. The old pages show it in the old look. */
+.site .customer-notification {
+  z-index: 9;
+  right: var(--gutter);
+  width: min(380px, 100vw - 2 * var(--gutter));
+  padding: var(--space-5);
+  border-color: var(--glass-line);
+  border-radius: var(--radius);
+  background: var(--solid);
+  box-shadow: none;
+  color: var(--on-glass);
+}
+
+.site .customer-notification p,
+.site .customer-notification small {
+  color: inherit;
+}
+
+.site .customer-notification .eyebrow {
+  color: var(--white);
+  font-size: var(--t-sub);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.site .notification-close {
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  color: inherit;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+}
+
+.footer-inner {
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-7) var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
+
+.footer-inner .logo {
+  flex-basis: 100%;
+}
+
+.footer-inner .logo img {
+  width: 160px;
+}
+
+.footer-inner .text-link {
+  padding: 0;
+}
+
+@media (min-width: 800px) {
+  .site-header {
+    padding-inline: var(--space-5) var(--space-3);
+  }
+
+  .nav,
+  .header-side {
+    display: flex;
+    align-items: center;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  .footer-inner .logo {
+    flex-basis: auto;
+    margin-right: auto;
+  }
+}

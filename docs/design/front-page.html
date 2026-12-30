@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rave Club Morocco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="front-page.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header glass">
+    <a class="logo" href="#"><img src="../../frontend/public/logo-white.webp" alt="Rave Club Morocco" width="640" height="160"></a>
+    <nav class="nav" aria-label="Menu">
+      <a class="text-link" href="#">Nights</a>
+      <a class="text-link" href="#">Artists</a>
+    </nav>
+    <div class="header-side">
+      <div class="lang" role="group" aria-label="Language">
+        <a href="front-page.html" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a>
+        <a href="front-page-fr.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
+      <a class="text-link" href="#">Sign in</a>
+    </div>
+    <button type="button" class="text-link menu-button" aria-haspopup="dialog">Menu</button>
+  </header>
+  <dialog id="menu" class="menu glass" aria-label="Menu">
+    <button type="button" class="text-link menu-close">Close</button>
+    <nav>
+      <a class="text-link" href="#">Nights</a>
+      <a class="text-link" href="#">Artists</a>
+      <a class="text-link" href="#">Sign in</a>
+      <div class="lang" role="group" aria-label="Language">
+        <a href="front-page.html" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a>
+        <a href="front-page-fr.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
+    </nav>
+  </dialog>
+  <main id="main">
+    <section class="hero">
+      <img class="hero-photo" src="../../frontend/public/club/about-photo-2.webp" alt="A crowd in front of a stage lit from behind" width="1600" height="1181" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <h1>Rave Club Morocco</h1>
+        <p class="hero-slogan">We come, we rave, we love.</p>
+      </div>
+      <section class="night glass" aria-live="polite">
+        <div class="night-state night-ready" data-state="ready">
+          <div class="night-when">
+            <p class="label">Next night</p>
+            <p class="night-date"><time datetime="2027-01-16T22:00">Saturday 16 January, 22:00</time></p>
+          </div>
+          <div class="night-what">
+            <h2>Name of the night</h2>
+            <p>Artist, venue</p>
+          </div>
+          <p class="night-price">From 100 DH</p>
+          <div class="night-actions">
+            <a class="button button-main" href="#">Reserve</a>
+            <a class="button" href="#">See all nights</a>
+          </div>
+        </div>
+        <div class="night-state" data-state="empty" hidden>
+          <h2>No night is open yet</h2>
+          <p>New dates will appear here. You can also follow the club on Instagram.</p>
+          <a class="button" href="https://www.instagram.com/raveclubmorocco/">Follow on Instagram</a>
+        </div>
+        <div class="night-state" data-state="loading" hidden>
+          <p class="label">Next night</p>
+          <p>Loading...</p>
+        </div>
+        <div class="night-state" data-state="error" hidden>
+          <p>Something went wrong. Please try again.</p>
+          <button type="button" class="button">Try again</button>
+        </div>
+      </section>
+    </section>
+    <section class="section about">
+      <div>
+        <h2>United by the beat</h2>
+        <p class="lead">Rave Club Morocco is a collective with one mission: to bring together rave lovers across the country. We organise events, support new DJs and producers, and help Morocco's rave scene grow.</p>
+      </div>
+      <img src="../../frontend/public/club/gallery-1.webp" alt="A DJ under crossing beams of light, in front of a crowd" width="946" height="476" loading="lazy">
+    </section>
+    <section class="section values">
+      <h2>What we stand for</h2>
+      <div class="values-list">
+        <article>
+          <h3>Harmony in diversity</h3>
+          <p>Different backgrounds, styles and sounds. Everyone can contribute and enjoy.</p>
+        </article>
+        <article>
+          <h3>Energy in expression</h3>
+          <p>On the dance floor or behind the decks, be yourself.</p>
+        </article>
+        <article>
+          <h3>Commitment to growth</h3>
+          <p>We go beyond events, with education and collaboration for the next DJs, producers and ravers.</p>
+        </article>
+      </div>
+    </section>
+    <section class="section services">
+      <div class="services-head">
+        <h2>What we do</h2>
+        <img src="../../frontend/public/club/service-equipment.webp" alt="Speakers and flight cases behind a stage" width="1600" height="1566" loading="lazy">
+      </div>
+      <ul>
+        <li>
+          <h3>Parties and festivals</h3>
+          <p>We organise parties and festivals, from the first idea to the night itself.</p>
+        </li>
+        <li>
+          <h3>Production and equipment</h3>
+          <p>Sound, lighting, staging and audiovisual equipment, for a private night or a festival.</p>
+        </li>
+        <li>
+          <h3>DJ services</h3>
+          <p>DJs for pubs, lounges, nightclubs, rooftops and private venues.</p>
+        </li>
+        <li>
+          <h3>Artist management</h3>
+          <p>Career support for DJs and producers: image, contacts and bookings.</p>
+        </li>
+        <li>
+          <h3>DJ masterclasses</h3>
+          <p>Training in DJing and electronic music production.</p>
+        </li>
+        <li>
+          <h3>Label services</h3>
+          <p>Recording, music publishing and copyright support.</p>
+        </li>
+        <li>
+          <h3>Audiovisual editing</h3>
+          <p>Music videos, promotional clips and event highlights.</p>
+        </li>
+        <li>
+          <h3>Music trips</h3>
+          <p>Trips for music lovers, with transport and stay arranged together.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="book">
+      <img src="../../frontend/public/club/hero-side1.webp" alt="A hand on a DJ controller" width="1600" height="917" loading="lazy">
+      <div class="book-panel glass">
+        <h2>Planning your own night?</h2>
+        <p>Choose an artist and send your request to the team.</p>
+        <a class="button" href="#">Book an artist</a>
+      </div>
+    </section>
+    <section class="section team">
+      <h2>The team</h2>
+      <ul>
+        <li>
+          <img src="../../frontend/public/club/team-nizar.webp" alt="Portrait of Nizar Houar" width="800" height="861" loading="lazy">
+          <h3>Nizar Houar</h3>
+          <p>CEO and founder</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-aymane.webp" alt="Portrait of Aymane Chotbi" width="800" height="861" loading="lazy">
+          <h3>Aymane Chotbi</h3>
+          <p>Artistic director and DJ mentor</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-zainab.webp" alt="Portrait of Zainab Ibnmansour" width="800" height="861" loading="lazy">
+          <h3>Zainab Ibnmansour</h3>
+          <p>Brand manager and PR coordinator</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-mohamed.webp" alt="Portrait of Mohamed Arzou" width="800" height="861" loading="lazy">
+          <h3>Mohamed Arzou</h3>
+          <p>Security and legal affairs</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-hamza.webp" alt="Portrait of Hamza Baycha" width="800" height="861" loading="lazy">
+          <h3>Hamza Baycha</h3>
+          <p>Digital and web development</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-wadiae.webp" alt="Portrait of Wadiae Taiaa" width="800" height="861" loading="lazy">
+          <h3>Wadiae Taiaa</h3>
+          <p>Head of logistics</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-hind.webp" alt="Portrait of Hind Mohdadi" width="800" height="861" loading="lazy">
+          <h3>Hind Mohdadi</h3>
+          <p>Digital community strategist</p>
+        </li>
+        <li>
+          <img src="../../frontend/public/club/team-abderahman.webp" alt="Portrait of Abderahman Gayedi" width="800" height="861" loading="lazy">
+          <h3>Abderahman Gayedi</h3>
+          <p>Photography and graphic content</p>
+        </li>
+      </ul>
+    </section>
+    <section class="section faq">
+      <h2>Questions</h2>
+      <div>
+        <details>
+          <summary>How do I reserve?</summary>
+          <p>Choose a night and your tickets, then enter your name and phone number. You get a reference, and the team confirms your reservation.</p>
+        </details>
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>Not to reserve tickets. You need one to book an artist.</p>
+        </details>
+        <details>
+          <summary>Do I pay online?</summary>
+          <p>No. Nothing is paid on this site.</p>
+        </details>
+        <details>
+          <summary>How long are my seats held?</summary>
+          <p>Up to 24 hours, while the team confirms. If the night ends sooner, the hold ends with it.</p>
+        </details>
+        <details>
+          <summary>Is there a minimum age?</summary>
+          <p>It depends on the night. Read its rules before you reserve, and ask the team if you are not sure.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="logo" href="#"><img src="../../frontend/public/logo-white.webp" alt="Rave Club Morocco" width="640" height="160"></a>
+      <a class="text-link" href="#">Nights</a>
+      <a class="text-link" href="#">Artists</a>
+      <a class="text-link" href="https://www.instagram.com/raveclubmorocco/">Instagram</a>
+      <a class="text-link" href="#">Privacy policy</a>
+    </div>
+  </footer>
+  <script>
+    const menu = document.getElementById("menu");
+    document.querySelector(".menu-button").addEventListener("click", () => menu.showModal());
+    menu.addEventListener("click", (event) => {
+      if (event.target === menu || event.target.closest("a, .menu-close")) menu.close();
+    });
+
+    // To look at the other states: ?state=empty, ?state=loading or ?state=error
+    const wanted = new URLSearchParams(location.search).get("state");
+    const states = [...document.querySelectorAll(".night-state")];
+    if (states.some((state) => state.dataset.state === wanted)) {
+      states.forEach((state) => { state.hidden = state.dataset.state !== wanted; });
+    }
+  </script>
+</body>
+</html>

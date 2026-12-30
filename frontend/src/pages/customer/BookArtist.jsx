@@ -16,7 +16,6 @@ import {
 import { getMyArtistProfile, createMyArtistProfile, updateMyArtistProfile, deleteMyArtistProfile } from "../../services/artistApplicationService.js";
 import { getErrorMessage } from "../../services/api.js";
 import { money } from "../../utils/money.js";
-import { club } from "../../data/raveClub.js";
 import { artistPhoto } from "../../utils/photos.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
 import { clubToday } from "../../utils/clubTime.js";
@@ -204,8 +203,7 @@ export default function BookArtist() {
           <span className="story-kicker">Private nights</span>
           <h1>Book a <em>DJ.</em></h1>
           <p>
-            Professional DJs for pubs, lounges, rooftops and private venues — the same artist
-            booking service from raveclub.ma, now inside RaveOS.
+            Professional DJs for pubs, lounges, rooftops and private venues.
           </p>
           <div className="story-actions">
             <a className="btn story-light-btn" href="#artist-roster">Browse artists</a>
@@ -215,7 +213,7 @@ export default function BookArtist() {
         </div>
 
         <figure className="booking-hero-photo">
-          <img src="/club/service-dj.jpg" alt="Rave Club Morocco DJ" />
+          <img src="/club/service-dj.webp" alt="Rave Club Morocco DJ" />
           <figcaption>
             <span className="live-dot" />
             {artists.length > 0 ? `${artists.length} artists ready` : "Artists coming soon"}
@@ -224,9 +222,9 @@ export default function BookArtist() {
       </section>
 
       <div className="club-hero-strip" aria-hidden="true">
-        <img src="/club/service-dj.jpg" alt="" />
-        <img src="/club/radar-gig.jpg" alt="" />
-        <img src="/club/service-masterclass.jpg" alt="" />
+        <img src="/club/service-dj.webp" alt="" />
+        <img src="/club/radar-gig.webp" alt="" />
+        <img src="/club/service-masterclass.webp" alt="" />
       </div>
 
       {role === "ARTIST" && (
@@ -379,20 +377,6 @@ export default function BookArtist() {
           )}
         </section>
       )}
-
-      <footer className="club-contact">
-        <div>
-          <BrandLogo variant="footer" />
-          <span className="story-kicker">Have questions?</span>
-          <h2>Contact Rave Club Morocco.</h2>
-          <p>{club.contact.address}</p>
-        </div>
-        <div className="club-contact-links">
-          <a href={`tel:${club.contact.phone}`}>{club.contact.phone}</a>
-          <a href={`mailto:${club.contact.email}`}>{club.contact.email}</a>
-          <a href={club.contact.site} target="_blank" rel="noreferrer">raveclub.ma</a>
-        </div>
-      </footer>
 
       {savedRequest && (
         <Modal title="Your request is saved" onClose={() => setSavedRequest(null)}>
