@@ -215,3 +215,14 @@ Add only. Never delete an older entry.
 - Only docs changed, so the test suites were not run.
 - Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/part-2-workflow?quick_pull=1&title=Prepare%20Part%202&body=Saves%20the%20approved%20look%20and%20updates%20the%20plan%20of%20Part%202.%20Only%20the%20docs%20change.)
 - Next: step 2.1, in a new chat. If the pull request above is not merged yet, start the branch from `docs/part-2-workflow`.
+
+## 2026-12-30 20:45 | Part 2, step 2.1 content done
+- Pull request #16 is merged. Branch `feat/content` starts from it.
+- New: `docs/CONTENT.md` (texts and photos of each public page, their origin, what was left out) and the texts in English and French in `frontend/src/content`. The pages do not use them yet: steps 2.3 to 2.5.
+- Decisions: texts of the club only shortened. No statistics, testimonials, partner logos, podcast or past dates: nothing proves them. Phone, email and address stay hidden until step 3.7.
+- Found: many photos are not the club's (two other festivals by name, a photo marked "2016 Mauricio Santana", template conference photos). The crowd and DJ photos that are kept have no proven origin: atmosphere only, to confirm before the link is shared.
+- Found: `rave.ma` (D4) looks like another organisation. No website is linked until Omar confirms.
+- The archived copy of `raveclub.ma` could not be read: the archive refused the visit.
+- Tests: 78 frontend tests pass, 3 of them new. Lint has no error and the same 15 warnings, the build works. The backend did not change, so its tests were not run. Nothing to see in a browser yet.
+- Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...feat/content?quick_pull=1&title=Content%20of%20the%20public%20pages&body=Step%202.1.%20The%20texts%20of%20the%20public%20pages%20in%20English%20and%20French%2C%20and%20the%20list%20of%20photos%20for%20each%20page.%0A%0A-%20Texts%20in%20frontend%2Fsrc%2Fcontent%2C%20one%20group%20per%20page.%20A%20test%20checks%20that%20both%20languages%20have%20the%20same%20texts.%0A-%20docs%2FCONTENT.md%20lists%20the%20texts%20and%20photos%20of%20each%20page%2C%20their%20origin%2C%20what%20was%20left%20out%20and%20why.%0A-%20Left%20out%3A%20statistics%2C%20testimonials%2C%20partner%20logos%20and%20photos%20that%20are%20not%20proven%20to%20be%20the%20club%27s.%0A%0AThe%20pages%20do%20not%20change%20yet.%20Tested%3A%20frontend%20tests%2C%20lint%20and%20build.)
+- Next: step 2.2, front page design, in a new chat. Start the branch from `feat/content` if its pull request is not merged. Use the `home` texts and the photos listed in `CONTENT.md`. The logo file is black: a white version is needed.
