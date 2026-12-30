@@ -1,11 +1,3 @@
-export function formatDay(iso) {
-  if (!iso) {
-    return "—";
-  }
-  const [year, month, day] = String(iso).slice(0, 10).split("-");
-  return year && month && day ? `${day}/${month}/${year}` : iso;
-}
-
 export function occupiesStock(occupancy) {
   return occupancy?.eventStatus === "PLANNED" || occupancy?.eventStatus === "CONFIRMED";
 }
@@ -30,11 +22,4 @@ export function availableOn(item, slot, excludeEventId) {
     return 0;
   }
   return Math.max(0, Number(item.quantity || 0) - reservedOn(item, slot, excludeEventId));
-}
-
-export function occupancyLabel(occupancy) {
-  const from = `${formatDay(occupancy.startsAt)} ${occupancy.startsAt.slice(11, 16)}`;
-  const to = `${formatDay(occupancy.endsAt)} ${occupancy.endsAt.slice(11, 16)}`;
-  const qty = Number(occupancy.quantity || 0);
-  return `Occupied from ${from} to ${to} · ${occupancy.eventName} (${qty} unit${qty === 1 ? "" : "s"})`;
 }

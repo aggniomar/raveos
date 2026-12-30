@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { eventSlot } from "./clubTime.js";
-import { availableOn, occupancyLabel } from "./equipmentAvailability.js";
+import { availableOn } from "./equipmentAvailability.js";
 
 const occupancy = {
   eventId: "night",
@@ -28,8 +28,4 @@ test("equipment is not shared by two events of the same date", () => {
 
 test("the event being edited does not block itself", () => {
   expect(free("2027-03-12", "22:00", "05:00", "night")).toBe(3);
-});
-
-test("the label shows the real end", () => {
-  expect(occupancyLabel(occupancy)).toBe("Occupied from 12/03/2027 22:00 to 13/03/2027 05:00 · Night (2 units)");
 });
