@@ -10,7 +10,13 @@ Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = w
 1. Read this file, then the last entry of `PROGRESS.md`, then `ARCHITECTURE.md`. The background is in `D:\RAVE LIVE\PROMPT-GO-LIVE.md`.
 2. **This file wins over the prompt** where they differ. The differences are in section 2.
 3. Work only in `D:\RAVE LIVE\Stage`. Start the application with `scripts/start-backend.ps1` and `scripts/start-frontend.ps1`: they use the local database. Never use `-Live` without Omar's yes: it can write to the live database.
-4. After each step: tests pass, tick the step here, update `ARCHITECTURE.md` and `EXPLANATION.md` if they changed, add a dated entry to `PROGRESS.md`.
+4. In Part 2, also read `DESIGN.md` (the approved look) and `D:\RAVE LIVE\WORKFLOW.md` (the way of working).
+5. After each step: tests pass, tick the step here, update `ARCHITECTURE.md` and `EXPLANATION.md` if they changed, add a dated entry to `PROGRESS.md`.
+
+**Part 2**
+- One step per chat, then a new chat for the next one. The way of working is in `D:\RAVE LIVE\WORKFLOW.md`. This wins over "continue to the next one" above.
+- Omar approved 2.2, 2.4 and 2.7 in advance on 30 December 2026. At these points the work is checked against `DESIGN.md`, the result is written in `PROGRESS.md`, and the next step starts without waiting.
+- This does not cover Part 3, money, live data or merging: Omar still merges the pull requests.
 
 **Working without Omar**
 - Git access to the private repo was tested on 30 December 2026.
@@ -59,6 +65,7 @@ Part 1 keeps one small, read-only check that Azure allows Container Apps on the 
 | D6 | Artist requests | Also go through WhatsApp (step 1.9). Not complicated: it reuses the ticket booking work |
 | D7 | `docs/` | Stays in the private repo and is updated with the code, because this is the repo we keep working in. This replaces section 9 of the prompt. Never put a secret in it. The public showcase repo never gets it |
 | D8 | Spring Boot | 4.2, the version with free support until 31 December 2027. Omar said "4.1", but 4.1 stops on 31 July 2027. The upgrade passes through 4.1, so stopping there stays possible |
+| D9 | Look | Black and white glassmorphism, minimalist, professional. No decorative icons, no sliding. Approved with 22 mockups: `DESIGN.md` |
 
 ## 3. What the check found
 
@@ -199,12 +206,15 @@ Branch `chore/remove-demo-data`
 ## PART 2. The front end
 
 ### 2.1 Content `[ ]`
-- Start from the project's own content (D5) and the style of `rave.ma` and Instagram. Instagram shows only the profile without a login, so Omar provides any extra photos. Only photos we may use (#24).
-- Omar signs in to Superdesign if it asks. Tell him first if it needs paid credits.
+- Start from the project's own content (D5) and the style of `rave.ma` and Instagram. Instagram shows only the profile without a login, so Omar provides any extra photos. Without them, go on with the project's photos. Only photos we may use (#24).
+- Texts in English and French.
+- **Check:** a list of texts and photos for each public page, with nothing invented about the club.
 
-### 2.2 Three directions `[ ]`
-- Superdesign skill, front page, phone first. Keep the club's logo and black and white identity. The next night and the booking button are visible without scrolling.
-- **STOP:** Omar picks one of 2 or 3 directions.
+### 2.2 Front page design `[ ]`
+- The direction is chosen (D9), so no more choice between 2 or 3. Turn it into one precise front page design, phone first, with the real logo, texts and photos.
+- The next night and the booking button are visible without scrolling. Exact colours, sizes, spacing and glass values go in `DESIGN.md`.
+- Superdesign is optional. Never use paid credits without Omar's yes.
+- **Check (approved in advance):** a page that opens in the browser at phone and desktop size and follows `DESIGN.md`.
 
 ### 2.3 Foundations `[ ]`
 Branch `feat/design-system`
@@ -214,7 +224,7 @@ Branch `feat/design-system`
 ### 2.4 Front page `[ ]`
 Branch `feat/front-page`
 - Build the chosen direction. Compress the 9 MB of images and split the 580 kB JavaScript file.
-- **STOP:** Omar approves it before the other pages.
+- **Check (approved in advance):** compare it with `DESIGN.md` on phone and desktop, then the other pages can start.
 
 ### 2.5 Public pages `[ ]`
 One pull request each: event and booking, reservation confirmed, artists and artist request, login and register, account, privacy policy (new form, WhatsApp and image host included, #25).
@@ -225,7 +235,7 @@ One pull request each: reservations and door, dashboard, events and calendar, ar
 For every page: phone and desktop, empty, loading and error states, wording, keyboard, speed. Omar gets a short list each time.
 
 ### 2.7 Close Part 2 `[ ]`
-- Full path tested in a browser at phone and desktop sizes. **STOP:** Omar approves Part 2.
+- Full path tested in a browser at phone and desktop sizes. Approved in advance if every check passes. Give Omar the result and the list of pull requests to merge. Part 3 waits for him.
 
 ---
 
