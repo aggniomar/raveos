@@ -1,77 +1,96 @@
+import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { Choice, Field } from "../components/Field.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
-import { useToast } from "../context/ToastContext.jsx";
 import { register as registerRequest } from "../services/authService.js";
 import { landingPath } from "../routes/access.js";
-import BrandLogo from "../components/BrandLogo.jsx";
-import LanguageSwitch from "../components/LanguageSwitch.jsx";
+import { EMAIL } from "../utils/patterns.js";
 
 export default function Register() {
   const { isAuthenticated, role } = useAuth();
   const { t, serverError } = useLanguage();
-  const toast = useToast();
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
+  const [problem, setProblem] = useState("");
+  const [created, setCreated] = useState(false);
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
 
   if (isAuthenticated) {
     return <Navigate to={landingPath(null, role)} replace />;
   }
 
   async function onSubmit(values) {
+    setProblem("");
     try {
       await registerRequest(values);
-      toast.success(t("register.done"));
-      reset();
+      setCreated(true);
     } catch (err) {
-      toast.error(serverError(err, t("register.failed")));
+      setProblem(serverError(err, t("register.failed")));
     }
   }
 
   const [beforeLink, afterLink] = t("register.acceptPrivacy").split("{link}");
 
   return (
-    <div className="auth-layout">
-      <form className="auth-card" onSubmit={handleSubmit(onSubmit)}>
-        <LanguageSwitch />
-        <BrandLogo variant="auth" showWordmark />
+    <section className="auth auth-left">
+      <img
+        className="auth-photo"
+        src="/club/gallery-1.webp"
+        width="946"
+        height="476"
+        alt={t("photos.beams")}
+      />
+      <div className="auth-panel glass glass-box">
         <h1>{t("register.title")}</h1>
-        <p className="subtitle">{t("register.intro")}</p>
-        <div className="field">
-          <label htmlFor="name">{t("register.name")}</label>
-          <input id="name" {...register("name", { required: true, minLength: 2 })} />
-          {errors.name && <small className="error">{t("register.nameError")}</small>}
-        </div>
-        <div className="field" style={{ marginTop: 12 }}>
-          <label htmlFor="email">{t("register.email")}</label>
-          <input id="email" type="email" {...register("email", { required: true })} />
-          {errors.email && <small className="error">{t("register.emailError")}</small>}
-        </div>
-        <div className="field" style={{ marginTop: 12 }}>
-          <label htmlFor="password">{t("register.password")}</label>
-          <input id="password" type="password" {...register("password", { required: true, minLength: 8 })} />
-          {errors.password && <small className="error">{t("register.passwordError")}</small>}
-        </div>
-        <label className="consent-row">
-          <input
-            type="checkbox"
-            {...register("privacyAcknowledged", { required: true })}
-          />
-          <span>{beforeLink}<Link to="/privacy" target="_blank">{t("register.privacyLink")}</Link>{afterLink}</span>
-        </label>
-        {errors.privacyAcknowledged && <small className="error">{t("register.privacyError")}</small>}
-        <label className="consent-row optional">
-          <input type="checkbox" {...register("marketingConsent")} />
-          <span>{t("register.marketing")}</span>
-        </label>
-        <button className="btn" type="submit" disabled={isSubmitting} style={{ width: "100%", marginTop: 18 }}>
-          {t(isSubmitting ? "register.submitting" : "register.submit")}
-        </button>
-        <p className="subtitle" style={{ marginTop: 16 }}>
-          {t("register.haveAccount")} <Link to="/login">{t("register.signIn")}</Link>
-        </p>
-        <p className="auth-legal"><Link to="/privacy">{t("footer.privacy")}</Link></p>
-      </form>
-    </div>
+        <p>{t("register.intro")}</p>
+        {created ? (
+          <>
+            <p className="form-message" role="status">{t("register.done")}</p>
+            <Link className="button button-main button-wide" to="/login">{t("register.signIn")}</Link>
+          </>
+        ) : (
+          <form className="form" noValidate onSubmit={handleSubmit(onSubmit)}>
+            <Field
+              id="name"
+              label={t("register.name")}
+              autoComplete="name"
+              maxLength={80}
+              error={errors.name && t("register.nameError")}
+              {...register("name", { required: true, minLength: 2 })}
+            />
+            <Field
+              id="email"
+              label={t("register.email")}
+              type="email"
+              autoComplete="email"
+              error={errors.email && t("register.emailError")}
+              {...register("email", { required: true, pattern: EMAIL })}
+            />
+            <Field
+              id="password"
+              label={t("register.password")}
+              type="password"
+              autoComplete="new-password"
+              help={t("register.passwordHelp")}
+              error={errors.password && t("register.passwordError")}
+              {...register("password", { required: true, minLength: 8 })}
+            />
+            <Choice
+              id="privacy"
+              error={errors.privacyAcknowledged && t("register.privacyError")}
+              {...register("privacyAcknowledged", { required: true })}
+            >
+              {beforeLink}<Link to="/privacy" target="_blank">{t("register.privacyLink")}</Link>{afterLink}
+            </Choice>
+            <Choice id="marketing" {...register("marketingConsent")}>{t("register.marketing")}</Choice>
+            {problem && <p className="form-message" role="alert">{problem}</p>}
+            <button className="button button-main button-wide" type="submit" disabled={isSubmitting}>
+              {t(isSubmitting ? "register.submitting" : "register.submit")}
+            </button>
+          </form>
+        )}
+        {!created && <p className="auth-other">{t("register.haveAccount")} <Link to="/login">{t("register.signIn")}</Link></p>}
+      </div>
+    </section>
   );
 }
