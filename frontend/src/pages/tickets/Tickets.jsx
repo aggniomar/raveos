@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import Modal from "../../components/Modal.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
@@ -126,12 +126,14 @@ export default function Tickets() {
         },
       ]} />
       <div className="toolbar">
-        <input placeholder="Search customer, email, event" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder="Search customer, email, reference, event" value={query} onChange={(e) => setQuery(e.target.value)} />
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           <option value="VALID">VALID</option>
           <option value="USED">USED</option>
           <option value="CANCELLED">CANCELLED</option>
+          <option value="PENDING">PENDING</option>
+          <option value="EXPIRED">EXPIRED</option>
         </select>
         <select value={eventId} onChange={(e) => setEventId(e.target.value)}>
           <option value="">All events</option>
@@ -160,18 +162,22 @@ export default function Tickets() {
                   <td>{eventName(events, ticket.eventId)}</td>
                   <td>
                     <div>{ticket.customerName}</div>
-                    <div className="subtitle">{ticket.customerEmail}</div>
+                    <div className="subtitle">{ticket.customerEmail || ticket.customerPhone}</div>
                   </td>
-                  <td>{ticketTypeLabel(ticket.ticketType)}</td>
+                  <td>{ticket.quantity > 1 ? `${ticket.quantity} x ${ticketTypeLabel(ticket.ticketType)}` : ticketTypeLabel(ticket.ticketType)}</td>
                   <td>{money(ticket.price)}</td>
                   <td><StatusBadge value={ticket.status} /></td>
-                  <td className="row-actions">
+                  {ticket.reference ? (
+                    <td className="row-actions">
+                      <Link className="btn ghost" to={`/reservations?q=${ticket.reference}`}>{ticket.reference}</Link>
+                    </td>
+                  ) : <td className="row-actions">
                     <button className="btn ghost" type="button" onClick={() => setSelected(ticket)}>View</button>
                     <button className="btn secondary" type="button" onClick={() => { setEditing(ticket); reset({ ...ticket, ticketType: ticketTypeId(ticket.ticketType) }); }}>Edit</button>
                     {ticket.status !== "CANCELLED" && (
                       <button className="btn danger" type="button" onClick={() => onCancel(ticket)}>Cancel</button>
                     )}
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

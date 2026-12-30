@@ -1,57 +1,8 @@
-import { AxiosError } from "axios";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
-import { beforeEach, expect, test, vi } from "vitest";
-import App from "../App.jsx";
-import { AuthProvider } from "../context/AuthContext.jsx";
-import { ToastProvider } from "../context/ToastContext.jsx";
+import { expect, test, vi } from "vitest";
 import api from "../services/api.js";
-
-const PEOPLE = {
-  USER: { id: "1", name: "Sara", email: "sara@test.local", role: "USER" },
-  STAFF: { id: "2", name: "Ali", email: "ali@test.local", role: "STAFF" },
-  ADMIN: { id: "3", name: "Omar", email: "omar@test.local", role: "ADMIN" },
-};
-
-let answers;
-
-// Only the network is replaced. Everything else is the real application.
-beforeEach(() => {
-  answers = {};
-  api.defaults.adapter = vi.fn(async (config) => {
-    const data = answers[`${config.method} ${config.url}`] ?? [];
-    if (data.status >= 400) {
-      const response = { data: { message: data.message }, status: data.status, headers: {}, config };
-      throw new AxiosError("Refused", undefined, config, {}, response);
-    }
-    return { data, status: 200, statusText: "OK", headers: {}, config };
-  });
-});
-
-const pageOf = (items, page = 0, total = items.length) => ({ items, page, size: 25, total });
-
-function lastParams(url) {
-  return api.defaults.adapter.mock.calls.map(([config]) => config).filter((config) => config.url === url).at(-1)?.params;
-}
-
-function signIn(user) {
-  localStorage.setItem("raveos_token", "token");
-  localStorage.setItem("raveos_user", JSON.stringify(user));
-  answers["get /auth/me"] = user;
-}
-
-function open(path) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
-      </AuthProvider>
-    </MemoryRouter>
-  );
-}
+import { PEOPLE, answers, lastParams, open, pageOf, signIn } from "../test/app.jsx";
 
 test("a visitor who opens the back office is sent to the login page", async () => {
   open("/events");
@@ -265,5 +216,5 @@ test("an event without prices cannot be booked", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "More details" }));
 
   expect(await screen.findByRole("heading", { name: "Book a ticket" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /^Book / })).toBeNull();
+  expect(screen.queryByRole("link", { name: /^Reserve/ })).toBeNull();
 });

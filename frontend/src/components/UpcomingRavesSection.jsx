@@ -4,12 +4,11 @@ import Loading from "./Loading.jsx";
 import Modal from "./Modal.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import EventExperienceCarousel from "./EventExperienceCarousel.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { getPublicEvent, listPublicEvents } from "../services/artistBookingRequestService.js";
 import { getErrorMessage } from "../services/api.js";
-import { ticketPrice, typedPrice } from "../utils/money.js";
-import { TICKET_TYPES, ticketTypeLabel } from "../utils/ticketTypes.js";
+import { ticketPrice } from "../utils/money.js";
+import { ticketTypeLabel, typesOnSale } from "../utils/ticketTypes.js";
 
 const FALLBACK_EVENT_IMAGE =
   "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80";
@@ -20,11 +19,6 @@ function formatDate(value) {
     : "Date to be announced";
 }
 
-/** Only the ticket types that have a price. */
-function typesOnSale(event) {
-  return TICKET_TYPES.filter((type) => typedPrice(event?.[type.priceField]) !== null);
-}
-
 function eventImages(event) {
   return event?.imageUrls?.length ? event.imageUrls : [FALLBACK_EVENT_IMAGE];
 }
@@ -33,7 +27,6 @@ export default function UpcomingRavesSection({
   headingLinkTo = "/book-artist",
   headingLinkLabel = "Create your own experience",
 }) {
-  const { user } = useAuth();
   const toast = useToast();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,10 +67,6 @@ export default function UpcomingRavesSection({
     } catch {
       setSelected(event);
     }
-  }
-
-  function bookTicket() {
-    toast.info("Feature coming soon");
   }
 
   return (
@@ -175,7 +164,6 @@ export default function UpcomingRavesSection({
 
             <div className="seat-picker">
               <h3>Book a ticket</h3>
-              {user && <p className="subtitle">Tickets are issued to {user.name} · {user.email}</p>}
               <div className="seat-options">
                 {onSale.map((seat) => (
                   <button
@@ -190,10 +178,10 @@ export default function UpcomingRavesSection({
                   </button>
                 ))}
               </div>
-              {seatType ? (
-                <button className="btn" type="button" onClick={bookTicket}>
-                  {`Book ${ticketTypeLabel(seatType)} ticket`}
-                </button>
+              {selected.soldOut ? <p className="subtitle">This night is full.</p> : seatType ? (
+                <Link className="btn" to={`/reserve/${selected.id}?type=${seatType}`}>
+                  {`Reserve ${ticketTypeLabel(seatType)}`}
+                </Link>
               ) : <p className="subtitle">Tickets are not on sale yet.</p>}
             </div>
           </div>

@@ -5,6 +5,19 @@ const CLUB_CLOCK = new Intl.DateTimeFormat("sv-SE", {
   timeStyle: "short",
 });
 
+const DAY = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+const MOMENT = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Casablanca" });
+
+/** "2027-03-12" as "12 March 2027". */
+export function formatDay(date) {
+  return date ? DAY.format(new Date(`${date}T00:00:00Z`)) : "Date to be announced";
+}
+
+/** A moment sent by the server, in Morocco time. */
+export function formatMoment(instant) {
+  return MOMENT.format(new Date(instant));
+}
+
 export function clubNow() {
   return CLUB_CLOCK.format(new Date()).replace(" ", "T");
 }
