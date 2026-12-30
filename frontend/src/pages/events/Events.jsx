@@ -255,7 +255,7 @@ export default function Events() {
         <button className="btn secondary" type="button" onClick={() => refresh()}>Filter</button>
       </div>
       {loading ? <Loading /> : events.length === 0 ? (
-        <div className="empty">No events match the current filters.</div>
+        <div className="empty">No events found.</div>
       ) : (
         <div className="table-wrap">
           <table>

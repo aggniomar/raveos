@@ -40,13 +40,5 @@ raveos:
   admin:
     email: ${ADMIN_EMAIL:admin@raveos.com}
     password: ${ADMIN_PASSWORD}
-  manager:
-    email: ${MANAGER_EMAIL:}
-    password: ${MANAGER_PASSWORD:}
-  staff:
-    email: ${STAFF_EMAIL:}
-    password: ${STAFF_PASSWORD:}
-  demo:
-    seed: ${SEED_DEMO_DATA:false}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}

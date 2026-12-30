@@ -49,7 +49,7 @@ export default function PrivacyAccount() {
       stageName: "",
       genre: "",
       phone: "",
-      bookingPrice: 500,
+      bookingPrice: "",
       description: "",
       acceptedRules: false,
     },
@@ -126,7 +126,7 @@ export default function PrivacyAccount() {
       stageName: "",
       genre: "",
       phone: "",
-      bookingPrice: 500,
+      bookingPrice: "",
       description: "",
       acceptedRules: false,
     });

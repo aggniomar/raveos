@@ -1,6 +1,5 @@
 package com.raveos;
 
-import com.raveos.config.EventExperienceInitializer;
 import com.raveos.event.entity.Event;
 import com.raveos.ticket.entity.Ticket;
 import com.raveos.user.entity.Role;
@@ -8,7 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -20,9 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** An empty price means "not on sale". 0 means free. */
 class PricesTest extends IntegrationTest {
-
-    @Autowired
-    private EventExperienceInitializer startupWriter;
 
     private String manager;
 
@@ -48,7 +43,6 @@ class PricesTest extends IntegrationTest {
                 .andExpect(jsonPath("$.earlyBirdPrice").isEmpty())
                 .andExpect(jsonPath("$.standardPrice").isEmpty())
                 .andExpect(jsonPath("$.vipPrice").isEmpty()), "$.id");
-        startupWriter.run();
 
         assertThat(mongo.findById(id, Event.class))
                 .extracting(Event::getEarlyBirdPrice, Event::getStandardPrice, Event::getVipPrice).containsOnlyNulls();

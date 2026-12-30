@@ -16,7 +16,7 @@ function New-RandomSecret([int]$Bytes) {
     return [BitConverter]::ToString($buffer).Replace('-', '').ToLowerInvariant()
 }
 
-# Development settings: local database, random secrets, no demo data.
+# Development settings: local database, random secrets.
 function New-LocalSettingsFile([string]$Path) {
     @(
         "# Local development only. Created by scripts/start-backend.ps1. Never commit."
@@ -26,11 +26,6 @@ function New-LocalSettingsFile([string]$Path) {
         "JWT_EXPIRATION=86400000"
         "ADMIN_EMAIL=admin@raveos.local"
         "ADMIN_PASSWORD=$(New-RandomSecret 12)"
-        "MANAGER_EMAIL="
-        "MANAGER_PASSWORD="
-        "STAFF_EMAIL="
-        "STAFF_PASSWORD="
         "CORS_ORIGINS=http://localhost:5173"
-        "SEED_DEMO_DATA=false"
     ) | Set-Content -Path $Path -Encoding ASCII
 }
