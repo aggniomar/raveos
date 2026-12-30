@@ -1,5 +1,7 @@
-/* Every value is explained in docs/DESIGN.md. They are on .site because old pages use some of the same names. */
-.site {
+/* Every value is explained in docs/DESIGN.md. They are on .site because old pages use some of the same names.
+   Messages and questions stand outside .site: styles/messages.css. */
+.site,
+body:has(.site) > :is(.toast-stack, .toast-confirm-backdrop) {
   --black: #050505;
   --solid: #1c1c1c;
   --white: #ffffff;

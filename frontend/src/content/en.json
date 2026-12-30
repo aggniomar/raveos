@@ -11,7 +11,8 @@
     "dateToCome": "Date to be announced",
     "free": "Free",
     "notOnSale": "Not on sale",
-    "fromPrice": "From {price}"
+    "fromPrice": "From {price}",
+    "cancel": "Cancel"
   },
   "nav": {
     "home": "Home",
@@ -195,7 +196,8 @@
     "answerDeclined": "Your request for {artist} ({eventType}, {date}) was declined.",
     "statusPending": "Pending",
     "statusConfirmed": "Confirmed",
-    "statusDeclined": "Declined"
+    "statusDeclined": "Declined",
+    "requestsLoadError": "Your requests could not be loaded."
   },
   "login": {
     "title": "Welcome back",
@@ -304,7 +306,25 @@
     "delete": "Delete my profile",
     "deleteConfirm": "Delete your artist profile? Visitors will no longer see you. You can publish a new one later.",
     "deleted": "Your profile is deleted.",
-    "own": "This is your profile"
+    "own": "This is your profile",
+    "photoChoose": "Choose a photo",
+    "photoReplace": "Choose another photo",
+    "photoRemove": "Remove the photo",
+    "photoSending": "Sending the photo...",
+    "photoHelp": "JPEG, PNG, WebP or GIF, 5 MB at most",
+    "photoError": "The photo could not be sent. Please try again.",
+    "loadError": "Your profile could not be loaded.",
+    "saveError": "Your profile could not be saved. Please try again.",
+    "savedHidden": "Your profile is saved. Visitors do not see you while you are unavailable.",
+    "deleteError": "Your profile could not be deleted. Please try again.",
+    "sendError": "Your application could not be sent. Please try again.",
+    "sending": "Sending...",
+    "saving": "Saving...",
+    "accepted": "Your account is an artist account. Manage your profile on the Artists page.",
+    "open": "Manage my profile",
+    "refreshed": "Your account is up to date.",
+    "nowArtist": "Your account is now an artist account.",
+    "refreshError": "Your account could not be checked. Please try again."
   },
   "noAccess": {
     "title": "This page is not open to you",

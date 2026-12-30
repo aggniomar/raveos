@@ -1,0 +1,83 @@
+/* Short messages and questions, on the rebuilt pages. They stand outside .site: tokens.css gives them the values. */
+body:has(.site) .toast-stack {
+  top: auto;
+  right: var(--gutter);
+  bottom: var(--space-4);
+  left: var(--gutter);
+  width: auto;
+  align-items: flex-end;
+}
+
+body:has(.site) :is(.toast-popup, .toast-confirm) {
+  border: 1px solid var(--white);
+  border-radius: var(--radius-s);
+  background: var(--solid);
+  box-shadow: none;
+  color: var(--white);
+  font: 500 var(--t-body)/1.45 Inter, "Segoe UI", system-ui, sans-serif;
+  animation: fade 180ms ease;
+}
+
+body:has(.site) .toast-popup {
+  width: min(420px, 100%);
+  align-items: center;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+}
+
+body:has(.site) :is(.toast-popup, .toast-confirm) p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+body:has(.site) .toast-close {
+  width: 48px;
+  height: 48px;
+  color: inherit;
+}
+
+body:has(.site) .toast-confirm-backdrop {
+  background: rgba(5, 5, 5, 0.75);
+}
+
+body:has(.site) .toast-confirm {
+  width: min(480px, 100vw - 2 * var(--gutter));
+  padding: var(--space-5);
+  border-color: var(--glass-line);
+  border-radius: var(--radius);
+}
+
+body:has(.site) .toast-confirm-actions {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+body:has(.site) .toast-confirm .btn {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--control-line);
+  border-radius: var(--pill);
+  background: none;
+  box-shadow: none;
+  color: var(--white);
+  font: inherit;
+  transform: none;
+}
+
+body:has(.site) .toast-confirm .btn:not(.secondary) {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
+}
+
+body:has(.site) :is(.toast-close, .toast-confirm .btn):focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.site) :is(.toast-popup, .toast-confirm) {
+    animation: none;
+  }
+}

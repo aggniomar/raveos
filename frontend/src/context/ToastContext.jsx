@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLanguage } from "./LanguageContext.jsx";
 
 const ToastContext = createContext(null);
 
 let toastId = 0;
 
 export function ToastProvider({ children }) {
+  const { t } = useLanguage();
   const [toasts, setToasts] = useState([]);
   const [confirmState, setConfirmState] = useState(null);
   const confirmResolver = useRef(null);
@@ -39,6 +41,12 @@ export function ToastProvider({ children }) {
     });
   }, []);
 
+  function closeWithEscape(event) {
+    if (event.key === "Escape") {
+      settleConfirm(false);
+    }
+  }
+
   function settleConfirm(result) {
     const resolve = confirmResolver.current;
     confirmResolver.current = null;
@@ -65,23 +73,24 @@ export function ToastProvider({ children }) {
             {toasts.map((toast) => (
               <div key={toast.id} className={`toast-popup toast-${toast.type}`} role="status">
                 <p>{toast.message}</p>
-                <button type="button" className="toast-close" aria-label="Dismiss" onClick={() => dismiss(toast.id)}>
+                <button type="button" className="toast-close" aria-label={t("common.close")} onClick={() => dismiss(toast.id)}>
                   ×
                 </button>
               </div>
             ))}
           </div>
           {confirmState && (
-            <div className="toast-confirm-backdrop" role="presentation" onClick={() => settleConfirm(false)}>
+            <div className="toast-confirm-backdrop" role="presentation" onClick={() => settleConfirm(false)} onKeyDown={closeWithEscape}>
               <div
                 className={`toast-confirm${confirmState.danger ? " is-danger" : ""}`}
                 role="alertdialog"
                 aria-modal="true"
+                aria-label={confirmState.message}
                 onClick={(event) => event.stopPropagation()}
               >
                 <p>{confirmState.message}</p>
                 <div className="toast-confirm-actions">
-                  <button className="btn secondary" type="button" onClick={() => settleConfirm(false)}>
+                  <button className="btn secondary" type="button" autoFocus onClick={() => settleConfirm(false)}>
                     {confirmState.cancelLabel}
                   </button>
                   <button

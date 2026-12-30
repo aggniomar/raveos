@@ -3,8 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { PEOPLE, answers, open, signIn } from "../test/app.jsx";
 
-const LOGO = "/logo.webp";
-const WHITE_LOGO = "/logo-white.webp";
+const LOGO = "/logo-white.webp";
 const NIGHT = { id: "e1", name: "First night", status: "CONFIRMED", date: "2099-01-10", startTime: "22:00", endTime: "05:00", location: "Kenitra" };
 
 const pictures = (node) => [...node.querySelectorAll("img")].map((img) => img.getAttribute("src"));
@@ -13,7 +12,7 @@ test("an artist without a photo shows the club's logo", async () => {
   answers["get /artists/available"] = [{ id: "a1", stageName: "DJ Noor", bookingPrice: 2000 }];
   open("/book-artist");
 
-  expect(await screen.findByRole("img", { name: "DJ Noor" })).toHaveAttribute("src", LOGO);
+  expect(await screen.findByRole("img", { name: "Portrait of DJ Noor" })).toHaveAttribute("src", LOGO);
 });
 
 test("a night without a photo shows the club's logo, in the list and on its page", async () => {
@@ -22,9 +21,9 @@ test("a night without a photo shows the club's logo, in the list and on its page
   open("/join-party");
 
   const card = (await screen.findByRole("heading", { name: "First night" })).closest("article");
-  expect(pictures(card)).toEqual([WHITE_LOGO]);
+  expect(pictures(card)).toEqual([LOGO]);
   await userEvent.click(within(card).getByRole("link", { name: "Details: First night" }));
-  expect(pictures(await screen.findByRole("complementary", { name: "Night" }))).toEqual([WHITE_LOGO]);
+  expect(pictures(await screen.findByRole("complementary", { name: "Night" }))).toEqual([LOGO]);
 });
 
 test("the dashboard explains itself when there is no data", async () => {
