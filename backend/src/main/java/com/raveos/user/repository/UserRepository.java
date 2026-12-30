@@ -15,5 +15,8 @@ public interface UserRepository extends MongoRepository<User, String> {
 
     long countByRole(Role role);
 
+    /** Another administrator who can really sign in. */
+    boolean existsByRoleAndActiveTrueAndPendingApprovalFalseAndIdNot(Role role, String id);
+
     List<User> findByPendingApprovalTrueOrderByCreatedAtDesc();
 }

@@ -109,7 +109,6 @@ public class ReservationService {
         if (price == null) {
             throw new ApiException(HttpStatus.CONFLICT, "This ticket type is not on sale");
         }
-        limits.check("reservation-phone", wanted.getCustomerPhone(), 5, Duration.ofDays(1));
 
         Instant now = clock.instant();
         Instant end = event.endsAt().atZone(clock.getZone()).toInstant();
@@ -128,6 +127,8 @@ public class ReservationService {
         }
         Ticket saved = null;
         try {
+            // After taking the seats, so a refused reservation does not count.
+            limits.check("reservation-phone", wanted.getCustomerPhone(), 5, Duration.ofDays(1));
             saved = saveWithReference(wanted);
         } finally {
             if (saved == null) {

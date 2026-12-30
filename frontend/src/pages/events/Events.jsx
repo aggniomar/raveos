@@ -168,7 +168,20 @@ export default function Events() {
     setValue("equipment", next, { shouldDirty: true });
   }
 
+  /** Used by the Cancel button and by the status in the form. */
+  function confirmCancel(event) {
+    return toast.confirm(`Cancel ${event.name}? Its tickets and reservations will be cancelled too.`, {
+      danger: true,
+      confirmLabel: "Cancel the event",
+      cancelLabel: "Keep it",
+    });
+  }
+
   async function onSubmit(values) {
+    if (editing !== "new" && values.status === "CANCELLED" && editing.status !== "CANCELLED"
+      && !(await confirmCancel(editing))) {
+      return;
+    }
     const payload = {
       ...values,
       capacity: Number(values.capacity),
@@ -201,8 +214,7 @@ export default function Events() {
   }
 
   async function onCancel(event) {
-    const confirmed = await toast.confirm(`Cancel ${event.name}? Its tickets and reservations will be cancelled too.`, { danger: true });
-    if (!confirmed) {
+    if (!(await confirmCancel(event))) {
       return;
     }
     try {

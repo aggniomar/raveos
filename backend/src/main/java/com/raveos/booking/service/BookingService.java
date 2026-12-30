@@ -10,7 +10,6 @@ import com.raveos.booking.entity.BookingStatus;
 import com.raveos.booking.repository.BookingRepository;
 import com.raveos.common.ApiException;
 import com.raveos.event.entity.Event;
-import com.raveos.event.entity.EventStatus;
 import com.raveos.event.service.EventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,25 +25,23 @@ import java.util.stream.Collectors;
 @Service
 public class BookingService {
 
-    private static final List<BookingStatus> ACTIVE_BOOKINGS = List.of(
-            BookingStatus.PENDING,
-            BookingStatus.CONFIRMED
-    );
-
     private final BookingRepository bookingRepository;
     private final EventService eventService;
     private final ArtistService artistService;
+    private final ArtistCalendar artistCalendar;
     private final ActivityService activityService;
 
     public BookingService(
             BookingRepository bookingRepository,
             EventService eventService,
             ArtistService artistService,
+            ArtistCalendar artistCalendar,
             ActivityService activityService
     ) {
         this.bookingRepository = bookingRepository;
         this.eventService = eventService;
         this.artistService = artistService;
+        this.artistCalendar = artistCalendar;
         this.activityService = activityService;
     }
 
@@ -69,7 +66,7 @@ public class BookingService {
     public BookingResponse create(BookingRequest request) {
         Event event = eventService.getById(request.eventId());
         ArtistResponse artist = resolveArtist(request.artistId());
-        assertArtistAvailable(request.artistId(), event, request.status(), null);
+        assertArtistAvailable(request.artistId(), event, request.status());
         Instant now = Instant.now();
         Booking booking = Booking.builder()
                 .eventId(event.getId())
@@ -90,7 +87,7 @@ public class BookingService {
         Booking booking = getById(id);
         Event event = eventService.getById(request.eventId());
         ArtistResponse artist = resolveArtist(request.artistId());
-        assertArtistAvailable(request.artistId(), event, request.status(), id);
+        assertArtistAvailable(request.artistId(), event, request.status());
         booking.setEventId(event.getId());
         booking.setArtistId(artist == null ? null : artist.id());
         booking.setBookingDate(request.bookingDate());
@@ -118,33 +115,9 @@ public class BookingService {
         activityService.record("BOOKING", "DELETED", "Deleted a booking");
     }
 
-    private void assertArtistAvailable(String artistId, Event event, BookingStatus status, String bookingIdToExclude) {
-        if (artistId == null || artistId.isBlank() || !ACTIVE_BOOKINGS.contains(status)) {
-            return;
-        }
-        if (event.getStatus() == EventStatus.CANCELLED) {
-            return;
-        }
-        List<Booking> existing = bookingRepository.findByArtistIdAndStatusIn(artistId, ACTIVE_BOOKINGS);
-        Map<String, Event> events = eventService.byIds(idsOf(existing, Booking::getEventId));
-        for (Booking other : existing) {
-            if (bookingIdToExclude != null && bookingIdToExclude.equals(other.getId())) {
-                continue;
-            }
-            if (event.getId().equals(other.getEventId())) {
-                continue;
-            }
-            Event otherEvent = events.get(other.getEventId());
-            if (otherEvent == null || otherEvent.getStatus() == EventStatus.CANCELLED) {
-                continue;
-            }
-            if (event.overlaps(otherEvent)) {
-                throw new ApiException(
-                        HttpStatus.CONFLICT,
-                        "This artist is already booked on \"" + otherEvent.getName()
-                                + "\" at the same time and cannot be booked on two events at once"
-                );
-            }
+    private void assertArtistAvailable(String artistId, Event event, BookingStatus status) {
+        if (artistId != null && !artistId.isBlank() && ArtistCalendar.ACTIVE.contains(status)) {
+            artistCalendar.refuseClash(artistId, event);
         }
     }
 

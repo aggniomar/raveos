@@ -1,6 +1,6 @@
 # RaveOS: architecture
 
-Status: target approved on 30 December 2026, not built yet. "Today" describes the code on 30 December 2026. "Target" is what the plan builds.
+Status: Part 1 (the fixes) is built. "Today" describes the code at the end of Part 1, 30 December 2026. "Target" is the online version, built in Part 3.
 
 ## Today
 
@@ -10,7 +10,7 @@ Browser (React 18, Vite)  --/api, JWT-->  Spring Boot 4.2, Java 17  -->  MongoDB
                                                +--> images: disk (development) or Cloudinary (online)
 ```
 
-One backend package per feature: event, ticket, booking, artist, artistrequest, artistapplication, equipment, user, upload, dashboard, activity.
+One backend package per feature: event, ticket, reservation, booking, artist, artistrequest, artistapplication, equipment, user, upload, dashboard, activity.
 
 Since step 1.1, development uses its own MongoDB in Docker (`compose.yaml`, port 27018). Only `start-backend.ps1 -Live` reaches Atlas.
 
@@ -108,7 +108,7 @@ Built in step 1.8, on the seat counter of step 1.7.
 | `GET /api/reservations`, `POST .../{id}/confirm`, `/cancel`, `/admit` | STAFF, MANAGER, ADMIN |
 
 - The page makes a `requestKey` for each order. The same key gives the same reservation, so a double click cannot reserve twice.
-- Limits: 6 tickets per reservation, 20 reservations per hour for one address, 5 per day for one phone.
+- Limits: 6 tickets per reservation, 20 attempts per hour for one address, 5 saved reservations per day for one phone. A refused one does not count for the phone.
 - There is no public search by reference. The visitor's page keeps the answer in `sessionStorage`.
 - `WhatsApp.java` builds the link from `WHATSAPP_NUMBER`. While it is empty, the link is null and the page shows only the reference. The message never holds a phone number or an email.
 
@@ -132,6 +132,8 @@ Built in step 1.8, on the seat counter of step 1.7.
 ## Event times
 
 An event stores its date, start and end. If the end is earlier than the start, it ends the next day. This rule is in `Event.java` only. Built in step 1.4.
+
+`ArtistCalendar.java` refuses an artist on two events at once. It runs when a booking is saved, when an event changes its time, and when a cancelled event opens again.
 
 Everything uses `Africa/Casablanca` through one clock (`ClubTime.java`), which is GMT all year since 20 September 2026. Dates and times are saved in GMT, so they do not depend on where the server is.
 

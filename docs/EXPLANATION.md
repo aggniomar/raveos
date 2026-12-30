@@ -162,3 +162,15 @@ The form and the login stay the same. Once the request is saved, the customer se
 **Fix.** They show the club's logo until a real photo is added.
 
 **An empty site still makes sense.** The dashboard says "No revenue yet" instead of drawing empty charts, and the artist application no longer suggests a price of 500.
+
+## Final review of Part 1 (step 1.11)
+
+The review read the code again as a whole and found five problems. Each got a failing test before its fix.
+
+| Before | Now |
+|---|---|
+| Moving an event to another night, or opening a cancelled one again, could book its artist twice | Refused, with the name of the other event |
+| The only active administrator could give up the role if a disabled administrator existed. Nobody could then manage users | Refused until another active administrator exists |
+| Five refused reservations, for example on a full night, blocked a phone number for the day | Only saved reservations count |
+| Choosing CANCELLED in the event form cancelled every reservation without a warning | The same question as the Cancel button |
+| A long password with accents gave a server error | A clear message: it is too long |

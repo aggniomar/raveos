@@ -189,6 +189,32 @@ class SessionTest extends IntegrationTest {
     }
 
     @Test
+    void theLastActiveAdministratorKeepsTheRole() throws Exception {
+        User admin = createUser(Role.ADMIN);
+        User former = createUser(Role.ADMIN, "former@test.local");
+        former.setActive(false);
+        mongo.save(former);
+        String path = "/api/users/" + admin.getId();
+
+        send(HttpMethod.PUT, path, tokenFor(admin), "{\"role\": \"STAFF\"}").andExpect(status().isConflict());
+        send(HttpMethod.PUT, "/api/users/" + former.getId(), tokenFor(admin), "{\"role\": \"STAFF\"}")
+                .andExpect(status().isOk());
+
+        createUser(Role.ADMIN, "second@test.local");
+        send(HttpMethod.PUT, path, tokenFor(admin), "{\"role\": \"STAFF\"}").andExpect(status().isOk());
+    }
+
+    @Test
+    void aPasswordTooLongToHashIsRefusedClearly() throws Exception {
+        // 40 letters, but 80 bytes: the hash accepts 72 bytes.
+        String tooLong = "é".repeat(40);
+
+        post("/api/me/password", tokenFor(createUser(Role.USER)), newPassword(PASSWORD, tooLong))
+                .andExpect(status().isBadRequest());
+        post("/api/auth/login", null, credentials("user@test.local", tooLong)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void nobodyCanSignUpAsStaff() throws Exception {
         post("/api/auth/register", null, """
                 {"name": "Eve", "email": "eve@test.local", "password": "%s", "privacyAcknowledged": true}"""

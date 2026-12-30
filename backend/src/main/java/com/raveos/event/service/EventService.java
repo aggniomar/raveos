@@ -1,6 +1,7 @@
 package com.raveos.event.service;
 
 import com.raveos.activity.service.ActivityService;
+import com.raveos.booking.service.ArtistCalendar;
 import com.raveos.common.ApiException;
 import com.raveos.equipment.service.EquipmentService;
 import com.raveos.event.dto.EventRequest;
@@ -38,6 +39,7 @@ public class EventService {
     private final MongoTemplate mongo;
     private final SeatService seats;
     private final EquipmentService equipmentService;
+    private final ArtistCalendar artistCalendar;
     private final ActivityService activityService;
     private final Clock clock;
 
@@ -47,6 +49,7 @@ public class EventService {
             MongoTemplate mongo,
             SeatService seats,
             EquipmentService equipmentService,
+            ArtistCalendar artistCalendar,
             ActivityService activityService,
             Clock clock
     ) {
@@ -55,6 +58,7 @@ public class EventService {
         this.mongo = mongo;
         this.seats = seats;
         this.equipmentService = equipmentService;
+        this.artistCalendar = artistCalendar;
         this.activityService = activityService;
         this.clock = clock;
     }
@@ -124,6 +128,7 @@ public class EventService {
     /** Changes only the fields of the form. Saving the whole event would overwrite the seats sold meanwhile. */
     public EventResponse update(String id, EventRequest request) {
         validate(request);
+        refuseArtistClash(getById(id), request);
         seats.taken(id);
         List<EventEquipmentNeed> equipment = equipmentService.resolveAndReserve(
                 request.equipment(), schedule(request), id);
@@ -158,6 +163,16 @@ public class EventService {
         Event saved = getById(id);
         activityService.record("EVENT", "UPDATED", "Updated event \"" + saved.getName() + "\"");
         return toResponse(saved);
+    }
+
+    /** Only when the time changes or a cancelled event opens again: other changes cannot create a clash. */
+    private void refuseArtistClash(Event current, EventRequest request) {
+        Event next = schedule(request);
+        next.setId(current.getId());
+        if (current.getStatus() == EventStatus.CANCELLED || current.getDate() == null
+                || !next.startsAt().equals(current.startsAt()) || !next.endsAt().equals(current.endsAt())) {
+            artistCalendar.refuseClashes(next);
+        }
     }
 
     private void set(Update change, String field, Object value) {

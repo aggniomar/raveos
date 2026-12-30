@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.11.**
+Status: **APPROVED by Omar on 30 December 2026. Next: Omar tries the application and approves Part 1 (STOP of step 1.11).**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -190,8 +190,8 @@ Branch `chore/remove-demo-data`
 - **STOP:** delete from the live database only after Omar's yes.
 - **Check:** every page still makes sense when empty. Restarting the app writes nothing.
 
-### 1.11 Close Part 1 `[ ]`
-- Full review and full test run. Update `ARCHITECTURE.md`, `EXPLANATION.md` and `PROGRESS.md`.
+### 1.11 Close Part 1 `[~]`
+- [x] Full review and full test run. Update `ARCHITECTURE.md`, `EXPLANATION.md` and `PROGRESS.md`.
 - **STOP:** Omar tries the application locally and approves Part 1.
 
 ---
@@ -251,6 +251,7 @@ Branch `chore/cd`
 
 ### 3.5 Protection `[ ]`
 - HTTPS, security headers, spending alert, database backup, and one real restore test. Atlas Free has no included backup.
+- Review Atlas access: it allows every address, and a second database user has full rights.
 
 ### 3.6 Go live `[ ]`
 - **STOP:** Omar's yes, then deploy.
@@ -258,7 +259,7 @@ Branch `chore/cd`
 
 ### 3.7 WhatsApp number and club confirmation `[ ]`
 - **STOP:** Omar gives the confirmed number (the project has `+212 718-638-801`; `rave.ma` shows `+212 8 08 59 92 34`). Set it in the configuration: no code change.
-- Omar confirms the public email (`Contact@raveclub.ma` uses a domain that no longer loads) and the address ("135 W 46nd Street, Kenitra" looks like template text).
+- Omar confirms the public email (`Contact@raveclub.ma` uses a domain that no longer loads), the email of the privacy policy (`privacy@raveos.com`, not known to be ours) and the address ("135 W 46nd Street, Kenitra" looks like template text).
 - **Check:** ticket booking and artist request on a real phone, up to the WhatsApp message.
 - Share the link publicly only after this step.
 
