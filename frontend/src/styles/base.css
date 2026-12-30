@@ -1,0 +1,99 @@
+/* :where() keeps these rules weak, so any class can change them. */
+html:has(.site) {
+  background: #050505;
+  color-scheme: dark;
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
+
+.site {
+  min-height: 100dvh;
+  background: var(--black);
+  color: var(--text);
+  font: 400 var(--t-body)/1.55 Inter, "Segoe UI", system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+:where(.site) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.site) :where(h1, h2, h3, h4) {
+  color: inherit;
+}
+
+:where(.site) :where(h1, h2) {
+  font-size: var(--t-title);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+:where(.site) h3 {
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+:where(.site) :where(ul, ol) {
+  list-style: none;
+}
+
+:where(.site) a {
+  color: inherit;
+}
+
+:where(.site) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+:where(.site main) img {
+  filter: var(--photo);
+}
+
+:where(.site) :focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* Hides the blue line of the old styles after a click on a list. */
+:where(.site) :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* A part of a page: the same width and the same space everywhere. */
+.section {
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--section) var(--gutter);
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--gutter);
+  z-index: 20;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--black);
+}
+
+.skip-link:focus {
+  top: var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

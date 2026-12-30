@@ -1,13 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import { canAccess, isStaffRole } from "../routes/access.js";
 import { Icon } from "./icons.jsx";
 import BrandLogo from "./BrandLogo.jsx";
 
 const customerLinks = [
-  { to: "/home", label: "Discover", icon: "events" },
-  { to: "/book-artist", label: "Book an artist", icon: "artists" },
-  { to: "/join-party", label: "Join a party", icon: "tickets" },
+  { to: "/home", text: "nav.home", icon: "events" },
+  { to: "/book-artist", text: "nav.artists", icon: "artists" },
+  { to: "/join-party", text: "nav.nights", icon: "tickets" },
 ];
 
 const mainLinks = [
@@ -54,12 +55,13 @@ function NavGroup({ title, links, role }) {
 
 export default function Sidebar() {
   const { role, user, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
 
   return (
     <aside className="sidebar">
       <BrandLogo variant="sidebar" to="/home" showWordmark subtitle="Event management" />
       <nav>
-        <NavGroup title="Explore" links={customerLinks} role={role} />
+        <NavGroup title="Explore" links={customerLinks.map((link) => ({ ...link, label: t(link.text) }))} role={role} />
         {role === "ARTIST" && <NavGroup title="Artist desk" links={artistLinks} role={role} />}
         {isStaffRole(role) && <NavGroup title="Main menu" links={mainLinks} role={role} />}
         {isStaffRole(role) && <NavGroup title="Management" links={managementLinks} role={role} />}
@@ -75,9 +77,9 @@ export default function Sidebar() {
                   <span>System settings</span>
                 </NavLink>
               )}
-              <NavLink to="/privacy-account" title="Privacy & account" aria-label="Privacy and account">
+              <NavLink to="/privacy-account" title={t("nav.account")}>
                 <Icon name="privacy" />
-                <span>Privacy &amp; account</span>
+                <span>{t("nav.account")}</span>
               </NavLink>
             </div>
           </div>

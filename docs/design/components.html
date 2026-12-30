@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RaveOS: shared styles</title>
+  <link rel="stylesheet" href="../../frontend/src/styles/site.css">
+  <!-- Only the layout of this page. Every other style is the one of the site. -->
+  <style>
+    main { display: grid; gap: var(--space-8); }
+    main > section { display: grid; gap: var(--space-5); }
+    .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+    .on-photo { position: relative; padding: var(--space-5) var(--space-4); overflow: hidden; }
+    .on-photo > img { position: absolute; inset: 0; height: 100%; }
+    .on-photo > .glass { position: relative; max-width: 600px; margin-inline: auto; }
+  </style>
+</head>
+<body class="site">
+  <main class="section">
+    <h1>Shared styles</h1>
+
+    <section>
+      <h2>Type</h2>
+      <h3>Title of a row or a card</h3>
+      <p>Text of a paragraph, 16 pixels, with a comfortable line height.</p>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <div class="line">
+      <button type="button" class="button button-main">Reserve</button>
+      <button type="button" class="button">See all nights</button>
+      <button type="button" class="button" disabled>Saving...</button>
+      <a href="#" class="text-link">Sign in</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" aria-pressed="true" aria-label="English" lang="en">EN</button>
+        <button type="button" aria-pressed="false" aria-label="Français" lang="fr">FR</button>
+      </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Form</h2>
+      <div class="on-photo">
+      <img src="../../frontend/public/club/about-photo-2.jpg" alt="" width="1600" height="1181">
+      <form class="form glass glass-box">
+        <h2>Reserve</h2>
+
+        <fieldset class="form-field">
+          <legend>Ticket</legend>
+          <label class="choice choice-box">
+            <input type="radio" name="type" checked>
+            <strong>Standard</strong>
+            <span>100 DH</span>
+          </label>
+          <label class="choice choice-box">
+            <input type="radio" name="type">
+            <strong>VIP</strong>
+            <span>200 DH</span>
+          </label>
+        </fieldset>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="name">Name</label>
+            <input id="name" type="text" placeholder="Your name">
+          </div>
+          <div class="form-field">
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" aria-invalid="true" aria-describedby="phone-error">
+            <p id="phone-error" class="form-error">Enter your phone number</p>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="tickets">Number of tickets</label>
+          <select id="tickets">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+            <option>6</option>
+          </select>
+          <p class="form-help">6 at most</p>
+        </div>
+
+        <div class="form-field">
+          <label for="date">Date</label>
+          <input id="date" type="date">
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" type="email" value="name@example.com" readonly>
+        </div>
+
+        <div class="form-field">
+          <label for="describe">Describe your event</label>
+          <textarea id="describe"></textarea>
+        </div>
+
+        <label class="choice">
+          <input type="checkbox" checked>
+          <span>I accept the privacy policy</span>
+        </label>
+
+        <p class="form-message" role="alert">The reservation could not be saved. Please try again.</p>
+
+        <button type="button" class="button button-main button-wide">See the summary</button>
+      </form>
+      </div>
+    </section>
+
+    <section>
+      <h2>Cards</h2>
+      <div class="cards">
+        <article class="photo-card glass">
+          <img src="../../frontend/public/club/gallery-1.jpg" alt="A DJ under crossing beams of light, in front of a crowd" width="600" height="450">
+          <div class="photo-card-text">
+            <p class="photo-card-date">Saturday 16 January, 22:00</p>
+            <h3>Name of the night</h3>
+            <p>Artist, venue</p>
+            <div class="photo-card-actions">
+              <span>100 DH</span>
+              <a href="#" class="button button-main">Reserve</a>
+            </div>
+          </div>
+        </article>
+        <article class="photo-card glass">
+          <img src="../../frontend/public/club/about-photo-2.jpg" alt="A crowd in front of a stage lit from behind" width="600" height="450">
+          <div class="photo-card-text">
+            <p class="photo-card-date">Saturday 16 January, 22:00</p>
+            <h3>Name of the night</h3>
+            <p>Artist, venue</p>
+            <div class="photo-card-actions">
+              <span>100 DH</span>
+              <a href="#" class="button">Reserve</a>
+            </div>
+          </div>
+        </article>
+        <article class="photo-card glass">
+          <img src="../../frontend/public/club/service-dj.jpg" alt="A DJ at the decks" width="600" height="450">
+          <div class="photo-card-text">
+            <p class="photo-card-date">Saturday 16 January, 22:00</p>
+            <h3>Name of the night</h3>
+            <p>Artist, venue</p>
+            <div class="photo-card-actions">
+              <span>100 DH</span>
+              <a href="#" class="button">Reserve</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="cards">
+        <article class="photo-card photo-card-portrait glass">
+          <img src="../../frontend/public/club/gallery-1.jpg" alt="A DJ under crossing beams of light, in front of a crowd" width="400" height="500">
+          <div class="photo-card-text">
+            <h3>Stage name</h3>
+            <p>Style</p>
+          </div>
+        </article>
+        <article class="photo-card photo-card-portrait glass">
+          <img src="../../frontend/public/club/about-photo-2.jpg" alt="A crowd in front of a stage lit from behind" width="400" height="500">
+          <div class="photo-card-text">
+            <h3>Stage name</h3>
+            <p>Style</p>
+          </div>
+        </article>
+        <article class="photo-card photo-card-portrait glass">
+          <img src="../../frontend/public/club/service-dj.jpg" alt="A DJ at the decks" width="400" height="500">
+          <div class="photo-card-text">
+            <h3>Stage name</h3>
+            <p>Style</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Summary</h2>
+      <div class="glass glass-box">
+        <h2>Summary</h2>
+        <dl class="facts">
+          <div>
+            <dt>Night</dt>
+            <dd>Name of the night</dd>
+          </div>
+          <div>
+            <dt>When</dt>
+            <dd>16 January 2027, 22:00</dd>
+          </div>
+          <div>
+            <dt>Tickets</dt>
+            <dd>2</dd>
+          </div>
+          <div>
+            <dt>Total</dt>
+            <dd>200 DH</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

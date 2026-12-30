@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 and 2.2 are done. Next step: 2.3.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.3 are done. Next step: 2.4.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -218,8 +218,8 @@ Branch `feat/front-page-design`. Result: `design/front-page.html` and the values
 - Superdesign is optional. Never use paid credits without Omar's yes.
 - **Check (approved in advance):** a page that opens in the browser at phone and desktop size and follows `DESIGN.md`.
 
-### 2.3 Foundations `[ ]`
-Branch `feat/design-system`
+### 2.3 Foundations `[x]`
+Branch `feat/design-system`. Result: `frontend/src/styles`, `design/components.html` and `frontend/src/content/language.js`
 - Colours, type, spacing, buttons, forms, cards. Replace the 5,035-line `index.css` with small files, page by page.
 - English and French texts in one place, English by default, with a visible switch (#23, D3).
 

@@ -17,7 +17,8 @@ export default function AppLayout() {
       <div className="app-shell">
         <div className="main">
           <Navbar />
-          <div className="content">
+          {/* The pages in the old look only exist in English. */}
+          <div className="content" lang="en">
             <Outlet />
           </div>
         </div>

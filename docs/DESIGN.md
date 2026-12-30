@@ -42,7 +42,7 @@ The real site uses the real logo, real texts and the club's own photos. Every ex
 
 ## The front page, exactly
 
-Step 2.2, 30 December 2026. The design is a real page: open `docs/design/front-page.html` in a browser, `front-page-fr.html` for French. The values are in `docs/design/front-page.css`, under the same names as here. Step 2.3 moves them into the site.
+Step 2.2, 30 December 2026. The design is a real page: open `docs/design/front-page.html` in a browser, `front-page-fr.html` for French. The values are in `docs/design/front-page.css`, under the same names as here. Since step 2.3 they are in the site, in `frontend/src/styles`.
 
 The night on it is a sample. To see the other states, add `?state=empty`, `?state=loading` or `?state=error` to the address.
 
@@ -132,3 +132,53 @@ Inter, with its large-size shapes (`opsz` 14 to 32). Weights 400, 500 and 600.
 ### Logo
 
 `frontend/public/logo-white.webp`, made from the club's logo, for dark pages. Width 112 px in the header, 160 px in the footer.
+
+## Forms and cards, exactly
+
+Step 2.3, 30 December 2026. To see them, open `docs/design/components.html` in a browser. It uses the real style files of the site, in `frontend/src/styles`.
+
+A page takes the new look with `class="site"` on its outer element. The values are on `.site`, not on `:root`, because the old pages use some of the same names.
+
+### Form fields
+
+| Part | Class | Values |
+|---|---|---|
+| Form | `form` | 24 px between fields |
+| Field | `form-field` | Label above, weight 500, 8 px from the field |
+| Text field, list, date | | 48 px high, 16 px at the sides, corners 12 px, 16 px text (a smaller text makes an iPhone zoom in) |
+| Background | `--field` | `rgba(5, 5, 5, 0.35)`, darker than the glass |
+| Border | `--control-line` | 1 px. White when the mouse is over it or it is in use |
+| Example text | `--muted` | Allowed here, because the field is darker than the glass |
+| Long text | | 144 px high at least, can be made taller |
+| Read only | | Dashed border |
+| Two short fields | `form-row` | Side by side from 560 px |
+| Help | `form-help` | 14 px, under the field |
+| Error of a field | `form-error` | 14 px, white, weight 600. The field gets `aria-invalid="true"` and a white border of 2 px |
+| Error of the whole form | `form-message` | White border, corners 12 px |
+| Tick box, round choice | `choice` | 24 px sign, white when chosen. The whole line can be touched, 48 px high |
+| Ticket type | `choice choice-box` | Its own box, price at the end, white border of 2 px when chosen |
+| Button of the form | `button button-main button-wide` | Full width |
+| Button that cannot be used | `disabled` | 55% opacity |
+
+There is no red: the words and the thick border show an error.
+
+### Panels and cards
+
+| Part | Class | Values |
+|---|---|---|
+| Panel with a form or a text | `glass glass-box` | 24 px inside, 48 px from 800 px |
+| Grid of cards | `cards` | Columns of 340 px at least: 1 on a phone, 3 at 1440 px. 16 px between them, 24 px from 800 px |
+| Night | `photo-card glass` | Photo 4:3, then date, name, text, price and button. 16 px inside, 24 px from 800 px |
+| Artist | `photo-card photo-card-portrait glass` | The same, photo 4:5 |
+| Summary | `facts` | Name on the left, value on the right in white, a line above each row |
+
+In a list of nights, only the first Reserve is white. The others are outlined.
+
+### Contrast, calculated over a completely white photo
+
+| Text | On | Contrast |
+|---|---|---|
+| Text in a field | `--field` on glass | 9.46 to 1 |
+| Example text in a field | `--field` on glass | 4.77 to 1 |
+| Border of a field | Inside of the field | 4.15 to 1 |
+| Label, help | Glass | 4.67 to 1 |

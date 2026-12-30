@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import en from "./en.json";
 import fr from "./fr.json";
+import serverErrorsFr from "./serverErrors.fr.json";
+
+const SOURCES = import.meta.glob("../**/*.{js,jsx}", { query: "?raw", import: "default", eager: true });
+const SERVER = import.meta.glob("../../../backend/src/main/java/**/*.java", { query: "?raw", import: "default", eager: true });
 
 function texts(content, path = "") {
   return Object.entries(content).flatMap(([key, value]) => (
@@ -27,5 +31,20 @@ describe("site texts", () => {
     const different = Object.keys(english)
       .filter((key) => String(placeholders(english[key])) !== String(placeholders(french[key] || "")));
     expect(different).toEqual([]);
+  });
+
+  it("exist for every name that the code uses", () => {
+    const names = Object.entries(SOURCES)
+      .filter(([file]) => !file.includes(".test."))
+      .flatMap(([, code]) => [...code.matchAll(/"([a-z]\w*)\.(\w+)"/gi)])
+      .filter(([, group]) => group in en)
+      .map(([, group, name]) => `${group}.${name}`);
+    expect(names.length).toBeGreaterThan(20);
+    expect(names.filter((name) => !(name in english))).toEqual([]);
+  });
+
+  it("translate messages that the server still sends", () => {
+    const server = Object.values(SERVER).join();
+    expect(Object.keys(serverErrorsFr).filter((message) => !server.includes(`"${message}"`))).toEqual([]);
   });
 });

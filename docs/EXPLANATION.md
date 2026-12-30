@@ -174,3 +174,11 @@ The review read the code again as a whole and found five problems. Each got a fa
 | Five refused reservations, for example on a full night, blocked a phone number for the day | Only saved reservations count |
 | Choosing CANCELLED in the event form cancelled every reservation without a warning | The same question as the Cancel button |
 | A long password with accents gave a server error | A clear message: it is too long |
+
+## Shared styles and two languages (step 2.3)
+
+**Two looks side by side.** The site changes page by page, so the old and the new styles must live together. The old file sits in a CSS layer: when both speak about the same thing, the new one wins.
+
+**Why the server messages needed care (#23).** The server only answers in English. A French visitor now reads a translation, or a general French text when a message has none. A test fails if the server changes one of the translated sentences.
+
+**Labels of the register form.** They were not linked to their fields, so a screen reader did not name them. They are now, and a missing email shows a message.

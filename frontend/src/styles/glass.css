@@ -1,0 +1,41 @@
+.glass {
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  background: var(--glass-tint), var(--glass-dark);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  color: var(--on-glass);
+}
+
+/* The space inside a panel that holds a form or a text. */
+.glass-box {
+  padding: var(--space-5);
+}
+
+.glass :where(h1, h2, h3) {
+  color: var(--white);
+}
+
+.glass-box :where(h1, h2) {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+@media (min-width: 800px) {
+  .glass-box {
+    padding: var(--space-7);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,44 @@
+/* Every value is explained in docs/DESIGN.md. They are on .site because old pages use some of the same names. */
+.site {
+  --black: #050505;
+  --solid: #1c1c1c;
+  --white: #ffffff;
+  --text: #f5f5f5;
+  --muted: #b8b8b8;
+  --on-glass: #ececec;
+  --line: rgba(255, 255, 255, 0.16);
+  --control-line: rgba(255, 255, 255, 0.55);
+
+  --glass-line: rgba(255, 255, 255, 0.28);
+  --glass-tint: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
+  --glass-dark: rgba(16, 16, 16, 0.5);
+  --glass-filter: blur(22px) brightness(0.5);
+  --field: rgba(5, 5, 5, 0.35);
+
+  --photo: grayscale(1) contrast(1.4) brightness(0.85);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --section: clamp(80px, 11vw, 160px);
+  --max: 1360px;
+
+  --radius-s: 12px;
+  --radius: 20px;
+  --pill: 999px;
+
+  --t-hero: min(15.2vw, 20svh, 11rem);
+  --t-title: clamp(2.5rem, 6vw, 5rem);
+  --t-sub: clamp(1.25rem, 2vw, 1.625rem);
+  --t-lead: clamp(1.125rem, 1.7vw, 1.5rem);
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+
+  --fade: 180ms ease;
+}
