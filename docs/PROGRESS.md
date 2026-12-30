@@ -201,3 +201,17 @@ Add only. Never delete an older entry.
 - Pull request #14 is merged, with its last commit: `main` holds all of Part 1.
 - Pull request, docs only: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/part-1-approved?quick_pull=1&title=Part%201%20approved&body=Omar%20approved%20Part%201.%20The%20plan%20now%20points%20to%20step%202.1.%20Only%20the%20docs%20change.)
 - Next: step 2.1 (content), in a new chat. Needed from Omar: any extra photos the club may use, and a Superdesign sign-in if it asks. If the docs pull request above is not merged yet, start the next branch from `docs/part-1-approved`.
+
+### 2026-12-30 20:05: Part 2 preparation, visual mockups
+
+- Deleted the leftover branch `docs/close-step-1.10`, locally and on GitHub. Its change was already in `main`.
+- Omar does not like the current look, icons and sliding effects. He wants glassmorphism, minimalist, professional, related to the club.
+- Made 22 mockups (front page also on phone). They are in `D:\RAVE LIVE\mockups`, outside Git. They show the style only: small texts and people are invented.
+- Step 2.1 is not started. Next: Omar approves or corrects the style.
+
+## 2026-12-30 20:25 | Part 2 workflow
+- Omar approved the mockup style. Saved in `DESIGN.md`.
+- Part 2 now runs one step per chat. Omar approved 2.2, 2.4 and 2.7 in advance. Rules in `STEPS.md` section 0 and in `D:\RAVE LIVE\WORKFLOW.md`, outside Git.
+- Only docs changed, so the test suites were not run.
+- Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/part-2-workflow?quick_pull=1&title=Prepare%20Part%202&body=Saves%20the%20approved%20look%20and%20updates%20the%20plan%20of%20Part%202.%20Only%20the%20docs%20change.)
+- Next: step 2.1, in a new chat. If the pull request above is not merged yet, start the branch from `docs/part-2-workflow`.
