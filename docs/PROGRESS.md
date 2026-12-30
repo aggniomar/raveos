@@ -152,3 +152,25 @@ Add only. Never delete an older entry.
 - `MANAGER_*`, `STAFF_*` and `SEED_DEMO_DATA` in `.env` and `.env.local` are now ignored. The lines can be deleted.
 - Pull request, after the one of step 1.9: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...chore/remove-demo-data?quick_pull=1&title=Remove%20the%20demo%20data&body=The%20six%20classes%20that%20wrote%20demo%20data%20at%20startup%20are%20gone%2C%20with%20the%20stock%20photos%20and%20the%20manager%20and%20staff%20accounts%20from%20the%20settings.%20Only%20the%20first%20administrator%20is%20created%2C%20and%20only%20when%20there%20is%20none.%20An%20artist%20or%20a%20night%20without%20a%20photo%20shows%20the%20club%27s%20logo.%20The%20dashboard%20explains%20itself%20when%20it%20is%20empty.%20A%20restart%20changes%20nothing%20in%20the%20database.%20Tested%3A%20283%20backend%20and%2074%20frontend%20tests%2C%20and%20every%20main%20page%20on%20an%20empty%20database.%20The%20live%20database%20is%20not%20touched.)
 - Next: the live part of 1.10 once Omar has checked the cluster. Then step 1.11.
+
+## 2026-12-30 18:17 | Part 1, steps 1.9 and 1.10 merged
+- Pull requests #11 (step 1.9) and #12 (step 1.10, code part) are merged: `main` holds steps 1.1 to 1.9 and the code part of 1.10. Nothing is missing.
+- Still open: the live database part of 1.10. Omar looks in Atlas whether the cluster is paused, deleted or renamed.
+- Next: that live part, then step 1.11, on a new branch started from `main`.
+
+## 2026-12-30 18:28 | Part 1, step 1.10 live database listed and backed up
+- The Atlas cluster is running again at the same address, with its data. Atlas showed "No mesh address found" when Connect was pressed while the cluster was still being created.
+- Content (128 records): 11 users, 6 artists, 9 events, 8 equipment, 11 bookings, 15 tickets, 2 artist requests, 1 artist application, 64 activities, 1 demo marker.
+- Demo data: all artists, events, equipment and bookings, and 13 tickets come from the demo seeder. The other 2 tickets, the artist requests and the application are tests made by hand in September 2026.
+- Two pieces of equipment have uploaded pictures. The files are in `Stage/uploads` and are not touched.
+- Proposed: delete everything except the first administrator account.
+- Backup: `D:\RAVE LIVE\_backup`, outside Git, restored in the local database as a test: 128 of 128 records. It holds accounts and password hashes, so do not share it.
+- **Nothing deleted yet. STOP:** waiting for Omar's yes.
+
+## 2026-12-30 18:42 | Part 1, step 1.10 done
+- Omar said yes. Deleted from the live database: 127 records, all collections. Only the RaveOS Admin account is left, unchanged. Omar keeps it as his own.
+- Checked before: the content was still the same as in the backup. Checked after: 1 user, every other collection empty.
+- Not done: the new version was not started on the live database. That comes in Part 3.
+- Still for Omar, before step 3.3: the three secrets in `REPLACE-SECRETS.md`. The admin account still has its old, exposed password.
+- Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/close-step-1.10?quick_pull=1&title=Close%20step%201.10&body=The%20live%20database%20is%20backed%20up%20outside%20Git%20and%20cleaned.%20Only%20the%20first%20administrator%20account%20is%20left.%20Only%20the%20docs%20change.)
+- Next: step 1.11, on a new branch started from `main`.
