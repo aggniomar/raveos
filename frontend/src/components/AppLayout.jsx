@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Outlet } from "react-router-dom";
+import Loading from "./Loading.jsx";
 import Navbar from "./Navbar.jsx";
 import Sidebar from "./Sidebar.jsx";
 import { applyPreferences, loadPreferences } from "../utils/uiPreferences.js";
@@ -19,7 +20,9 @@ export default function AppLayout() {
           <Navbar />
           {/* The pages in the old look only exist in English. */}
           <div className="content" lang="en">
-            <Outlet />
+            <Suspense fallback={<Loading />}>
+              <Outlet />
+            </Suspense>
           </div>
         </div>
       </div>

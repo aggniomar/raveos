@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import StatusBadge from "./StatusBadge.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import {
   listMyArtistBookingRequests,
   markArtistRequestNotificationsRead,
 } from "../services/artistBookingRequestService.js";
 
 export default function CustomerNotifications() {
+  const { t, formatDay } = useLanguage();
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
@@ -33,16 +34,16 @@ export default function CustomerNotifications() {
 
   return (
     <aside className="customer-notification" role="status">
-      <button className="notification-close" type="button" onClick={dismiss} aria-label="Dismiss">×</button>
-      <span className="eyebrow">Booking update</span>
+      <button className="notification-close" type="button" onClick={dismiss} aria-label={t("common.close")}>×</button>
+      <span className="eyebrow">{t("artists.answerTitle")}</span>
       {notifications.map((request) => (
         <div className="notification-item" key={request.id}>
-          <div>
-            <strong>{request.artistName}</strong>
-            <StatusBadge value={request.status} />
-          </div>
           <p>
-            Your request for {request.eventType} on {request.eventDate} was {request.status.toLowerCase()}.
+            {t(request.status === "CONFIRMED" ? "artists.answerConfirmed" : "artists.answerDeclined", {
+              artist: request.artistName,
+              eventType: request.eventType,
+              date: formatDay(request.eventDate),
+            })}
           </p>
           {request.managerMessage && <small>{request.managerMessage}</small>}
         </div>

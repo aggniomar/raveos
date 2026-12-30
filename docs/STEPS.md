@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.3 are done. Next step: 2.4.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.4 are done. Next step: 2.5.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -61,7 +61,7 @@ Part 1 keeps one small, read-only check that Azure allows Container Apps on the 
 | D2 | WhatsApp number | Added last, at step 3.7, after the build and the deployment. Until then it is an empty setting |
 | D3 | Languages | English by default, with a switch to French, on the whole site |
 | D4 | Club website | `rave.ma` is the correct one. Replace the `raveclub.ma` links with it. Most of its content has been removed, so it gives style more than text. **In doubt since step 2.1:** it looks like another organisation (`CONTENT.md`), so no website is linked until Omar confirms |
-| D5 | Club content | Reuse what the project already has (`frontend/src/data/raveClub.js`), team members included. Contacts and address are checked at step 3.7 |
+| D5 | Club content | Reuse what the project already has (`frontend/src/data/raveClub.js`, replaced by `frontend/src/content` in step 2.4), team members included. Contacts and address are checked at step 3.7 |
 | D6 | Artist requests | Also go through WhatsApp (step 1.9). Not complicated: it reuses the ticket booking work |
 | D7 | `docs/` | Stays in the private repo and is updated with the code, because this is the repo we keep working in. This replaces section 9 of the prompt. Never put a secret in it. The public showcase repo never gets it |
 | D8 | Spring Boot | 4.2, the version with free support until 31 December 2027. Omar said "4.1", but 4.1 stops on 31 July 2027. The upgrade passes through 4.1, so stopping there stays possible |
@@ -223,8 +223,8 @@ Branch `feat/design-system`. Result: `frontend/src/styles`, `design/components.h
 - Colours, type, spacing, buttons, forms, cards. Replace the 5,035-line `index.css` with small files, page by page.
 - English and French texts in one place, English by default, with a visible switch (#23, D3).
 
-### 2.4 Front page `[ ]`
-Branch `feat/front-page`
+### 2.4 Front page `[x]`
+Branch `feat/front-page`. Result: `frontend/src/pages/customer/FrontPage.jsx`
 - Build the chosen direction. Compress the 9 MB of images and split the 580 kB JavaScript file.
 - **Check (approved in advance):** compare it with `DESIGN.md` on phone and desktop, then the other pages can start.
 

@@ -150,7 +150,17 @@ Built in step 2.3.
 - `frontend/src/styles` holds the new look in small files. `site.css` loads them. A page takes it with `class="site"`.
 - `index.css` holds the old look, for the pages that are not rebuilt yet. It sits in a CSS layer named `old`, so the new styles win. When a page is rebuilt, its old rules are deleted there. When the last one is gone, `index.css` and its import go too.
 - The font Inter is hosted with the site. Visitors are not sent to Google.
-- The texts are in `frontend/src/content/en.json` and `fr.json`. A page reads them with `useLanguage()`: `t("login.title")`, and `money`, `ticketPrice`, `fromPrice`, `formatDay`, `formatMoment` in the chosen language. The choice stays in the browser (`raveos_language`). English is the default.
+- The texts are in `frontend/src/content/en.json` and `fr.json`. A page reads them with `useLanguage()`: `t("login.title")`, and `money`, `ticketPrice`, `fromPrice`, `formatDay`, `formatNight`, `formatMoment` in the chosen language. The choice stays in the browser (`raveos_language`). English is the default.
 - The server only speaks English. `serverErrors.fr.json` translates the messages a visitor can meet. `serverError(error, text)` shows the translation, or the text of the page when there is none.
 - `content.test.js` fails when a text is missing in one language, when the code uses a text that does not exist, or when the server no longer sends a translated message.
 - The pages in the old look are still in English, so `AppLayout.jsx` marks its content with `lang="en"`. A rebuilt page there sets its own `lang`, until the mark can go.
+
+### Front page
+
+Built in step 2.4.
+
+- `FrontPage.jsx` is at `/home`, outside `AppLayout`. `/` sends staff to the dashboard and everyone else to `/home`.
+- `SiteHeader.jsx` (with the phone menu) and `SiteFooter.jsx` are for every rebuilt page. A page puts them inside `class="site"`, around its `<main id="main">`. Their styles are in `styles/header.css`.
+- `NextNight.jsx` reads `GET /api/events/public` and shows the first night to start. Reserve appears only when tickets are on sale and seats are left.
+- Each page is its own JavaScript file, loaded when it is opened (`AppRoutes.jsx`). The front page is in the main file. If a page file is gone after an update of the site, `main.jsx` reloads the site once.
+- `App.jsx` puts a new page at its top. Back and Forward keep their place.

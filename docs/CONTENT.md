@@ -11,13 +11,13 @@ Step 2.1, 30 December 2026. Which texts and photos each public page uses, where 
 | Page | Text groups | Photos |
 |---|---|---|
 | Every page | `common`, `nav`, `footer` | `logo.webp` |
-| Front page | `home`, `team`, `tickets` | Top: `about-photo-2.jpg`. Then `gallery-1.jpg`, `hero-side1.jpg`, `service-equipment.jpg`. Eight team portraits |
+| Front page | `home`, `team`, `tickets` | Top: `about-photo-2.webp`. Then `gallery-1.webp`, `hero-side1.webp`, `service-equipment.webp`. Eight team portraits |
 | Nights, and one night | `nights`, `tickets` | The night's own photos. Without one: the logo |
 | Reservation | `reserve`, `tickets` | The night's own photo |
 | Reservation saved | `saved`, `reserve`, `tickets` | None: the reference is the picture |
-| Artists and request | `artists`, `artistProfile` for an artist's own profile | The artist's own portrait. Top: `hero-side2.jpg` |
-| Login | `login` | `about-photo-3.jpg` |
-| Register | `register` | `gallery-1.jpg` |
+| Artists and request | `artists`, `artistProfile` for an artist's own profile | The artist's own portrait. Top: `hero-side2.webp` |
+| Login | `login` | `about-photo-3.webp` |
+| Register | `register` | `gallery-1.webp` |
 | Account | `account`, `accountMessages`, `artistProfile` | None |
 | Access refused | `noAccess` | None |
 | Privacy policy | Written in step 2.5 with its new content (#25) | None |
@@ -26,13 +26,13 @@ Descriptions of the photos for screen readers are in `photos`. Everything is sho
 
 | Photo | Description | Size |
 |---|---|---|
-| `about-photo-2.jpg` | `crowdLight` | 1600 x 1181 |
-| `about-photo-3.jpg` | `crowdWide` | 1600 x 1181 |
-| `gallery-1.jpg` | `beams` | 946 x 476: too small for a full desktop screen |
-| `hero-side1.jpg` | `mixer` | 1600 x 917 |
-| `hero-side2.jpg` | `decks` | 1600 x 917 |
-| `service-equipment.jpg` | `stageGear` | 1600 x 1566 |
-| `team-*.jpg`, `team-abderahman.png` | `portrait` | 800 x 861 |
+| `about-photo-2.webp` | `crowdLight` | 1600 x 1181 |
+| `about-photo-3.webp` | `crowdWide` | 1600 x 1181 |
+| `gallery-1.webp` | `beams` | 946 x 476: too small for a full desktop screen |
+| `hero-side1.webp` | `mixer` | 1600 x 917 |
+| `hero-side2.webp` | `decks` | 1600 x 917 |
+| `service-equipment.webp` | `stageGear` | 1200 x 1175 |
+| `team-*.webp` | `portrait` | 640 x 689 |
 
 ## Are these photos ours?
 
@@ -40,7 +40,7 @@ Descriptions of the photos for screen readers are in `photos`. Everything is sho
 
 So they are used as atmosphere only, never with words such as "our nights". Omar confirms their origin, or replaces them, before the link is shared (step 3.7).
 
-**Not used:**
+**Not used, and deleted from the site in step 2.4** (Git keeps them). Three old photos stay until step 2.5 rebuilds their pages: `service-dj`, `radar-gig`, `service-masterclass`.
 
 | Photo | Why |
 |---|---|
@@ -55,7 +55,7 @@ So they are used as atmosphere only, never with words such as "our nights". Omar
 
 ## Texts left out
 
-They are still in `frontend/src/data/raveClub.js` until the new front page replaces it (step 2.4).
+They were in `frontend/src/data/raveClub.js`, deleted in step 2.4. Git keeps them.
 
 | Text | Why |
 |---|---|

@@ -133,6 +133,12 @@ Inter, with its large-size shapes (`opsz` 14 to 32). Weights 400, 500 and 600.
 
 `frontend/public/logo-white.webp`, made from the club's logo, for dark pages. Width 112 px in the header, 160 px in the footer.
 
+### Added when the page was built (step 2.4)
+
+- Signed in, the header shows My account (Back office for staff) and Sign out in place of Sign in.
+- Sold out or not on sale: the words take the place of the price, and only See all nights stays.
+- The team's answer to an artist request: a panel under the header, `--solid` background, title in `--t-sub`, 48 px close button.
+
 ## Forms and cards, exactly
 
 Step 2.3, 30 December 2026. To see them, open `docs/design/components.html` in a browser. It uses the real style files of the site, in `frontend/src/styles`.

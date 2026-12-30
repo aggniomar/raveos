@@ -45,7 +45,7 @@ test("signing in saves the session and leaves the login page", async () => {
 });
 
 test.each([
-  ["/", /become a raver/i],
+  ["/", "Rave Club Morocco"],
   ["/join-party", /join a party/i],
   ["/book-artist", /book a dj/i],
 ])("a visitor can open %s without an account", async (path, title) => {

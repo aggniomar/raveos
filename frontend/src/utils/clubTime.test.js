@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { clubNow, eventSlot, hasEnded } from "./clubTime.js";
+import { clubNow, eventSlot, formatNight, hasEnded } from "./clubTime.js";
 
 afterEach(() => vi.useRealTimers());
 
@@ -30,4 +30,9 @@ test("the club clock shows Morocco time", () => {
   vi.useFakeTimers({ now: new Date("2027-03-13T00:30:00Z") });
 
   expect(clubNow()).toBe("2027-03-13T00:30");
+});
+
+test("the start of a night is written with its day, in both languages", () => {
+  expect(formatNight(night)).toBe("Friday 12 March, 22:00");
+  expect(formatNight(night, "fr")).toBe("Vendredi 12 mars, 22:00");
 });

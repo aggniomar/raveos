@@ -190,6 +190,9 @@
     "requestsTitle": "Vos demandes",
     "requestsEmpty": "Vous n’avez pas encore fait de demande d’artiste.",
     "waiting": "En attente d’une réponse de l’équipe.",
+    "answerTitle": "L’équipe a répondu",
+    "answerConfirmed": "Votre demande pour {artist} ({eventType}, {date}) est confirmée.",
+    "answerDeclined": "Votre demande pour {artist} ({eventType}, {date}) est refusée.",
     "statusPending": "En attente",
     "statusConfirmed": "Confirmée",
     "statusDeclined": "Refusée"
