@@ -507,7 +507,6 @@ textarea {
 .card,
 .table-wrap,
 .form-card,
-.auth-card,
 .modal-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -771,8 +770,7 @@ textarea {
   grid-column: 1 / -1;
 }
 
-.field label,
-.auth-card label {
+.field label {
   display: block;
   margin-bottom: 6px;
   color: var(--muted);
@@ -1014,28 +1012,6 @@ input[readonly] {
   color: #61615d;
   background: #f5f5f2;
   cursor: default;
-}
-
-.auth-layout {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 45%);
-}
-
-.auth-card {
-  width: min(440px, 100%);
-  padding: 32px;
-}
-
-.auth-card h1 {
-  margin: 0 0 8px;
-}
-
-.auth-card .lang {
-  justify-content: flex-end;
-  margin: -16px -12px 8px 0;
 }
 
 .error,
@@ -1538,14 +1514,6 @@ input[readonly] {
   height: 15px;
   margin-top: 1px;
   accent-color: #171715;
-}
-
-.auth-legal {
-  margin: 14px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  text-align: center;
-  font-size: 10px;
 }
 
 .privacy-shell {

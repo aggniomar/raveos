@@ -6,6 +6,7 @@ import { Field } from "../../components/Field.jsx";
 import SavedReference from "../../components/SavedReference.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
+import { EMAIL } from "../../utils/patterns.js";
 import {
   createArtistBookingRequest,
   listAvailableArtists,
@@ -262,7 +263,7 @@ function RequestPanel({ artist, onClose, onSaved }) {
               autoComplete="email"
               maxLength={120}
               error={errors.contactEmail && t("artists.emailError")}
-              {...register("contactEmail", { required: true, pattern: /^\S+@\S+\.\S+$/ })}
+              {...register("contactEmail", { required: true, pattern: EMAIL })}
             />
             <Field
               id="request-description"
