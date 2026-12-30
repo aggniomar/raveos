@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -16,12 +17,14 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Document(collection = "tickets")
+@CompoundIndex(name = "event_status", def = "{'eventId': 1, 'status': 1}")
 public class Ticket {
 
     @Id
     private String id;
 
     /** The account that owns this ticket. Empty when staff added it. */
+    @Indexed
     private String userId;
 
     private String eventId;

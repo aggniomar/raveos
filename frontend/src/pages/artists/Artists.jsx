@@ -9,7 +9,8 @@ import { useToast } from "../../context/ToastContext.jsx";
 import { createArtist, deleteArtist, listArtists, updateArtist } from "../../services/artistService.js";
 import { getErrorMessage } from "../../services/api.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
-import PageStats, { countBy, money, sumBy } from "../../components/PageStats.jsx";
+import PageStats, { countBy, sumBy } from "../../components/PageStats.jsx";
+import { money } from "../../utils/money.js";
 
 const emptyArtist = {
   name: "",
@@ -145,7 +146,7 @@ export default function Artists() {
                   <td>{artist.name}</td>
                   <td>{artist.stageName || "—"}</td>
                   <td>{artist.genre}</td>
-                  <td>€{Number(artist.bookingPrice || 0).toLocaleString()}</td>
+                  <td>{money(artist.bookingPrice)}</td>
                   <td>{artist.userId ? "Linked artist account" : "Catalog only"}</td>
                   <td><StatusBadge value={artist.status} /></td>
                   <td className="row-actions">
@@ -162,7 +163,7 @@ export default function Artists() {
       {selected && (
         <Modal title={selected.stageName || selected.name} onClose={() => setSelected(null)}>
           <p>{selected.description || "No biography yet."}</p>
-          <p><strong>Booking price: €{Number(selected.bookingPrice || 0).toLocaleString()}</strong></p>
+          <p><strong>Booking price: {money(selected.bookingPrice)}</strong></p>
           <p className="subtitle">{selected.genre} · {selected.email || "No email"} · {selected.phone || "No phone"}</p>
         </Modal>
       )}
@@ -181,7 +182,7 @@ export default function Artists() {
             </div>
             <div className="field"><label>Email</label><input type="email" {...register("email")} /></div>
             <div className="field"><label>Phone</label><input {...register("phone")} /></div>
-            <div className="field"><label>Booking price (€)</label><input type="number" min="0" step="0.01" {...register("bookingPrice", { required: true })} /></div>
+            <div className="field"><label>Booking price (DH)</label><input type="number" min="0" step="0.01" {...register("bookingPrice", { required: true })} /></div>
             <div className="field full">
               <label>Portrait image</label>
               <input type="hidden" {...register("imageUrl")} />

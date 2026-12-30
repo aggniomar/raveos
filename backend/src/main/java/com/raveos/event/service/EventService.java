@@ -10,24 +10,33 @@ import com.raveos.event.entity.Event;
 import com.raveos.event.entity.EventEquipmentNeed;
 import com.raveos.event.entity.EventStatus;
 import com.raveos.event.repository.EventRepository;
-import com.raveos.ticket.entity.TicketStatus;
 import com.raveos.ticket.repository.TicketRepository;
+import com.raveos.ticket.service.SeatService;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+import static org.springframework.data.mongodb.core.query.Query.query;
 
 @Service
 public class EventService {
 
-    private static final List<TicketStatus> OCCUPYING_TICKETS = List.of(TicketStatus.VALID, TicketStatus.USED);
-
     private final EventRepository eventRepository;
     private final TicketRepository ticketRepository;
+    private final MongoTemplate mongo;
+    private final SeatService seats;
     private final EquipmentService equipmentService;
     private final ActivityService activityService;
     private final Clock clock;
@@ -35,12 +44,16 @@ public class EventService {
     public EventService(
             EventRepository eventRepository,
             TicketRepository ticketRepository,
+            MongoTemplate mongo,
+            SeatService seats,
             EquipmentService equipmentService,
             ActivityService activityService,
             Clock clock
     ) {
         this.eventRepository = eventRepository;
         this.ticketRepository = ticketRepository;
+        this.mongo = mongo;
+        this.seats = seats;
         this.equipmentService = equipmentService;
         this.activityService = activityService;
         this.clock = clock;
@@ -75,7 +88,7 @@ public class EventService {
     }
 
     public EventResponse create(EventRequest request) {
-        validateScheduleAndCapacity(null, request);
+        validate(request);
         List<EventEquipmentNeed> equipment = equipmentService.resolveAndReserve(
                 request.equipment(), schedule(request), null);
         Instant now = Instant.now();
@@ -88,6 +101,7 @@ public class EventService {
                 .endTime(request.endTime())
                 .status(request.status())
                 .capacity(request.capacity())
+                .reservedSeats(0)
                 .expectedAttendance(defaultZero(request.expectedAttendance()))
                 .actualAttendance(defaultZero(request.actualAttendance()))
                 .theme(emptyToNull(request.theme()))
@@ -95,9 +109,9 @@ public class EventService {
                 .rules(emptyToNull(request.rules()))
                 .imageUrls(cleanImages(request.imageUrls()))
                 .equipment(equipment)
-                .earlyBirdPrice(defaultPrice(request.earlyBirdPrice(), "25"))
-                .standardPrice(defaultPrice(request.standardPrice(), "45"))
-                .vipPrice(defaultPrice(request.vipPrice(), "90"))
+                .earlyBirdPrice(request.earlyBirdPrice())
+                .standardPrice(request.standardPrice())
+                .vipPrice(request.vipPrice())
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
@@ -107,49 +121,76 @@ public class EventService {
         return toResponse(saved);
     }
 
+    /** Changes only the fields of the form. Saving the whole event would overwrite the seats sold meanwhile. */
     public EventResponse update(String id, EventRequest request) {
-        validateScheduleAndCapacity(id, request);
-        Event event = getById(id);
+        validate(request);
+        seats.taken(id);
         List<EventEquipmentNeed> equipment = equipmentService.resolveAndReserve(
                 request.equipment(), schedule(request), id);
-        event.setName(request.name().trim());
-        event.setDescription(emptyToNull(request.description()));
-        event.setLocation(request.location().trim());
-        event.setDate(request.date());
-        event.setStartTime(request.startTime());
-        event.setEndTime(request.endTime());
-        event.setStatus(request.status());
-        event.setCapacity(request.capacity());
-        event.setExpectedAttendance(defaultZero(request.expectedAttendance()));
-        event.setActualAttendance(defaultZero(request.actualAttendance()));
-        event.setTheme(emptyToNull(request.theme()));
-        event.setArtistName(emptyToNull(request.artistName()));
-        event.setRules(emptyToNull(request.rules()));
-        event.setImageUrls(cleanImages(request.imageUrls()));
-        event.setEquipment(equipment);
-        event.setEarlyBirdPrice(defaultPrice(request.earlyBirdPrice(), "25"));
-        event.setStandardPrice(defaultPrice(request.standardPrice(), "45"));
-        event.setVipPrice(defaultPrice(request.vipPrice(), "90"));
-        event.setUpdatedAt(Instant.now());
-        Event saved = eventRepository.save(event);
+        Update change = new Update().set("updatedAt", Instant.now());
+        set(change, "name", request.name().trim());
+        set(change, "description", emptyToNull(request.description()));
+        set(change, "location", request.location().trim());
+        set(change, "date", request.date());
+        set(change, "startTime", request.startTime());
+        set(change, "endTime", request.endTime());
+        set(change, "status", request.status());
+        set(change, "capacity", request.capacity());
+        set(change, "expectedAttendance", defaultZero(request.expectedAttendance()));
+        set(change, "actualAttendance", defaultZero(request.actualAttendance()));
+        set(change, "theme", emptyToNull(request.theme()));
+        set(change, "artistName", emptyToNull(request.artistName()));
+        set(change, "rules", emptyToNull(request.rules()));
+        set(change, "imageUrls", cleanImages(request.imageUrls()));
+        set(change, "equipment", equipment);
+        set(change, "earlyBirdPrice", request.earlyBirdPrice());
+        set(change, "standardPrice", request.standardPrice());
+        set(change, "vipPrice", request.vipPrice());
+        if (mongo.updateFirst(query(where("id").is(id).and("reservedSeats").lte(request.capacity())),
+                change, Event.class).getMatchedCount() == 0) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Event capacity cannot be lower than the seats already taken (" + seats.taken(id) + ")");
+        }
+        if (request.status() == EventStatus.CANCELLED) {
+            seats.cancelTickets(id);
+        }
         equipmentService.refreshAvailability();
+        Event saved = getById(id);
         activityService.record("EVENT", "UPDATED", "Updated event \"" + saved.getName() + "\"");
         return toResponse(saved);
     }
 
+    private void set(Update change, String field, Object value) {
+        if (value == null) {
+            change.unset(field);
+        } else {
+            change.set(field, value);
+        }
+    }
+
+    /** The event first, so no new ticket can be sold, then its tickets. */
     public EventResponse cancel(String id) {
-        Event event = getById(id);
-        event.setStatus(EventStatus.CANCELLED);
-        event.setUpdatedAt(Instant.now());
-        Event saved = eventRepository.save(event);
+        getById(id);
+        mongo.updateFirst(query(where("id").is(id)),
+                new Update().set("status", EventStatus.CANCELLED).set("updatedAt", Instant.now()), Event.class);
+        seats.cancelTickets(id);
         equipmentService.refreshAvailability();
+        Event saved = getById(id);
         activityService.record("EVENT", "CANCELLED", "Cancelled event \"" + saved.getName() + "\"");
         return toResponse(saved);
     }
 
+    /** Even cancelled tickets keep their event: people may still ask about them. */
     public void delete(String id) {
         Event event = getById(id);
-        eventRepository.delete(event);
+        seats.taken(id);
+        // The second check is part of the deletion itself, for a ticket sold at this very moment.
+        if (ticketRepository.existsByEventId(id)
+                || mongo.remove(query(where("id").is(id).and("reservedSeats").is(0)), Event.class)
+                        .getDeletedCount() == 0) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "This event has tickets and cannot be deleted. You can cancel it instead.");
+        }
         equipmentService.refreshAvailability();
         activityService.record("EVENT", "DELETED", "Deleted event \"" + event.getName() + "\"");
     }
@@ -184,46 +225,26 @@ public class EventService {
     }
 
     private PublicEventResponse toPublicResponse(Event event) {
-        return PublicEventResponse.from(event, occupyingTicketCount(event.getId()));
+        return PublicEventResponse.from(event, seatsTaken(event));
     }
 
-    public EventResponse syncEnrollment(String eventId) {
-        Event event = getById(eventId);
-        int tickets = (int) occupyingTicketCount(eventId);
-        if (event.getStatus() == EventStatus.PLANNED || event.getStatus() == EventStatus.CONFIRMED) {
-            event.setActualAttendance(tickets);
-            event.setUpdatedAt(Instant.now());
-            event = eventRepository.save(event);
-        } else if (tickets > defaultZero(event.getActualAttendance())) {
-            event.setActualAttendance(tickets);
-            event.setUpdatedAt(Instant.now());
-            event = eventRepository.save(event);
-        }
-        return EventResponse.from(event, tickets);
+    public EventResponse toResponse(Event event) {
+        return EventResponse.from(event, seatsTaken(event));
     }
 
-    public long occupyingTicketCount(String eventId) {
-        if (eventId == null || eventId.isBlank()) {
-            return 0;
-        }
-        return ticketRepository.countByEventIdAndStatusIn(eventId, OCCUPYING_TICKETS);
+    /** Already in the event. Only an event older than the counter needs one count, once. */
+    private int seatsTaken(Event event) {
+        return event.getReservedSeats() == null ? seats.taken(event.getId()) : event.getReservedSeats();
     }
 
-    public void assertTicketFitsCapacity(String eventId, boolean occupiesSeat, String excludeTicketId) {
-        if (!occupiesSeat) {
-            return;
-        }
-        Event event = getById(eventId);
-        long occupied = ticketRepository.findByEventId(eventId).stream()
-                .filter(ticket -> OCCUPYING_TICKETS.contains(ticket.getStatus()))
-                .filter(ticket -> excludeTicketId == null || !excludeTicketId.equals(ticket.getId()))
-                .count();
-        if (occupied + 1 > event.getCapacity()) {
-            throw new ApiException(
-                    HttpStatus.CONFLICT,
-                    "Event capacity (" + event.getCapacity() + ") cannot be exceeded by tickets"
-            );
-        }
+    /** Several events in one read. The ones that no longer exist are left out. */
+    public Map<String, Event> byIds(Collection<String> ids) {
+        return eventRepository.findAllById(ids).stream().collect(Collectors.toMap(Event::getId, Function.identity()));
+    }
+
+    public List<String> idsNamed(Pattern name) {
+        return mongo.findDistinct(query(where("name").regex(name)), "_id", Event.class, Object.class)
+                .stream().map(Object::toString).toList();
     }
 
     private Event schedule(EventRequest request) {
@@ -235,7 +256,7 @@ public class EventService {
                 .build();
     }
 
-    private void validateScheduleAndCapacity(String eventId, EventRequest request) {
+    private void validate(EventRequest request) {
         if (request.endTime().equals(request.startTime())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Start and end time cannot be the same");
         }
@@ -245,43 +266,10 @@ public class EventService {
         if (request.actualAttendance() != null && request.actualAttendance() > request.capacity()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Actual attendance cannot exceed capacity");
         }
-        long tickets = occupyingTicketCount(eventId);
-        if (tickets > request.capacity()) {
-            throw new ApiException(
-                    HttpStatus.CONFLICT,
-                    "Event capacity cannot be lower than the number of valid tickets (" + tickets + ")"
-            );
-        }
-    }
-
-    public EventResponse toResponse(Event event) {
-        return EventResponse.from(event, (int) occupyingTicketCount(event.getId()));
-    }
-
-    public BigDecimal priceForType(Event event, String ticketType) {
-        String type = ticketType == null ? "" : ticketType.trim().toUpperCase().replace(' ', '_');
-        return switch (type) {
-            case "EARLY_BIRD", "EARLYBIRD" -> defaultPrice(event.getEarlyBirdPrice(), "25");
-            case "VIP" -> defaultPrice(event.getVipPrice(), "90");
-            default -> defaultPrice(event.getStandardPrice(), "45");
-        };
-    }
-
-    public String normalizedTicketType(String ticketType) {
-        String type = ticketType == null ? "" : ticketType.trim().toUpperCase().replace(' ', '_');
-        return switch (type) {
-            case "EARLY_BIRD", "EARLYBIRD" -> "EARLY_BIRD";
-            case "VIP" -> "VIP";
-            default -> "STANDARD";
-        };
     }
 
     private Integer defaultZero(Integer value) {
         return value == null ? 0 : value;
-    }
-
-    private BigDecimal defaultPrice(BigDecimal value, String fallback) {
-        return value == null ? new BigDecimal(fallback) : value;
     }
 
     private List<String> cleanImages(List<String> imageUrls) {

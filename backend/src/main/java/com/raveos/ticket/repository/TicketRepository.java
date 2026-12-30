@@ -1,20 +1,20 @@
 package com.raveos.ticket.repository;
 
 import com.raveos.ticket.entity.Ticket;
-import com.raveos.ticket.entity.TicketStatus;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
+import org.springframework.data.mongodb.repository.Update;
 
 import java.util.List;
 
 public interface TicketRepository extends MongoRepository<Ticket, String> {
 
-    List<Ticket> findByEventId(String eventId);
-
-    List<Ticket> findByStatus(TicketStatus status);
-
     List<Ticket> findByUserId(String userId);
 
-    long countByStatus(TicketStatus status);
+    /** Changes only these fields, so a ticket cancelled at the same moment stays cancelled. */
+    @Query("{ 'userId': ?0 }")
+    @Update("{ '$set': { 'customerName': 'Deleted customer' }, '$unset': { 'userId': '', 'customerEmail': '' } }")
+    void forgetOwner(String userId);
 
-    long countByEventIdAndStatusIn(String eventId, List<TicketStatus> statuses);
+    boolean existsByEventId(String eventId);
 }

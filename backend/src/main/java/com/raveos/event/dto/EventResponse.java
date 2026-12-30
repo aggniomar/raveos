@@ -33,13 +33,8 @@ public record EventResponse(
         Instant createdAt,
         Instant updatedAt
 ) {
-    public static EventResponse from(Event event) {
-        return from(event, event.getActualAttendance());
-    }
-
-    public static EventResponse from(Event event, Integer enrolled) {
-        int attendance = event.getActualAttendance() == null ? 0 : event.getActualAttendance();
-        int ticketed = enrolled == null ? 0 : enrolled;
+    /** "enrolled" is the number of seats taken by tickets. */
+    public static EventResponse from(Event event, int enrolled) {
         return new EventResponse(
                 event.getId(),
                 event.getName(),
@@ -52,7 +47,7 @@ public record EventResponse(
                 event.getCapacity(),
                 event.getExpectedAttendance(),
                 event.getActualAttendance(),
-                Math.max(attendance, ticketed),
+                enrolled,
                 event.getTheme(),
                 event.getArtistName(),
                 event.getRules(),

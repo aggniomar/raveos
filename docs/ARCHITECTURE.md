@@ -57,7 +57,24 @@ Built in step 1.6.
 - `ImageStorage.delete` ignores addresses that are not ours. `UploadService.deleteUnused` also keeps a picture that an event, some equipment or another artist still uses.
 - MongoDB erases old records by itself, from their creation date: activity after 365 days, tickets and artist requests after 5 years (1,826 days).
 
+## Seats, prices and lists
+
+Built in step 1.7.
+
+- `Event.reservedSeats` holds the seats taken. Only `SeatService` changes it, with one database operation each time, so two people cannot get the last seat, even with two copies of the application.
+- An event from before this step has no count. It is counted once from its tickets, the first time it is needed.
+- Changing or cancelling an event writes only its own fields, never the counter. The capacity cannot go below the seats taken.
+- Moving a ticket: reserve on the new event, change the ticket only if nobody else did, then release on the old one.
+- Cancelling an event cancels its VALID tickets. USED tickets stay. After saving a ticket, the event is read again: if it was cancelled meanwhile, the ticket is cancelled too.
+- An event with tickets, even cancelled ones, cannot be deleted.
+- `enrolled` in the API is the seats taken. The attendance typed by managers is separate.
+- Ticket types are EARLY_BIRD, STANDARD and VIP. Another type is refused. For visitors, an empty price means not on sale and 0 means free. Staff type the price of a ticket themselves.
+- Tickets, users, artist requests and activity answer `{items, page, size, total}`: 25 by default, 100 at most. Totals of the tickets page come from `GET /api/tickets/stats`.
+- Amounts are shown by `frontend/src/utils/money.js` only.
+
 ## Reservation
+
+The seat counter is built (step 1.7). The rest comes in step 1.8.
 
 ```text
              staff confirm             at the door
@@ -79,7 +96,7 @@ Built in step 1.6.
 
 | Way | Good | Bad |
 |---|---|---|
-| **Seat counter on the event, one database operation (recommended)** | Simple, fast, cannot oversell | The counter must be kept right on every status change |
+| **Seat counter on the event, one database operation (chosen, built)** | Simple, fast, cannot oversell | The counter must be kept right on every status change |
 | Database transaction that counts tickets | No counter to maintain | Two simultaneous transactions can still both see the last seat unless they also write to a shared record |
 | Lock inside the application | Very little code | Fails as soon as two copies of the application run |
 

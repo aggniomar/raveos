@@ -14,6 +14,7 @@ import {
 } from "../../services/artistBookingRequestService.js";
 import { getMyArtistProfile, createMyArtistProfile, updateMyArtistProfile, deleteMyArtistProfile } from "../../services/artistApplicationService.js";
 import { getErrorMessage } from "../../services/api.js";
+import { money } from "../../utils/money.js";
 import { club } from "../../data/raveClub.js";
 import { artistCover } from "../../data/artistPortraits.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
@@ -21,10 +22,6 @@ import { clubToday } from "../../utils/clubTime.js";
 
 function artistName(artist) {
   return artist.stageName || artist.name;
-}
-
-function formatMoney(value) {
-  return `€${Number(value || 0).toLocaleString()}`;
 }
 
 function formatDate(value) {
@@ -252,7 +249,7 @@ export default function BookArtist() {
                 <input {...registerProfile("phone")} />
               </div>
               <div className="field">
-                <label>Booking price (€)</label>
+                <label>Booking price (DH)</label>
                 <input type="number" min="0" step="0.01" {...registerProfile("bookingPrice", { required: true })} />
               </div>
               <div className="field">
@@ -320,7 +317,7 @@ export default function BookArtist() {
                   <div className="booking-artist-meta">
                     <div>
                       <small>Starting price</small>
-                      <strong>{formatMoney(artist.bookingPrice)}</strong>
+                      <strong>{money(artist.bookingPrice)}</strong>
                     </div>
                     {role === "ARTIST" && myProfile?.id === artist.id ? (
                       <a className="btn secondary" href="#my-services">Edit my listing</a>
@@ -356,7 +353,7 @@ export default function BookArtist() {
                       <StatusBadge value={request.status} />
                     </div>
                     <h3>{request.artistName}</h3>
-                    <p>{formatDate(request.eventDate)} · {formatMoney(request.quotedPrice)}</p>
+                    <p>{formatDate(request.eventDate)} · {money(request.quotedPrice)}</p>
                     <small>{request.managerMessage || "Waiting for a reply from the team."}</small>
                   </div>
                 </article>
@@ -384,7 +381,7 @@ export default function BookArtist() {
         <Modal title={`Request ${artistName(selectedArtist)}`} onClose={() => setSelectedArtist(null)}>
           <div className="booking-quote">
             <span>Artist price</span>
-            <strong>{formatMoney(selectedArtist.bookingPrice)}</strong>
+            <strong>{money(selectedArtist.bookingPrice)}</strong>
           </div>
           <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
             <div className="field">

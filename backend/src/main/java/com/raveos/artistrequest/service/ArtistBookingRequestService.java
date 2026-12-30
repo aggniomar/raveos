@@ -13,6 +13,7 @@ import com.raveos.artistrequest.entity.ArtistBookingRequest;
 import com.raveos.artistrequest.entity.ArtistBookingRequestStatus;
 import com.raveos.artistrequest.repository.ArtistBookingRequestRepository;
 import com.raveos.common.ApiException;
+import com.raveos.common.PageResponse;
 import com.raveos.security.UserPrincipal;
 import com.raveos.user.entity.Role;
 import org.springframework.http.HttpStatus;
@@ -89,17 +90,16 @@ public class ArtistBookingRequestService {
                 .toList();
     }
 
-    public List<ArtistBookingRequestResponse> findAll() {
-        return repository.findAllByOrderByCreatedAtDesc().stream()
-                .map(ArtistBookingRequestResponse::from)
-                .toList();
+    public PageResponse<ArtistBookingRequestResponse> findAll(int page, int size) {
+        return PageResponse.from(repository.findAll(PageResponse.newestFirst(page, size)),
+                ArtistBookingRequestResponse::from);
     }
 
-    public List<ArtistBookingRequestResponse> findForArtistAccount(UserPrincipal principal) {
+    public PageResponse<ArtistBookingRequestResponse> findForArtistAccount(
+            UserPrincipal principal, int page, int size) {
         Artist artist = requireLinkedArtist(principal);
-        return repository.findByArtistIdOrderByCreatedAtDesc(artist.getId()).stream()
-                .map(ArtistBookingRequestResponse::from)
-                .toList();
+        return PageResponse.from(repository.findByArtistId(artist.getId(), PageResponse.newestFirst(page, size)),
+                ArtistBookingRequestResponse::from);
     }
 
     public ArtistBookingRequestResponse decide(

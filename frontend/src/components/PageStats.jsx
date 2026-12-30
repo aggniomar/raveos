@@ -8,10 +8,6 @@ export function sumBy(items, valueOf) {
   return items.reduce((total, item) => total + Number(valueOf(item) || 0), 0);
 }
 
-export function money(value) {
-  return `€${Number(value || 0).toLocaleString()}`;
-}
-
 export default function PageStats({ cards }) {
   return (
     <div className="kpi-grid">

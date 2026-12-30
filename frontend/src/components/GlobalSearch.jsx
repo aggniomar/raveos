@@ -6,6 +6,7 @@ import { listArtists } from "../services/artistService.js";
 import { listBookings } from "../services/bookingService.js";
 import { listTickets } from "../services/ticketService.js";
 import { listEquipment } from "../services/equipmentService.js";
+import { ticketTypeLabel } from "../utils/ticketTypes.js";
 
 function includes(value, query) {
   return String(value || "").toLowerCase().includes(query);
@@ -60,7 +61,7 @@ export default function GlobalSearch() {
           listEvents({ q: needle }),
           listArtists({ q: needle }),
           listBookings(),
-          listTickets(),
+          listTickets({ q: needle, size: 5 }),
           listEquipment({ q: needle }),
         ]);
         if (cancelled) {
@@ -96,15 +97,12 @@ export default function GlobalSearch() {
               detail: booking.artist?.stageName || booking.artist?.name || booking.status,
               to: `/bookings?q=${encodeURIComponent(booking.event?.name || "")}`,
             })),
-          ...tickets
-            .filter((ticket) => [ticket.customerName, ticket.customerEmail, ticket.ticketType]
-              .some((value) => includes(value, needle)))
-            .slice(0, 5)
+          ...tickets.items
             .map((ticket) => ({
               id: ticket.id,
               type: "Ticket",
               title: ticket.customerName,
-              detail: `${ticket.ticketType} · ${ticket.customerEmail}`,
+              detail: `${ticketTypeLabel(ticket.ticketType)} · ${ticket.customerEmail}`,
               to: `/tickets?q=${encodeURIComponent(ticket.customerName)}`,
             })),
           ...equipment.slice(0, 5).map((item) => ({

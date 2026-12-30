@@ -12,6 +12,7 @@ import { getErrorMessage } from "../../services/api.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
 import { availableOn } from "../../utils/equipmentAvailability.js";
 import { clubNow, endsNextDay, eventSlot, hasEnded } from "../../utils/clubTime.js";
+import { typedPrice } from "../../utils/money.js";
 import PageStats, { countBy } from "../../components/PageStats.jsx";
 
 const emptyEvent = {
@@ -29,9 +30,9 @@ const emptyEvent = {
   artistName: "",
   rules: "",
   imageUrls: "",
-  earlyBirdPrice: 25,
-  standardPrice: 45,
-  vipPrice: 90,
+  earlyBirdPrice: "",
+  standardPrice: "",
+  vipPrice: "",
   equipment: [],
 };
 
@@ -173,9 +174,9 @@ export default function Events() {
       capacity: Number(values.capacity),
       expectedAttendance: Number(values.expectedAttendance || 0),
       actualAttendance: Number(values.actualAttendance || 0),
-      earlyBirdPrice: Number(values.earlyBirdPrice || 0),
-      standardPrice: Number(values.standardPrice || 0),
-      vipPrice: Number(values.vipPrice || 0),
+      earlyBirdPrice: typedPrice(values.earlyBirdPrice),
+      standardPrice: typedPrice(values.standardPrice),
+      vipPrice: typedPrice(values.vipPrice),
       imageUrls: String(values.imageUrls || "")
         .split(/\n|,/)
         .map((url) => url.trim())
@@ -200,7 +201,7 @@ export default function Events() {
   }
 
   async function onCancel(event) {
-    const confirmed = await toast.confirm(`Cancel ${event.name}?`);
+    const confirmed = await toast.confirm(`Cancel ${event.name}? Its valid tickets will be cancelled too.`, { danger: true });
     if (!confirmed) {
       return;
     }
@@ -264,7 +265,7 @@ export default function Events() {
                 <th>Date</th>
                 <th>Location</th>
                 <th>Status</th>
-                <th>Capacity</th>
+                <th>Seats taken</th>
                 <th></th>
               </tr>
             </thead>
@@ -275,7 +276,7 @@ export default function Events() {
                   <td>{event.date} {event.startTime?.slice(0, 5)}</td>
                   <td>{event.location}</td>
                   <td><StatusBadge value={event.status} /></td>
-                  <td>{event.enrolled ?? event.actualAttendance}/{event.capacity}</td>
+                  <td>{event.enrolled}/{event.capacity}</td>
                   <td className="row-actions">
                     <button className="btn ghost" type="button" onClick={() => setSelected(event)}>View</button>
                     {canManage && <button className="btn secondary" type="button" onClick={() => openEdit(event)}>Edit</button>}
@@ -298,7 +299,7 @@ export default function Events() {
           <p>{selected.description || "No description"}</p>
           <p className="subtitle">{selected.location} · {selected.date} · {selected.startTime}–{selected.endTime}</p>
           <p>{selected.theme ? `Theme: ${selected.theme}` : ""} {selected.artistName ? `· Artist: ${selected.artistName}` : ""}</p>
-          <p>Expected {selected.expectedAttendance} · Enrolled {selected.enrolled ?? selected.actualAttendance} · Capacity {selected.capacity}</p>
+          <p>Expected {selected.expectedAttendance} · Seats taken {selected.enrolled} · Attendance {selected.actualAttendance} · Capacity {selected.capacity}</p>
           <StatusBadge value={selected.status} />
           {selected.equipment?.length > 0 && (
             <div className="event-equipment-list">
@@ -340,9 +341,10 @@ export default function Events() {
             <div className="field"><label>Actual attendance</label><input type="number" min="0" {...register("actualAttendance")} /></div>
             <div className="field"><label>Theme</label><input {...register("theme")} /></div>
             <div className="field"><label>Artist of the night</label><input {...register("artistName")} /></div>
-            <div className="field"><label>Early bird €</label><input type="number" min="0" step="0.01" {...register("earlyBirdPrice")} /></div>
-            <div className="field"><label>Standard €</label><input type="number" min="0" step="0.01" {...register("standardPrice")} /></div>
-            <div className="field"><label>VIP €</label><input type="number" min="0" step="0.01" {...register("vipPrice")} /></div>
+            <div className="field"><label>Early bird (DH)</label><input type="number" min="0" step="0.01" {...register("earlyBirdPrice")} /></div>
+            <div className="field"><label>Standard (DH)</label><input type="number" min="0" step="0.01" {...register("standardPrice")} /></div>
+            <div className="field"><label>VIP (DH)</label><input type="number" min="0" step="0.01" {...register("vipPrice")} /></div>
+            <small className="field-help full">Leave a price empty if that ticket is not on sale. 0 means free.</small>
             <div className="field full"><label>Rules</label><textarea {...register("rules")} /></div>
             <div className="field full">
               <label>Equipment needed</label>

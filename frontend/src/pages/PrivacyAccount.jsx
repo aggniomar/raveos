@@ -301,7 +301,7 @@ export default function PrivacyAccount() {
               <input {...registerApply("phone")} />
             </div>
             <div className="field">
-              <label>Starting booking price (€)</label>
+              <label>Starting booking price (DH)</label>
               <input type="number" min="0" step="0.01" {...registerApply("bookingPrice", { required: true })} />
             </div>
             <div className="field full">

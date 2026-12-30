@@ -21,6 +21,7 @@ import { Icon } from "../components/icons.jsx";
 import { getDashboardStats } from "../services/dashboardService.js";
 import { listBookings } from "../services/bookingService.js";
 import { getErrorMessage } from "../services/api.js";
+import { money } from "../utils/money.js";
 
 ChartJS.register(
   ArcElement,
@@ -178,11 +179,11 @@ export default function Dashboard() {
   };
 
   const cards = [
-    role !== "STAFF" && { label: "Revenue", value: `€${Number(stats.revenue || 0).toLocaleString()}`, icon: "revenue", tone: "green", hint: "Confirmed and completed bookings" },
+    role !== "STAFF" && { label: "Revenue", value: money(stats.revenue), icon: "revenue", tone: "green", hint: "Confirmed and completed bookings" },
     { label: "Upcoming events", value: stats.upcomingEvents, icon: "calendar", tone: "green", hint: "Not cancelled, from today onward" },
     { label: "Bookings", value: stats.totalBookings, icon: "bookings", tone: "blue", hint: "All artist reservations" },
     { label: "Events", value: stats.totalEvents, icon: "events", tone: "purple", hint: "Planned, confirmed, and past" },
-    { label: "Attendance", value: stats.attendance, icon: "attendance", tone: "orange", hint: "Recorded across all events" },
+    { label: "Attendance", value: stats.attendance, icon: "attendance", tone: "orange", hint: "Typed on each event after the night" },
     { label: "Artists", value: stats.totalArtists, icon: "artists", tone: "blue", hint: "Registered performers" },
     { label: "Equipment", value: stats.totalEquipment, icon: "equipment", tone: "slate", hint: "Items in inventory" },
     role !== "STAFF" && { label: "Users", value: stats.totalUsers, icon: "users", tone: "purple", hint: "Accounts in the workspace" },
@@ -276,7 +277,7 @@ export default function Dashboard() {
                     <td>{booking.event?.name || booking.eventId}</td>
                     <td>{booking.artist?.stageName || booking.artist?.name || "—"}</td>
                     <td>{booking.bookingDate}</td>
-                    <td>€{Number(booking.amount || 0).toLocaleString()}</td>
+                    <td>{money(booking.amount)}</td>
                     <td><StatusBadge value={booking.status} /></td>
                   </tr>
                 ))}

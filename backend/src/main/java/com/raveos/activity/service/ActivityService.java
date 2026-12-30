@@ -3,10 +3,10 @@ package com.raveos.activity.service;
 import com.raveos.activity.dto.ActivityResponse;
 import com.raveos.activity.entity.Activity;
 import com.raveos.activity.repository.ActivityRepository;
+import com.raveos.common.PageResponse;
 import com.raveos.security.UserPrincipal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -32,11 +32,9 @@ public class ActivityService {
         this.activityRepository = activityRepository;
     }
 
-    public List<ActivityResponse> findRecent() {
-        return activityRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 100))
-                .stream()
-                .map(ActivityResponse::from)
-                .toList();
+    public PageResponse<ActivityResponse> find(int page, int size) {
+        return PageResponse.from(activityRepository.findAll(PageResponse.newestFirst(page, size)),
+                ActivityResponse::from);
     }
 
     public void record(String type, String action, String title) {

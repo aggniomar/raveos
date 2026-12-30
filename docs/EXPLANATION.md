@@ -95,3 +95,20 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 **Who deletes an account.** An administrator still presses the button. The 30 days are a promise shown on the Users page, not an automatic deletion.
 
 **What stays.** An artist's stage name stays in the requests other customers made for them. The privacy policy now says so.
+
+## Counts, prices and speed (step 1.7)
+
+| Before | Now |
+|---|---|
+| Two people could buy the last seat at the same moment | 50 requests for the last seat give exactly 1 ticket |
+| Moving a ticket corrected only the new event | Both events are corrected |
+| Cancelling an event left its tickets valid | They are cancelled too, and the window says so first |
+| Deleting an event left its tickets behind | Refused: cancel the event instead |
+| Events without prices received 25, 45 and 90 | An empty price means "not on sale", 0 means free |
+| An unknown ticket type was sold as Standard | Refused |
+| Euros on many screens | Dirhams everywhere. The amounts themselves were not converted |
+| Long lists loaded everything, with extra database reads for each row | Pages of 25, and the same number of reads whatever the length |
+
+**Why a counter on the event.** Counting the tickets and then adding one leaves a small gap where two people both see a free seat. The database now checks and adds in one single operation, so that gap does not exist.
+
+**Seats taken and attendance are two numbers.** Seats taken come from the tickets. Attendance is what a manager types after the night. Before, one overwrote the other.

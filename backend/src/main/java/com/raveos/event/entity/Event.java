@@ -1,10 +1,12 @@
 package com.raveos.event.entity;
 
+import com.raveos.ticket.entity.TicketType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
@@ -27,12 +29,16 @@ public class Event {
     private String name;
     private String description;
     private String location;
+    @Indexed
     private LocalDate date;
     private LocalTime startTime;
     private LocalTime endTime;
     private EventStatus status;
     private Integer capacity;
+    /** Seats taken by tickets. Only SeatService changes it. Empty on events older than this field. */
+    private Integer reservedSeats;
     private Integer expectedAttendance;
+    /** Typed by managers after the night. It is not the number of tickets. */
     private Integer actualAttendance;
     private String theme;
     private String artistName;
@@ -44,6 +50,15 @@ public class Event {
     private BigDecimal vipPrice;
     private Instant createdAt;
     private Instant updatedAt;
+
+    /** The price of a ticket type. Empty: not on sale. 0: free. */
+    public BigDecimal priceOf(TicketType type) {
+        return switch (type) {
+            case EARLY_BIRD -> earlyBirdPrice;
+            case STANDARD -> standardPrice;
+            case VIP -> vipPrice;
+        };
+    }
 
     /** The moment the event starts. Without a time, the event takes the whole day. */
     public LocalDateTime startsAt() {

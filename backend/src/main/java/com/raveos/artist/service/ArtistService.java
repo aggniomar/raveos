@@ -17,7 +17,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ArtistService {
@@ -48,6 +51,12 @@ public class ArtistService {
 
     public ArtistResponse findById(String id) {
         return ArtistResponse.from(getById(id));
+    }
+
+    /** Several artists in one read. The ones that no longer exist are left out. */
+    public Map<String, ArtistResponse> byIds(Collection<String> ids) {
+        return artistRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Artist::getId, ArtistResponse::from));
     }
 
     public List<ArtistPublicResponse> findAvailableForBooking() {

@@ -8,6 +8,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { getPublicEvent, listPublicEvents } from "../services/artistBookingRequestService.js";
 import { getErrorMessage } from "../services/api.js";
+import { ticketPrice, typedPrice } from "../utils/money.js";
+import { TICKET_TYPES, ticketTypeLabel } from "../utils/ticketTypes.js";
 
 const FALLBACK_EVENT_IMAGE =
   "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80";
@@ -18,20 +20,9 @@ function formatDate(value) {
     : "Date to be announced";
 }
 
-const seatTypes = [
-  { id: "EARLY_BIRD", label: "Early bird", hint: "Best value before the room fills" },
-  { id: "STANDARD", label: "Standard", hint: "General admission to the floor" },
-  { id: "VIP", label: "VIP", hint: "Priority entry and a reserved area" },
-];
-
-function seatPrice(event, type) {
-  if (type === "EARLY_BIRD") {
-    return Number(event.earlyBirdPrice || 0);
-  }
-  if (type === "VIP") {
-    return Number(event.vipPrice || 0);
-  }
-  return Number(event.standardPrice || 0);
+/** Only the ticket types that have a price. */
+function typesOnSale(event) {
+  return TICKET_TYPES.filter((type) => typedPrice(event?.[type.priceField]) !== null);
 }
 
 function eventImages(event) {
@@ -47,9 +38,11 @@ export default function UpcomingRavesSection({
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
-  const [seatType, setSeatType] = useState("STANDARD");
+  const [chosenType, setChosenType] = useState(null);
   const [photoIndex, setPhotoIndex] = useState(0);
 
+  const onSale = typesOnSale(selected);
+  const seatType = onSale.some((type) => type.id === chosenType) ? chosenType : onSale[0]?.id;
   const selectedImages = useMemo(() => eventImages(selected), [selected]);
 
   useEffect(() => {
@@ -74,7 +67,7 @@ export default function UpcomingRavesSection({
   }, [selected, selectedImages]);
 
   async function openDetails(event) {
-    setSeatType("STANDARD");
+    setChosenType("STANDARD");
     setPhotoIndex(0);
     try {
       setSelected(await getPublicEvent(event.id));
@@ -137,7 +130,7 @@ export default function UpcomingRavesSection({
 
             <div className="experience-detail-meta">
               <StatusBadge value={selected.status} />
-              <span>{selected.soldOut ? "Sold out" : "Tickets available"}</span>
+              <span>{selected.soldOut ? "Sold out" : onSale.length ? "Tickets available" : "Tickets are not on sale yet"}</span>
             </div>
 
             {selected.description && <p className="experience-detail-blurb">{selected.description}</p>}
@@ -184,22 +177,24 @@ export default function UpcomingRavesSection({
               <h3>Book a ticket</h3>
               {user && <p className="subtitle">Tickets are issued to {user.name} · {user.email}</p>}
               <div className="seat-options">
-                {seatTypes.map((seat) => (
+                {onSale.map((seat) => (
                   <button
                     key={seat.id}
                     type="button"
                     className={`seat-option${seatType === seat.id ? " is-active" : ""}`}
-                    onClick={() => setSeatType(seat.id)}
+                    onClick={() => setChosenType(seat.id)}
                   >
                     <strong>{seat.label}</strong>
-                    <span>€{seatPrice(selected, seat.id).toLocaleString()}</span>
+                    <span>{ticketPrice(selected[seat.priceField])}</span>
                     <small>{seat.hint}</small>
                   </button>
                 ))}
               </div>
-              <button className="btn" type="button" onClick={bookTicket}>
-                {`Book ${seatType.replaceAll("_", " ").toLowerCase()} ticket`}
-              </button>
+              {seatType ? (
+                <button className="btn" type="button" onClick={bookTicket}>
+                  {`Book ${ticketTypeLabel(seatType)} ticket`}
+                </button>
+              ) : <p className="subtitle">Tickets are not on sale yet.</p>}
             </div>
           </div>
         </Modal>

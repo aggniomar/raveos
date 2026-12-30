@@ -2,48 +2,76 @@ package com.raveos.user.service;
 
 import com.raveos.activity.service.ActivityService;
 import com.raveos.common.ApiException;
+import com.raveos.common.PageResponse;
+import com.raveos.common.TextSearch;
 import com.raveos.user.dto.UserCreateRequest;
 import com.raveos.user.dto.UserResponse;
 import com.raveos.user.dto.UserUpdateRequest;
 import com.raveos.user.entity.Role;
 import com.raveos.user.entity.User;
 import com.raveos.user.repository.UserRepository;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.regex.Pattern;
+
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.limit;
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.match;
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.newAggregation;
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.skip;
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.sort;
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.stage;
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+import static org.springframework.data.mongodb.core.query.Query.query;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
+    private final MongoTemplate mongo;
     private final PasswordEncoder passwordEncoder;
     private final ActivityService activityService;
     private final PersonalDataService personalDataService;
 
     public UserService(
             UserRepository userRepository,
+            MongoTemplate mongo,
             PasswordEncoder passwordEncoder,
             ActivityService activityService,
             PersonalDataService personalDataService
     ) {
         this.userRepository = userRepository;
+        this.mongo = mongo;
         this.passwordEncoder = passwordEncoder;
         this.activityService = activityService;
         this.personalDataService = personalDataService;
     }
 
-    public List<UserResponse> findAll(String query) {
-        if (query == null || query.isBlank()) {
-            return userRepository.findAll().stream().map(UserResponse::from).toList();
+    /** Deletion requests first, the oldest at the top. The others in the order they joined. */
+    public PageResponse<UserResponse> find(String text, int page, int size) {
+        PageRequest pageable = PageResponse.of(page, size, Sort.unsorted());
+        Criteria criteria = new Criteria();
+        if (text != null && !text.isBlank()) {
+            Pattern pattern = TextSearch.containing(text);
+            criteria.orOperator(where("name").regex(pattern), where("email").regex(pattern));
         }
-        String q = query.trim();
-        return userRepository.findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(q, q)
-                .stream()
-                .map(UserResponse::from)
-                .toList();
+        // MongoDB puts empty dates first, so accounts without a request get a date far in the future.
+        List<User> users = mongo.aggregate(newAggregation(User.class,
+                match(criteria),
+                stage("{ $set: { urgency: { $ifNull: [ '$deletionRequestedAt', { $date: '9999-01-01T00:00:00Z' } ] } } }"),
+                sort(Sort.by("urgency", "_id")),
+                skip(pageable.getOffset()),
+                limit(pageable.getPageSize())), User.class).getMappedResults();
+        long total = mongo.count(query(criteria), User.class);
+        return PageResponse.from(new PageImpl<>(users, pageable, total), UserResponse::from);
     }
 
     public UserResponse findById(String id) {

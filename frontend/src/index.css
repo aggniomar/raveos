@@ -495,6 +495,14 @@ textarea {
   margin-bottom: 12px;
 }
 
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .card,
 .table-wrap,
 .form-card,
