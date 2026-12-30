@@ -118,7 +118,7 @@ Built in step 1.8, on the seat counter of step 1.7.
 - The answer holds `whatsappUrl` only for the person who asked, and only while the request is PENDING. The team and the artist see the reference, never the link.
 - The message holds the reference, artist, date and place. The email and the description stay in the back office.
 - Limit: 10 saved requests per day for one account. A refused request does not count.
-- `References.java` makes both kinds of reference, and `WhatsAppStep.jsx` is the shared "reference and button" part of both screens.
+- `References.java` makes both kinds of reference, and `SavedReference.jsx` is the shared "reference and button" part of both screens.
 - Requests made before this version have no reference, so no link.
 
 ### Ways considered
@@ -161,6 +161,11 @@ Built in step 2.4.
 
 - `FrontPage.jsx` is at `/home`, outside `AppLayout`. `/` sends staff to the dashboard and everyone else to `/home`.
 - `SiteHeader.jsx` (with the phone menu) and `SiteFooter.jsx` are for every rebuilt page. A page puts them inside `class="site"`, around its `<main id="main">`. Their styles are in `styles/header.css`.
+- `SiteLayout.jsx` puts that header and footer around every other public page, once: only the page inside changes. The front page has its own, because its header lies on the photo. `/privacy-account` and `/unauthorized` are inside it too, behind `ProtectedRoute`.
+- `/reserve/:eventId` is the page of one night: photos, facts and rules beside the form, then a summary before the reservation is sent. `ticketTypes.js` holds the rule for "can be reserved", used by the list, the front page and this page.
+- `Field.jsx` holds the two form parts, `Field` and `Choice`, with their help, error and links for screen readers. Every new form uses them. `PhotoField.jsx` sends one photo.
+- Errors stay in the page, next to what failed. A short message in the corner only says that something worked. `ToastContext.jsx` also asks the questions before a deletion.
+- `PrivacyPolicy.jsx` says what the application really does. When stored data, a time limit or an outside service changes, change its texts (`privacy` in both languages) and the date in the file.
 - `NextNight.jsx` reads `GET /api/events/public` and shows the first night to start. Reserve appears only when tickets are on sale and seats are left.
 - Each page is its own JavaScript file, loaded when it is opened (`AppRoutes.jsx`). The front page is in the main file. If a page file is gone after an update of the site, `main.jsx` reloads the site once.
 - `App.jsx` puts a new page at its top. Back and Forward keep their place.

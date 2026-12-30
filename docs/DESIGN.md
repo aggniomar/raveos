@@ -188,3 +188,18 @@ In a list of nights, only the first Reserve is white. The others are outlined.
 | Example text in a field | `--field` on glass | 4.77 to 1 |
 | Border of a field | Inside of the field | 4.15 to 1 |
 | Label, help | Glass | 4.67 to 1 |
+
+## The public pages, as built
+
+Step 2.5, 30 December 2026. Everything above stays true. These parts are new, in `frontend/src/styles`:
+
+| Page | File | What to know |
+|---|---|---|
+| Every page | `pages.css` | Title, short introduction, then the content. Empty, loading and error states: one sentence between two lines (`notice`), with a button when there is something to do |
+| Nights, one night | `nights.css` | One link on each card. The page of a night has its photos in a grid, no carousel, beside the form |
+| Reservation saved | `ticket.css` | One glass ticket. The reference is the largest text and stays on one line |
+| Artists | `artists.css` | Photo at the top that fades into black. The request form opens beside the portraits, and above them on a phone |
+| Login, register | `auth.css` | Full photo, one glass panel of 520 px at most: on the right for login, on the left for register |
+| Account | `account.css` | Panels in two columns from 960 px |
+| Privacy policy | `policy.css` | Text 820 px wide at most, with the list of its parts beside it from 960 px |
+| Messages and questions | `messages.css` | `--solid` background. The safe answer has the focus, and Escape closes |

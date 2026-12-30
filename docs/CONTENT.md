@@ -20,7 +20,7 @@ Step 2.1, 30 December 2026. Which texts and photos each public page uses, where 
 | Register | `register` | `gallery-1.webp` |
 | Account | `account`, `accountMessages`, `artistProfile` | None |
 | Access refused | `noAccess` | None |
-| Privacy policy | Written in step 2.5 with its new content (#25) | None |
+| Privacy policy | `privacy`: written in step 2.5 from what the code does (#25) | None |
 
 Descriptions of the photos for screen readers are in `photos`. Everything is shown in black and white (`DESIGN.md`).
 
@@ -40,7 +40,7 @@ Descriptions of the photos for screen readers are in `photos`. Everything is sho
 
 So they are used as atmosphere only, never with words such as "our nights". Omar confirms their origin, or replaces them, before the link is shared (step 3.7).
 
-**Not used, and deleted from the site in step 2.4** (Git keeps them). Three old photos stay until step 2.5 rebuilds their pages: `service-dj`, `radar-gig`, `service-masterclass`.
+**Not used, and deleted from the site in step 2.4** (Git keeps them). `service-dj`, `radar-gig` and `service-masterclass` followed in step 2.5.
 
 | Photo | Why |
 |---|---|
@@ -82,6 +82,7 @@ They were in `frontend/src/data/raveClub.js`, deleted in step 2.4. Git keeps the
 2. Where do the crowd and DJ photos come from? Better: 5 to 10 real photos of the club's nights.
 3. Do the eight team members still work with the club, and do they agree to be shown?
 4. How do visitors pay, and is there a minimum age? The site only says that nothing is paid online and that the rules depend on the night.
+5. The privacy policy gives Instagram as the only contact for questions about personal data. Is there an email address that the club reads? The policy also says "hosting companies" without their names: add them when the hosts are chosen in Part 3.
 
 ## For the next steps
 

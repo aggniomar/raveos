@@ -13,7 +13,9 @@ test("a visitor who opens the back office is sent to the login page", async () =
 test("a visitor can read the privacy policy", async () => {
   open("/privacy");
 
-  expect(await screen.findByRole("heading", { name: "Your data, clearly explained" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Privacy policy" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "WhatsApp" })).toBeInTheDocument();
+  expect(screen.getByText(/kept by Cloudinary/)).toBeInTheDocument();
 });
 
 test("a customer cannot open the back office", async () => {
