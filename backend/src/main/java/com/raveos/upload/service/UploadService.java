@@ -1,6 +1,7 @@
 package com.raveos.upload.service;
 
 import com.raveos.common.ApiException;
+import com.raveos.common.RateLimiter;
 import com.raveos.upload.dto.UploadResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -14,59 +15,45 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.time.Duration;
 
 @Service
 public class UploadService {
 
     private static final long MAX_BYTES = 5L * 1024 * 1024;
-    private static final Set<String> ALLOWED_TYPES = Set.of(
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif"
-    );
-    private static final Map<String, String> EXTENSIONS = Map.of(
-            "image/jpeg", ".jpg",
-            "image/png", ".png",
-            "image/webp", ".webp",
-            "image/gif", ".gif"
-    );
+    private static final int UPLOADS_PER_HOUR = 40;
 
     private final Path root;
+    private final ImageStorage storage;
+    private final RateLimiter rateLimiter;
 
-    public UploadService(@Value("${raveos.uploads.dir:uploads}") String dir) {
+    public UploadService(
+            @Value("${raveos.uploads.dir:uploads}") String dir,
+            ImageStorage storage,
+            RateLimiter rateLimiter
+    ) {
         this.root = Path.of(dir).toAbsolutePath().normalize();
-        try {
-            Files.createDirectories(this.root);
-        } catch (IOException ex) {
-            throw new IllegalStateException("Cannot create upload directory", ex);
-        }
+        this.storage = storage;
+        this.rateLimiter = rateLimiter;
     }
 
-    public UploadResponse store(MultipartFile file) {
+    public UploadResponse store(MultipartFile file, String userId) {
         if (file == null || file.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Choose an image to upload");
         }
         if (file.getSize() > MAX_BYTES) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Image must be 5 MB or smaller");
         }
-        String contentType = Optional.ofNullable(file.getContentType()).orElse("").toLowerCase();
-        if (!ALLOWED_TYPES.contains(contentType)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Only JPEG, PNG, WebP or GIF images are allowed");
-        }
-
-        String filename = UUID.randomUUID() + EXTENSIONS.get(contentType);
-        Path target = root.resolve(filename);
+        rateLimiter.check("upload", userId, UPLOADS_PER_HOUR, Duration.ofHours(1));
+        byte[] picture;
         try {
-            Files.copy(file.getInputStream(), target);
+            picture = file.getBytes();
         } catch (IOException ex) {
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not save the image");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Could not read the image");
         }
-        return new UploadResponse("/api/uploads/" + filename);
+        ImageType type = ImageType.of(picture).orElseThrow(() -> new ApiException(
+                HttpStatus.BAD_REQUEST, "Only JPEG, PNG, WebP or GIF images are allowed"));
+        return new UploadResponse(storage.save(picture, type));
     }
 
     public Resource load(String filename) {

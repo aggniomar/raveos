@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.5.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.6.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -117,7 +117,7 @@ Branch `fix/night-events`
 - Clock set to `Africa/Casablanca` everywhere. A night stays visible until it really ends (#12).
 - **Check:** 22:00 to 05:00 is accepted. An artist playing until 05:00 cannot be booked at 03:00 the next day. At 01:00 the night is still listed.
 
-### 1.5 Security and login `[ ]`
+### 1.5 Security and login `[x]`
 Branches `fix/auth`, `fix/uploads`
 - Expired, invalid or orphan tokens return 401 and sign the user out cleanly (#13).
 - Same login message whatever the account state, and an attempt limit (#15).
@@ -132,6 +132,13 @@ Branch `fix/personal-data`
 - Link tickets to the account, not the email. Block email changes for now (#4).
 - Make the privacy policy and the application agree: either do what it promises or change the text (N7).
 - **Check:** a user who takes someone else's email sees none of their tickets.
+- **Design:**
+  - Add `Ticket.userId`. Export and account deletion use it, never the email. Old tickets are not linked by email.
+  - Remove the email from `PersonalProfileRequest` and make the field read-only. An administrator can still change it.
+  - The export also holds the artist application and listing. Deletion also covers both, the uploaded picture, and the name in the activity list ("Deleted user"). Stop writing customer names in activity titles.
+  - The picture needs a new `delete(url)` in `ImageStorage` (disk, and Cloudinary `image/destroy`). It must ignore addresses that are not ours.
+  - MongoDB deletes old records by itself (TTL indexes): activity after 365 days, tickets and artist requests after 5 years.
+  - The Users page shows deletion requests first, with the date limit (request + 30 days).
 
 ### 1.7 Correct counts, prices and speed `[ ]`
 Branch `fix/capacity-and-data`
@@ -141,6 +148,15 @@ Branch `fix/capacity-and-data`
 - Dirhams through one shared formatting function (#22). Existing amounts are not converted.
 - Pages for long lists, indexes, no query per row (#21).
 - **Check:** 50 simultaneous requests for the last seat give exactly 1 ticket.
+- **Design:**
+  - `Event.reservedSeats`, changed only by a new `SeatService` that uses `MongoTemplate`: reserve (only if enough seats and the event is open), release, and a first count from the tickets when the field is empty.
+  - Event update and cancel change only their own fields and never save the whole event, or they would overwrite the counter. The capacity cannot go below the reserved seats.
+  - Moving a ticket: reserve on the new event, change the ticket only if nobody else did, release on the old one.
+  - Cancelling, also by changing the status in the form, cancels PENDING and VALID tickets. After saving a ticket, check again that the event is still open.
+  - Empty price = not on sale, 0 = free. Remove the 25/45/90 default prices of the event form and those of `EventExperienceInitializer`. N8 is in the same function: fix it here.
+  - The attendance typed by managers stays apart from the seat count.
+  - Dirhams: one `frontend/src/utils/money.js`. The euro sign is in about 12 screens: search for it.
+  - Pages for tickets (search on the server), users, artist requests and activity.
 
 ### 1.8 WhatsApp booking `[ ]`
 Branches `feat/reservation-api`, `feat/reservation-pages`
@@ -151,12 +167,21 @@ Branches `feat/reservation-api`, `feat/reservation-pages`
 - Back office: pending list, search by reference, confirm, cancel, and admit at the door. A booking of 4 can arrive in two groups.
 - The number is a setting (D2). While it is empty, the reservation is still saved and the page shows the reference without a WhatsApp button. Use a clearly fake number in tests.
 - **Check:** the full path in a browser, blocked WhatsApp window, double click, expiry, late confirmation when seats are gone.
+- **Design:**
+  - `POST /api/reservations`, public: event, ticket type, quantity 1 to 6, name, phone, privacy accepted, and a `requestKey` made by the page, so a double click gives one reservation.
+  - Reference `RC-XXXXXX`, random, without letters that look alike. The hold ends after 24 hours or at the end of the event, whichever comes first.
+  - Limits with the existing `RateLimiter`: 20 per hour per address, 5 per day per phone.
+  - No public search by reference. The page keeps the answer in `sessionStorage`.
+  - Staff: confirm (an expired one only if seats are free, otherwise 409), cancel (not once people are inside), admit `{people, alreadyAdmitted}` so two doors cannot count the same group twice.
+  - Setting `WHATSAPP_NUMBER`, empty by default. French message as in section 4 of the prompt, without email or phone in the link.
+  - Remove `/api/tickets/public`. Update `AccessRulesTest`: it fails when a route has no rule.
 
 ### 1.9 Artist requests through WhatsApp `[ ]`
 Branch `feat/artist-request-whatsapp`
 - Keep the current form and login. The request is saved first, then a button opens WhatsApp with the artist, date, place and reference already written.
 - Reuse the message builder, the number setting and the "open again" page from 1.8. Staff still accept or refuse in the back office.
 - **Check:** request saved even if WhatsApp is blocked. No email or phone number in the link.
+- **Design:** reference `RA-XXXXXX`. The link is given only to the person who asked, also in their request list while it is PENDING. Limit of 10 requests per day per user.
 
 ### 1.10 Remove demo data `[ ]`
 Branch `chore/remove-demo-data`
