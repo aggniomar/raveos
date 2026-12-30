@@ -60,6 +60,12 @@
   opacity: 0.7;
 }
 
+/* A link inside a sentence. */
+.site :where(p, .choice) a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* EN / FR. Also shown on the old pages, so it uses no value of .site. */
 .lang {
   display: flex;

@@ -29,6 +29,22 @@
   padding: var(--space-4);
 }
 
+.photo-card h2 {
+  font-size: var(--t-sub);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* The page of the night has the whole text. */
+.photo-card-about {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: var(--space-2);
+  font-size: var(--t-small);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .photo-card-date {
   color: var(--white);
   font-weight: 600;
@@ -62,6 +78,23 @@
   font-weight: 500;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+.facts .facts-total {
+  align-items: baseline;
+}
+
+.facts-total dd {
+  font-size: var(--t-sub);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Without a photo of its own: the logo, whole and unchanged. */
+.site main img[src="/logo-white.webp"] {
+  padding: 12%;
+  object-fit: contain;
+  filter: none;
 }
 
 @media (min-width: 800px) {

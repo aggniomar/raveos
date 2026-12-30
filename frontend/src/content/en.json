@@ -318,6 +318,7 @@
     "mixer": "A hand on a DJ controller",
     "decks": "A hand on a mixer, outdoors",
     "stageGear": "Speakers and flight cases behind a stage",
-    "portrait": "Portrait of {name}"
+    "portrait": "Portrait of {name}",
+    "night": "Photo of the night {name}"
   }
 }
