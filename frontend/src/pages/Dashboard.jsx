@@ -10,9 +10,9 @@ import { canAccess } from "../routes/access.js";
 import { listBookings } from "../services/bookingService.js";
 import { getDashboardStats } from "../services/dashboardService.js";
 import { clubToday, formatMonth } from "../utils/clubTime.js";
+import { artistName } from "../utils/photos.js";
 import { useLoaded } from "../utils/useLoaded.js";
 
-const nameOf = (artist) => artist?.stageName || artist?.name || "";
 const sum = (items) => items.reduce((total, item) => total + item.value, 0);
 
 async function loadAll() {
@@ -155,7 +155,7 @@ function RecentBookings({ bookings }) {
         <li key={booking.id}>
           <div>
             <strong>{booking.event?.name || booking.eventId}</strong>
-            <small>{[nameOf(booking.artist), formatDay(booking.bookingDate), money(booking.amount)].filter(Boolean).join(", ")}</small>
+            <small>{[artistName(booking.artist), formatDay(booking.bookingDate), money(booking.amount)].filter(Boolean).join(", ")}</small>
           </div>
           <Status of="bookingStatus" value={booking.status} />
         </li>
@@ -169,7 +169,7 @@ function exportBookings(bookings, t, label) {
     [t("office.night"), t("office.artist"), t("office.date"), t("office.priceDh"), t("office.status")],
     ...bookings.map((booking) => [
       booking.event?.name || booking.eventId,
-      nameOf(booking.artist),
+      artistName(booking.artist),
       booking.bookingDate || "",
       booking.amount || 0,
       label("bookingStatus", booking.status),

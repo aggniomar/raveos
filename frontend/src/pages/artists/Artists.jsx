@@ -1,68 +1,177 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import Modal from "../../components/Modal.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Loading from "../../components/Loading.jsx";
+import { Field } from "../../components/Field.jsx";
+import PhotoField from "../../components/PhotoField.jsx";
+import Dialog from "../../components/office/Dialog.jsx";
+import Figures from "../../components/office/Figures.jsx";
+import Filters, { FilterSelect } from "../../components/office/Filters.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import Status from "../../components/office/Status.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { createArtist, deleteArtist, listArtists, updateArtist } from "../../services/artistService.js";
-import { getErrorMessage } from "../../services/api.js";
-import ImageUpload from "../../components/ImageUpload.jsx";
-import PageStats, { countBy, sumBy } from "../../components/PageStats.jsx";
-import { money } from "../../utils/money.js";
+import { EMAIL } from "../../utils/patterns.js";
+import { artistName, artistPhoto } from "../../utils/photos.js";
+import { useAction } from "../../utils/useAction.js";
+import { useLoaded } from "../../utils/useLoaded.js";
 
-const emptyArtist = {
-  name: "",
-  stageName: "",
-  genre: "",
-  email: "",
-  phone: "",
-  description: "",
-  imageUrl: "",
-  bookingPrice: 0,
-  status: "AVAILABLE",
+const STATUSES = ["AVAILABLE", "UNAVAILABLE"];
+const NEW_ARTIST = {
+  name: "", stageName: "", genre: "", email: "", phone: "", description: "", imageUrl: "", bookingPrice: "", status: "AVAILABLE",
 };
 
+/** The artists that match the search, and all of them for the figures. */
+function loadArtists(q, status) {
+  return Promise.all([listArtists({ q: q || undefined, status: status || undefined }), listArtists()]);
+}
+
 export default function Artists() {
+  const { t, label, money } = useLanguage();
   const { role } = useAuth();
   const toast = useToast();
   const canManage = role === "ADMIN" || role === "MANAGER";
   const [searchParams] = useSearchParams();
-  const [artists, setArtists] = useState([]);
-  const [inventory, setInventory] = useState([]);
-  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const incoming = searchParams.get("q") || "";
+  const { data, loading, error: loadError, load, reload } = useLoaded(loadArtists);
+  const [query, setQuery] = useState(incoming);
   const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
-  const { register, handleSubmit, reset, setValue, watch } = useForm({ defaultValues: emptyArtist });
+  const { run, busy, error, clear } = useAction();
+  const [artists, all] = data || [[], []];
 
-  async function refresh(nextQuery) {
-    const text = typeof nextQuery === "string" ? nextQuery : query;
-    setLoading(true);
-    try {
-      const [filtered, all] = await Promise.all([
-        listArtists({ q: text || undefined, status: status || undefined }),
-        listArtists(),
-      ]);
-      setArtists(filtered);
-      setInventory(all);
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load artists"));
-    } finally {
-      setLoading(false);
-    }
+  function search(text = query, wanted = status) {
+    clear();
+    load(text.trim(), wanted);
   }
 
   useEffect(() => {
-    const incoming = searchParams.get("q") || "";
     setQuery(incoming);
-    refresh(incoming);
-  }, [searchParams]);
+    search(incoming);
+  }, [incoming]);
 
-  async function onSubmit(values) {
-    const payload = {
+  function edit(artist) {
+    clear();
+    setEditing(artist);
+  }
+
+  async function save(artist) {
+    const isNew = editing === "new";
+    const saved = await run(
+      () => (isNew ? createArtist(artist) : updateArtist(editing.id, artist)),
+      t(isNew ? "officeArtists.added" : "officeArtists.saved"),
+      t("officeArtists.saveError"),
+    );
+    if (saved) {
+      setEditing(null);
+      await reload();
+    }
+  }
+
+  async function remove(artist) {
+    const sure = await toast.confirm(t("officeArtists.deleteConfirm", { name: artistName(artist) }), {
+      confirmLabel: t("officeArtists.deleteAction"),
+      cancelLabel: t("office.keep"),
+    });
+    if (sure && await run(() => deleteArtist(artist.id), t("officeArtists.deleted"), t("officeArtists.deleteError"))) {
+      setEditing(null);
+      await reload();
+    }
+  }
+
+  const count = (match) => (data ? all.filter(match).length : "—");
+
+  return (
+    <div className="office-page">
+      <header className="office-head">
+        <h1>{t("office.artists")}</h1>
+        {canManage && <button className="button button-main" type="button" onClick={() => edit("new")}>{t("officeArtists.new")}</button>}
+      </header>
+      <Figures items={[
+        { label: t("officeArtists.total"), value: count(() => true) },
+        { label: t("officeArtists.available"), value: count((artist) => artist.status === "AVAILABLE") },
+        { label: t("officeArtists.unavailable"), value: count((artist) => artist.status === "UNAVAILABLE") },
+        { label: t("officeArtists.value"), value: money(data && all.reduce((sum, artist) => sum + (artist.bookingPrice || 0), 0)), help: t("officeArtists.valueHelp") },
+      ]} />
+      <Filters query={query} onQuery={setQuery} onSearch={() => search()} placeholder={t("officeArtists.searchExample")}>
+        <FilterSelect
+          label={t("office.status")}
+          all={t("office.allStatuses")}
+          value={status}
+          onChange={(wanted) => { setStatus(wanted); search(query, wanted); }}
+          options={STATUSES.map((value) => [value, label("artistStatus", value)])}
+        />
+      </Filters>
+      {error && !editing && <p className="form-message" role="alert">{error}</p>}
+      <ListState
+        loading={loading}
+        error={loadError}
+        onRetry={reload}
+        empty={artists.length === 0 && t("officeArtists.none")}
+      >
+        <ul className="cards office-cards">
+          {artists.map((artist) => (
+            <li key={artist.id} className="photo-card photo-card-portrait glass">
+              <img src={artistPhoto(artist)} alt="" loading="lazy" />
+              <div className="photo-card-text">
+                <h2>{artistName(artist)}</h2>
+                <p>{artist.genre}</p>
+                <p>{money(artist.bookingPrice)}</p>
+                <p>{artist.userId ? t("officeArtists.linked") : t("officeArtists.unlinked")}</p>
+                <Status of="artistStatus" value={artist.status} />
+                <div className="row-actions">
+                  <button className="text-link" type="button" onClick={() => setSelected(artist)}>{t("office.view")}</button>
+                  {canManage && (
+                    <>
+                      <button className="text-link" type="button" onClick={() => edit(artist)}>{t("office.edit")}</button>
+                      <button className="text-link" type="button" disabled={busy} onClick={() => remove(artist)}>{t("office.delete")}</button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </ListState>
+      {selected && (
+        <Dialog title={artistName(selected)} onClose={() => setSelected(null)}>
+          <p className="dialog-lead">{selected.description || t("officeArtists.noDescription")}</p>
+          <dl className="facts">
+            <div><dt>{t("office.name")}</dt><dd>{selected.name}</dd></div>
+            <div><dt>{t("officeArtists.genre")}</dt><dd>{selected.genre}</dd></div>
+            <div><dt>{t("officeArtists.price")}</dt><dd>{money(selected.bookingPrice)}</dd></div>
+            <div><dt>{t("office.email")}</dt><dd>{selected.email || "—"}</dd></div>
+            <div><dt>{t("office.phone")}</dt><dd>{selected.phone || "—"}</dd></div>
+            <div><dt>{t("office.status")}</dt><dd>{label("artistStatus", selected.status)}</dd></div>
+          </dl>
+        </Dialog>
+      )}
+      {editing && (
+        <ArtistForm
+          artist={editing}
+          busy={busy}
+          error={error}
+          onSave={save}
+          onDelete={() => remove(editing)}
+          onClose={() => edit(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ArtistForm({ artist, busy, error, onSave, onDelete, onClose }) {
+  const { t, label } = useLanguage();
+  const isNew = artist === "new";
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+    defaultValues: isNew ? NEW_ARTIST : artist,
+  });
+
+  /** The server wants null for what is not known. */
+  function send(values) {
+    onSave({
       ...values,
       stageName: values.stageName || null,
       email: values.email || null,
@@ -70,132 +179,89 @@ export default function Artists() {
       description: values.description || null,
       imageUrl: values.imageUrl || null,
       bookingPrice: Number(values.bookingPrice),
-    };
-    try {
-      if (editing === "new") {
-        await createArtist(payload);
-        toast.success("Artist added successfully.");
-      } else {
-        await updateArtist(editing.id, payload);
-        toast.success("Artist updated successfully.");
-      }
-      setEditing(null);
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not save artist"));
-    }
-  }
-
-  async function onDelete(artist) {
-    const confirmed = await toast.confirm(`Delete ${artist.stageName || artist.name}?`, { danger: true });
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await deleteArtist(artist.id);
-      toast.success("Artist deleted successfully.");
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not delete artist"));
-    }
+    });
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Artists</h1>
-          <p className="subtitle">DJs, musicians, and performers.</p>
+    <Dialog title={t(isNew ? "officeArtists.new" : "officeArtists.edit")} onClose={onClose}>
+      <form className="form" noValidate onSubmit={handleSubmit(send)}>
+        <div className="form-row">
+          <Field
+            id="artist-name"
+            label={t("office.name")}
+            maxLength={80}
+            error={errors.name && t("office.nameError")}
+            {...register("name", { required: true, minLength: 2 })}
+          />
+          <Field
+            id="artist-stage-name"
+            label={t("officeArtists.stageName")}
+            maxLength={80}
+            {...register("stageName")}
+          />
         </div>
-        {canManage && <button className="btn" type="button" onClick={() => { setEditing("new"); reset(emptyArtist); }}>New artist</button>}
-      </div>
-      <PageStats cards={[
-        { label: "Total artists", value: inventory.length, icon: "artists", tone: "slate", hint: "Everyone on the roster" },
-        { label: "Available", value: countBy(inventory, (artist) => artist.status === "AVAILABLE"), icon: "artists", tone: "green", hint: "Ready for private bookings" },
-        { label: "Unavailable", value: countBy(inventory, (artist) => artist.status === "UNAVAILABLE"), icon: "artists", tone: "orange", hint: "Hidden from the public roster" },
-        { label: "Roster value", value: money(sumBy(inventory, (artist) => artist.bookingPrice)), icon: "revenue", tone: "blue", hint: "Sum of listed booking prices" },
-      ]} />
-      <div className="toolbar">
-        <input placeholder="Search artists" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          <option value="AVAILABLE">AVAILABLE</option>
-          <option value="UNAVAILABLE">UNAVAILABLE</option>
-        </select>
-        <button className="btn secondary" type="button" onClick={() => refresh()}>Filter</button>
-      </div>
-      {loading ? <Loading /> : artists.length === 0 ? (
-        <div className="empty">No artists found.</div>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Stage name</th>
-                <th>Genre</th>
-                <th>Booking price</th>
-                <th>Account</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {artists.map((artist) => (
-                <tr key={artist.id}>
-                  <td>{artist.name}</td>
-                  <td>{artist.stageName || "—"}</td>
-                  <td>{artist.genre}</td>
-                  <td>{money(artist.bookingPrice)}</td>
-                  <td>{artist.userId ? "Linked artist account" : "Catalog only"}</td>
-                  <td><StatusBadge value={artist.status} /></td>
-                  <td className="row-actions">
-                    <button className="btn ghost" type="button" onClick={() => setSelected(artist)}>View</button>
-                    {canManage && <button className="btn secondary" type="button" onClick={() => { setEditing(artist); reset(artist); }}>Edit</button>}
-                    {canManage && <button className="btn danger" type="button" onClick={() => onDelete(artist)}>Delete</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="form-row">
+          <Field
+            id="artist-genre"
+            label={t("officeArtists.genre")}
+            maxLength={60}
+            error={errors.genre && t("officeArtists.genreError")}
+            {...register("genre", { required: true })}
+          />
+          <Field
+            id="artist-status"
+            as="select"
+            label={t("office.status")}
+            {...register("status")}
+          >
+            {STATUSES.map((value) => <option key={value} value={value}>{label("artistStatus", value)}</option>)}
+          </Field>
         </div>
-      )}
-      {selected && (
-        <Modal title={selected.stageName || selected.name} onClose={() => setSelected(null)}>
-          <p>{selected.description || "No biography yet."}</p>
-          <p><strong>Booking price: {money(selected.bookingPrice)}</strong></p>
-          <p className="subtitle">{selected.genre} · {selected.email || "No email"} · {selected.phone || "No phone"}</p>
-        </Modal>
-      )}
-      {editing && (
-        <Modal title={editing === "new" ? "Add artist" : "Edit artist"} onClose={() => setEditing(null)}>
-          <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
-            <div className="field"><label>Name</label><input {...register("name", { required: true })} /></div>
-            <div className="field"><label>Stage name</label><input {...register("stageName")} /></div>
-            <div className="field"><label>Genre</label><input {...register("genre", { required: true })} /></div>
-            <div className="field">
-              <label>Status</label>
-              <select {...register("status")}>
-                <option value="AVAILABLE">AVAILABLE</option>
-                <option value="UNAVAILABLE">UNAVAILABLE</option>
-              </select>
-            </div>
-            <div className="field"><label>Email</label><input type="email" {...register("email")} /></div>
-            <div className="field"><label>Phone</label><input {...register("phone")} /></div>
-            <div className="field"><label>Booking price (DH)</label><input type="number" min="0" step="0.01" {...register("bookingPrice", { required: true })} /></div>
-            <div className="field full">
-              <label>Portrait image</label>
-              <input type="hidden" {...register("imageUrl")} />
-              <ImageUpload
-                value={watch("imageUrl")}
-                onChange={(url) => setValue("imageUrl", url, { shouldDirty: true })}
-              />
-            </div>
-            <div className="field full"><label>Description</label><textarea {...register("description")} /></div>
-            <div className="full"><button className="btn" type="submit">Save artist</button></div>
-          </form>
-        </Modal>
-      )}
-    </div>
+        <div className="form-row">
+          <Field
+            id="artist-email"
+            type="email"
+            label={t("office.email")}
+            error={errors.email && t("office.emailError")}
+            {...register("email", { pattern: EMAIL })}
+          />
+          <Field
+            id="artist-phone"
+            type="tel"
+            label={t("office.phone")}
+            maxLength={30}
+            {...register("phone")}
+          />
+        </div>
+        <Field
+          id="artist-price"
+          type="number"
+          min="0"
+          step="0.01"
+          label={t("officeArtists.priceDh")}
+          error={errors.bookingPrice && t("office.priceError")}
+          {...register("bookingPrice", { required: true, min: 0 })}
+        />
+        <PhotoField
+          label={t("officeArtists.photo")}
+          value={watch("imageUrl")}
+          onChange={(url) => setValue("imageUrl", url, { shouldDirty: true })}
+        />
+        <Field
+          id="artist-description"
+          as="textarea"
+          label={t("office.description")}
+          maxLength={800}
+          {...register("description")}
+        />
+        {error && <p className="form-message" role="alert">{error}</p>}
+        <div className="actions">
+          <button className="button button-main" type="submit" disabled={busy}>{t("officeArtists.save")}</button>
+          {!isNew && (
+            <button className="button" type="button" disabled={busy} onClick={onDelete}>{t("officeArtists.deleteAction")}</button>
+          )}
+        </div>
+      </form>
+    </Dialog>
   );
 }

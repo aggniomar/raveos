@@ -1,189 +1,140 @@
 import { useEffect, useState } from "react";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Loading from "../../components/Loading.jsx";
-import Modal from "../../components/Modal.jsx";
-import { useToast } from "../../context/ToastContext.jsx";
-import {
-  approveArtistApplication,
-  declineArtistApplication,
-  listArtistApplications,
-} from "../../services/artistApplicationService.js";
-import { getErrorMessage } from "../../services/api.js";
-import { money } from "../../utils/money.js";
+import { Field } from "../../components/Field.jsx";
+import Dialog from "../../components/office/Dialog.jsx";
+import { FilterSelect } from "../../components/office/Filters.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import Status from "../../components/office/Status.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
+import { approveArtistApplication, declineArtistApplication, listArtistApplications } from "../../services/artistApplicationService.js";
+import { artistPhoto } from "../../utils/photos.js";
+import { useAction } from "../../utils/useAction.js";
+import { useLoaded } from "../../utils/useLoaded.js";
 
 export default function ArtistApplications() {
-  const toast = useToast();
-  const [applications, setApplications] = useState([]);
+  const { t, label, money, formatMoment } = useLanguage();
   const [status, setStatus] = useState("PENDING");
-  const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
-  const [message, setMessage] = useState("");
-  const [saving, setSaving] = useState(false);
+  const { run, busy, error, clear } = useAction();
+  const { data, loading, error: loadError, load, reload } = useLoaded(listArtistApplications);
 
-  async function refresh(nextStatus = status) {
-    setLoading(true);
-    try {
-      setApplications(await listArtistApplications(nextStatus || undefined));
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load artist applications"));
-    } finally {
-      setLoading(false);
-    }
+  function search(wanted) {
+    clear();
+    setStatus(wanted);
+    load(wanted || undefined);
+  }
+
+  function read(application) {
+    clear();
+    setSelected(application);
   }
 
   useEffect(() => {
-    refresh("PENDING");
+    search("PENDING");
   }, []);
 
-  async function decide(approve) {
-    if (!selected) {
-      return;
-    }
-    setSaving(true);
-    try {
-      if (approve) {
-        await approveArtistApplication(selected.id, message);
-        toast.success("Artist application approved.");
-      } else {
-        await declineArtistApplication(selected.id, message);
-        toast.success("Artist application declined.");
-      }
+  async function decide(approve, message) {
+    const saved = await run(
+      () => (approve ? approveArtistApplication : declineArtistApplication)(selected.id, message),
+      t(approve ? "officeApplications.accepted" : "officeApplications.declined"),
+      t(approve ? "officeApplications.acceptError" : "officeApplications.declineError"),
+    );
+    if (saved) {
       setSelected(null);
-      setMessage("");
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, approve ? "Could not approve application" : "Could not decline application"));
-    } finally {
-      setSaving(false);
+      await reload();
     }
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Artist applications</h1>
-          <p className="subtitle">
-            Review users who want to become artists. Approval creates their roster profile as AVAILABLE.
-          </p>
-        </div>
-        <button className="btn secondary" type="button" onClick={() => refresh()}>Refresh</button>
-      </div>
-
-      <div className="toolbar">
-        <select
+    <div className="office-page">
+      <header className="office-head">
+        <h1>{t("office.applications")}</h1>
+        <button className="button" type="button" onClick={reload}>{t("officeApplications.refresh")}</button>
+      </header>
+      <div className="filters">
+        <FilterSelect
+          label={t("office.status")}
+          all={t("office.allStatuses")}
           value={status}
-          onChange={(event) => {
-            const next = event.target.value;
-            setStatus(next);
-            refresh(next);
-          }}
-        >
-          <option value="PENDING">Pending</option>
-          <option value="APPROVED">Approved</option>
-          <option value="DECLINED">Declined</option>
-          <option value="">All</option>
-        </select>
+          onChange={search}
+          options={["PENDING", "APPROVED", "DECLINED"].map((value) => [value, label("applicationStatus", value)])}
+        />
       </div>
-
-      {loading ? <Loading /> : applications.length === 0 ? (
-        <div className="empty">No artist applications in this filter.</div>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Applicant</th>
-                <th>Stage name</th>
-                <th>Genre</th>
-                <th>Price</th>
-                <th>Requested</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {applications.map((application) => (
-                <tr key={application.id}>
-                  <td>
-                    <strong>{application.userName}</strong>
-                    <div className="subtitle">{application.userEmail}</div>
-                  </td>
-                  <td>{application.stageName}</td>
-                  <td>{application.genre}</td>
-                  <td>{money(application.bookingPrice)}</td>
-                  <td>{application.createdAt ? new Date(application.createdAt).toLocaleString() : "—"}</td>
-                  <td><StatusBadge value={application.status} /></td>
-                  <td className="row-actions">
-                    <button className="btn ghost" type="button" onClick={() => { setSelected(application); setMessage(""); }}>
-                      Review
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {selected && (
-        <Modal title={`Application · ${selected.stageName}`} onClose={() => setSelected(null)}>
-          <dl className="request-details">
-            <div>
-              <dt>Applicant</dt>
-              <dd>{selected.userName} · {selected.userEmail}</dd>
-            </div>
-            <div>
-              <dt>Genre</dt>
-              <dd>{selected.genre}</dd>
-            </div>
-            <div>
-              <dt>Phone</dt>
-              <dd>{selected.phone || "—"}</dd>
-            </div>
-            <div>
-              <dt>Starting price</dt>
-              <dd>{money(selected.bookingPrice)}</dd>
-            </div>
-            <div>
-              <dt>Rules accepted</dt>
-              <dd>{selected.acceptedRules ? "Yes" : "No"}</dd>
-            </div>
-            <div>
-              <dt>Description</dt>
-              <dd>{selected.description}</dd>
-            </div>
-            {selected.imageUrl && (
+      {error && !selected && <p className="form-message" role="alert">{error}</p>}
+      <ListState
+        loading={loading}
+        error={loadError}
+        onRetry={reload}
+        empty={data?.length === 0 && t(status === "PENDING" ? "officeApplications.noneWaiting" : "officeApplications.none")}
+      >
+        <ul className="people-list">
+          {data?.map((application) => (
+            <li key={application.id} className="person-row glass">
+              <img src={artistPhoto(application)} alt="" loading="lazy" />
               <div>
-                <dt>Portrait</dt>
-                <dd><img src={selected.imageUrl} alt={selected.stageName} style={{ maxWidth: "100%", borderRadius: 12 }} /></dd>
+                <h2>{application.stageName}</h2>
+                <p>{application.userName}, {application.genre}, {money(application.bookingPrice)}</p>
+                <small>{t("officeApplications.sentOn", { date: formatMoment(application.createdAt) })}</small>
               </div>
-            )}
-          </dl>
-
-          {selected.status === "PENDING" ? (
-            <>
-              <div className="field" style={{ marginTop: 16 }}>
-                <label>Message to the applicant (optional)</label>
-                <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Welcome note or reason for decline..." />
-              </div>
-              <div className="row-actions" style={{ marginTop: 16 }}>
-                <button className="btn" type="button" disabled={saving} onClick={() => decide(true)}>
-                  {saving ? "Saving..." : "Approve as artist"}
-                </button>
-                <button className="btn danger" type="button" disabled={saving} onClick={() => decide(false)}>
-                  Decline
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className="subtitle" style={{ marginTop: 16 }}>
-              Decided by {selected.decidedBy || "staff"}
-              {selected.managerMessage ? ` — ${selected.managerMessage}` : ""}
-            </p>
-          )}
-        </Modal>
+              <Status of="applicationStatus" value={application.status} />
+              <button className="button" type="button" onClick={() => read(application)}>{t("officeApplications.read")}</button>
+            </li>
+          ))}
+        </ul>
+      </ListState>
+      {selected && (
+        <ApplicationDialog
+          application={selected}
+          busy={busy}
+          error={error}
+          onDecide={decide}
+          onClose={() => read(null)}
+        />
       )}
     </div>
+  );
+}
+
+function ApplicationDialog({ application, busy, error, onDecide, onClose }) {
+  const { t, money } = useLanguage();
+  const [message, setMessage] = useState("");
+
+  return (
+    <Dialog title={application.stageName} onClose={onClose}>
+      {application.imageUrl && (
+        <img className="photo-full" src={application.imageUrl} alt={t("officeApplications.portrait", { name: application.stageName })} />
+      )}
+      <p className="dialog-lead">{application.description}</p>
+      <dl className="facts">
+        <div><dt>{t("officeApplications.person")}</dt><dd>{application.userName}</dd></div>
+        <div><dt>{t("office.email")}</dt><dd>{application.userEmail || "—"}</dd></div>
+        <div><dt>{t("officeArtists.genre")}</dt><dd>{application.genre}</dd></div>
+        <div><dt>{t("office.phone")}</dt><dd>{application.phone || "—"}</dd></div>
+        <div><dt>{t("officeApplications.startingPrice")}</dt><dd>{money(application.bookingPrice)}</dd></div>
+        <div><dt>{t("officeApplications.rules")}</dt><dd>{application.acceptedRules ? t("officeApplications.yes") : t("officeApplications.no")}</dd></div>
+      </dl>
+      {application.status === "PENDING" ? (
+        <div className="form form-after">
+          <Field
+            id="application-message"
+            as="textarea"
+            label={t("officeApplications.message")}
+            help={t("officeApplications.messageHelp")}
+            maxLength={500}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+          {error && <p className="form-message" role="alert">{error}</p>}
+          <div className="actions">
+            <button className="button button-main" type="button" disabled={busy} onClick={() => onDecide(true, message)}>{t("officeApplications.accept")}</button>
+            <button className="button" type="button" disabled={busy} onClick={() => onDecide(false, message)}>{t("officeApplications.decline")}</button>
+          </div>
+        </div>
+      ) : (
+        <div className="form-after">
+          <p>{t("officeApplications.decidedBy", { name: application.decidedBy || t("officeApplications.team") })}</p>
+          {application.managerMessage && <p>{application.managerMessage}</p>}
+        </div>
+      )}
+    </Dialog>
   );
 }
