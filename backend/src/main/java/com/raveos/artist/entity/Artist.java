@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ public class Artist {
     private String id;
 
     /** Linked account when this catalog entry came from an approved artist application. */
+    @Indexed
     private String userId;
 
     private String name;

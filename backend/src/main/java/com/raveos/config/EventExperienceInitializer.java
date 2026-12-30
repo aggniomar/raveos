@@ -6,7 +6,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -18,10 +17,7 @@ public class EventExperienceInitializer implements CommandLineRunner {
             String theme,
             String artistName,
             String rules,
-            List<String> images,
-            String earlyBird,
-            String standard,
-            String vip
+            List<String> images
     ) {
     }
 
@@ -34,7 +30,7 @@ public class EventExperienceInitializer implements CommandLineRunner {
                             "https://images.unsplash.com/photo-1571266028243-d220c6c0b0c0?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1400&q=80"
-                    ), "28", "48", "95"),
+                    )),
             "Techno Underground", new Experience(
                     "Raw basement techno",
                     "Sofi M",
@@ -43,7 +39,7 @@ public class EventExperienceInitializer implements CommandLineRunner {
                             "https://images.unsplash.com/photo-1574391884720-bbc3740c59d1?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80"
-                    ), "22", "40", "80"),
+                    )),
             "Summer Vibes Festival", new Experience(
                     "Open-air sunset festival",
                     "Lenna",
@@ -52,7 +48,7 @@ public class EventExperienceInitializer implements CommandLineRunner {
                             "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&w=1400&q=80"
-                    ), "35", "60", "120"),
+                    )),
             "Student Beats Party", new Experience(
                     "Campus hip-hop night",
                     "YK Beats",
@@ -61,7 +57,7 @@ public class EventExperienceInitializer implements CommandLineRunner {
                             "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1400&q=80",
                             "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=80"
-                    ), "15", "25", "50")
+                    ))
     );
 
     private static final Experience FALLBACK = new Experience(
@@ -72,8 +68,7 @@ public class EventExperienceInitializer implements CommandLineRunner {
                     "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80",
                     "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=80",
                     "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&w=1400&q=80"
-            ),
-            "25", "45", "90"
+            )
     );
 
     private final EventRepository eventRepository;
@@ -106,15 +101,6 @@ public class EventExperienceInitializer implements CommandLineRunner {
         }
         if (event.getImageUrls() == null || event.getImageUrls().isEmpty()) {
             event.setImageUrls(experience.images());
-        }
-        if (event.getEarlyBirdPrice() == null) {
-            event.setEarlyBirdPrice(new BigDecimal(experience.earlyBird()));
-        }
-        if (event.getStandardPrice() == null) {
-            event.setStandardPrice(new BigDecimal(experience.standard()));
-        }
-        if (event.getVipPrice() == null) {
-            event.setVipPrice(new BigDecimal(experience.vip()));
         }
     }
 }

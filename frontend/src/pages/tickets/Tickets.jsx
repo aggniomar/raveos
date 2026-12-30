@@ -5,17 +5,21 @@ import Modal from "../../components/Modal.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
 import Loading from "../../components/Loading.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
-import { cancelTicket, createTicket, listTickets, updateTicket } from "../../services/ticketService.js";
+import { cancelTicket, createTicket, getTicketStats, listTickets, updateTicket } from "../../services/ticketService.js";
 import { listEvents } from "../../services/eventService.js";
 import { getErrorMessage } from "../../services/api.js";
-import PageStats, { countBy, money, sumBy } from "../../components/PageStats.jsx";
+import PageStats from "../../components/PageStats.jsx";
+import Pager from "../../components/Pager.jsx";
+import { money } from "../../utils/money.js";
+import { TICKET_TYPES, ticketTypeId, ticketTypeLabel } from "../../utils/ticketTypes.js";
+import { usePagedList } from "../../utils/usePagedList.js";
 
 const emptyTicket = {
   eventId: "",
   customerName: "",
   customerEmail: "",
-  ticketType: "Standard",
-  price: 0,
+  ticketType: "STANDARD",
+  price: "",
   status: "VALID",
 };
 
@@ -26,48 +30,40 @@ function eventName(events, eventId) {
 export default function Tickets() {
   const toast = useToast();
   const [searchParams] = useSearchParams();
-  const [tickets, setTickets] = useState([]);
-  const [inventory, setInventory] = useState([]);
+  const list = usePagedList(listTickets, "Could not load tickets");
+  const { items: tickets, loading } = list;
+  const [stats, setStats] = useState({ total: 0, valid: 0, used: 0, revenue: 0 });
   const [events, setEvents] = useState([]);
   const [query, setQuery] = useState(searchParams.get("q") || "");
   const [status, setStatus] = useState("");
   const [eventId, setEventId] = useState("");
-  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
   const { register, handleSubmit, reset } = useForm({ defaultValues: emptyTicket });
 
-  async function refresh(nextQuery) {
-    const text = typeof nextQuery === "string" ? nextQuery : query;
-    setLoading(true);
+  async function refreshFigures() {
     try {
-      const [ticketData, allTickets, eventData] = await Promise.all([
-        listTickets({ status: status || undefined, eventId: eventId || undefined }),
-        listTickets(),
-        listEvents(),
-      ]);
-      const needle = text.trim().toLowerCase();
-      const filtered = needle
-        ? ticketData.filter((ticket) => {
-          const event = eventData.find((item) => item.id === ticket.eventId);
-          return [ticket.customerName, ticket.customerEmail, ticket.ticketType, event?.name, ticket.eventId]
-            .some((value) => String(value || "").toLowerCase().includes(needle));
-        })
-        : ticketData;
-      setTickets(filtered);
-      setInventory(allTickets);
+      const [figures, eventData] = await Promise.all([getTicketStats(), listEvents()]);
+      setStats(figures);
       setEvents(eventData);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load tickets"));
-    } finally {
-      setLoading(false);
+      toast.error(getErrorMessage(err, "Could not load the events and figures"));
     }
+  }
+
+  function search(text = query) {
+    list.load({ q: text.trim() || undefined, status: status || undefined, eventId: eventId || undefined });
+  }
+
+  async function refresh() {
+    await Promise.all([list.reload(), refreshFigures()]);
   }
 
   useEffect(() => {
     const incoming = searchParams.get("q") || "";
     setQuery(incoming);
-    refresh(incoming);
+    search(incoming);
+    refreshFigures();
   }, [searchParams]);
 
   async function onSubmit(values) {
@@ -118,14 +114,12 @@ export default function Tickets() {
         </button>
       </div>
       <PageStats cards={[
-        { label: "Total tickets", value: inventory.length, icon: "tickets", tone: "slate", hint: "Issued across all events" },
-        { label: "Valid", value: countBy(inventory, (ticket) => ticket.status === "VALID"), icon: "tickets", tone: "green", hint: "Still usable at the door" },
-        { label: "Used", value: countBy(inventory, (ticket) => ticket.status === "USED"), icon: "tickets", tone: "blue", hint: "Already scanned or marked used" },
+        { label: "Total tickets", value: stats.total, icon: "tickets", tone: "slate", hint: "Issued across all events" },
+        { label: "Valid", value: stats.valid, icon: "tickets", tone: "green", hint: "Still usable at the door" },
+        { label: "Used", value: stats.used, icon: "tickets", tone: "blue", hint: "Already scanned or marked used" },
         {
           label: "Ticket revenue",
-          value: money(sumBy(inventory, (ticket) => (
-            ticket.status === "CANCELLED" ? 0 : ticket.price
-          ))),
+          value: money(stats.revenue),
           icon: "revenue",
           tone: "purple",
           hint: "Valid and used tickets",
@@ -143,10 +137,10 @@ export default function Tickets() {
           <option value="">All events</option>
           {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
         </select>
-        <button className="btn secondary" type="button" onClick={() => refresh()}>Filter</button>
+        <button className="btn secondary" type="button" onClick={() => search()}>Filter</button>
       </div>
       {loading ? <Loading /> : tickets.length === 0 ? (
-        <div className="empty">No tickets yet. Create an event, then issue a ticket.</div>
+        <div className="empty">{stats.total === 0 ? "No tickets yet. Create an event, then issue a ticket." : "No tickets match this search."}</div>
       ) : (
         <div className="table-wrap">
           <table>
@@ -168,12 +162,12 @@ export default function Tickets() {
                     <div>{ticket.customerName}</div>
                     <div className="subtitle">{ticket.customerEmail}</div>
                   </td>
-                  <td>{ticket.ticketType}</td>
-                  <td>€{Number(ticket.price || 0).toLocaleString()}</td>
+                  <td>{ticketTypeLabel(ticket.ticketType)}</td>
+                  <td>{money(ticket.price)}</td>
                   <td><StatusBadge value={ticket.status} /></td>
                   <td className="row-actions">
                     <button className="btn ghost" type="button" onClick={() => setSelected(ticket)}>View</button>
-                    <button className="btn secondary" type="button" onClick={() => { setEditing(ticket); reset(ticket); }}>Edit</button>
+                    <button className="btn secondary" type="button" onClick={() => { setEditing(ticket); reset({ ...ticket, ticketType: ticketTypeId(ticket.ticketType) }); }}>Edit</button>
                     {ticket.status !== "CANCELLED" && (
                       <button className="btn danger" type="button" onClick={() => onCancel(ticket)}>Cancel</button>
                     )}
@@ -184,10 +178,11 @@ export default function Tickets() {
           </table>
         </div>
       )}
+      {!loading && <Pager list={list} />}
       {selected && (
         <Modal title={`Ticket · ${selected.customerName}`} onClose={() => setSelected(null)}>
           <p>{eventName(events, selected.eventId)}</p>
-          <p className="subtitle">{selected.customerEmail} · {selected.ticketType} · €{Number(selected.price || 0).toLocaleString()}</p>
+          <p className="subtitle">{selected.customerEmail} · {ticketTypeLabel(selected.ticketType)} · {money(selected.price)}</p>
           <StatusBadge value={selected.status} />
         </Modal>
       )}
@@ -200,7 +195,7 @@ export default function Tickets() {
                 <option value="">Select event</option>
                 {events.map((event) => (
                   <option key={event.id} value={event.id}>
-                    {event.name} ({event.actualAttendance || 0}/{event.capacity})
+                    {event.name} ({event.enrolled}/{event.capacity})
                   </option>
                 ))}
               </select>
@@ -218,12 +213,10 @@ export default function Tickets() {
             <div className="field">
               <label>Type</label>
               <select {...register("ticketType", { required: true })}>
-                <option value="Standard">Standard</option>
-                <option value="VIP">VIP</option>
-                <option value="Early Bird">Early Bird</option>
+                {TICKET_TYPES.map((type) => <option key={type.id} value={type.id}>{type.label}</option>)}
               </select>
             </div>
-            <div className="field"><label>Price</label><input type="number" min="0" step="0.01" {...register("price", { required: true })} /></div>
+            <div className="field"><label>Price (DH)</label><input type="number" min="0" step="0.01" {...register("price", { required: true })} /></div>
             <div className="full row-actions">
               <button className="btn" type="submit">Save ticket</button>
               {editing !== "new" && editing.status !== "CANCELLED" && (

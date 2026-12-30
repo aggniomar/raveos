@@ -9,10 +9,7 @@ import {
   listArtistApplications,
 } from "../../services/artistApplicationService.js";
 import { getErrorMessage } from "../../services/api.js";
-
-function formatMoney(value) {
-  return `€${Number(value || 0).toLocaleString()}`;
-}
+import { money } from "../../utils/money.js";
 
 export default function ArtistApplications() {
   const toast = useToast();
@@ -114,7 +111,7 @@ export default function ArtistApplications() {
                   </td>
                   <td>{application.stageName}</td>
                   <td>{application.genre}</td>
-                  <td>{formatMoney(application.bookingPrice)}</td>
+                  <td>{money(application.bookingPrice)}</td>
                   <td>{application.createdAt ? new Date(application.createdAt).toLocaleString() : "—"}</td>
                   <td><StatusBadge value={application.status} /></td>
                   <td className="row-actions">
@@ -146,7 +143,7 @@ export default function ArtistApplications() {
             </div>
             <div>
               <dt>Starting price</dt>
-              <dd>{formatMoney(selected.bookingPrice)}</dd>
+              <dd>{money(selected.bookingPrice)}</dd>
             </div>
             <div>
               <dt>Rules accepted</dt>

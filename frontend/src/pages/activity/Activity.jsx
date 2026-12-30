@@ -1,20 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Loading from "../../components/Loading.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
-import { useToast } from "../../context/ToastContext.jsx";
+import Pager from "../../components/Pager.jsx";
 import { listActivities } from "../../services/activityService.js";
-import { getErrorMessage } from "../../services/api.js";
+import { usePagedList } from "../../utils/usePagedList.js";
 
 export default function Activity() {
-  const toast = useToast();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const list = usePagedList(listActivities, "Could not load activity history");
+  const { items, loading } = list;
 
   useEffect(() => {
-    listActivities()
-      .then(setItems)
-      .catch((err) => toast.error(getErrorMessage(err, "Could not load activity history")))
-      .finally(() => setLoading(false));
+    list.load();
   }, []);
 
   return (
@@ -55,6 +51,7 @@ export default function Activity() {
           </table>
         </div>
       )}
+      {!loading && <Pager list={list} />}
     </div>
   );
 }

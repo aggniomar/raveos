@@ -147,13 +147,7 @@ public class PersonalDataService {
         });
         artistRequestRepository.saveAll(requests);
 
-        var tickets = ticketRepository.findByUserId(userId);
-        tickets.forEach(ticket -> {
-            ticket.setUserId(null);
-            ticket.setCustomerName("Deleted customer");
-            ticket.setCustomerEmail(null);
-        });
-        ticketRepository.saveAll(tickets);
+        ticketRepository.forgetOwner(userId);
 
         var decisions = applicationRepository.findByDecidedBy(user.getEmail());
         decisions.forEach(application -> application.setDecidedBy(null));

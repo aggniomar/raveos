@@ -40,7 +40,7 @@ class PersonalDataTest extends IntegrationTest {
     private Event savedEvent() {
         return mongo.save(Event.builder().name("Night").date(LocalDate.now().plusDays(20))
                 .startTime(LocalTime.of(20, 0)).endTime(LocalTime.of(23, 0)).capacity(50)
-                .status(EventStatus.CONFIRMED).build());
+                .standardPrice(BigDecimal.TEN).status(EventStatus.CONFIRMED).build());
     }
 
     private String bookedTicket(User user) throws Exception {

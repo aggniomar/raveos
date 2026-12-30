@@ -27,7 +27,7 @@ public record PublicEventResponse(
         BigDecimal vipPrice,
         boolean soldOut
 ) {
-    public static PublicEventResponse from(Event event, long seatsTaken) {
+    public static PublicEventResponse from(Event event, int seatsTaken) {
         return new PublicEventResponse(
                 event.getId(),
                 event.getName(),

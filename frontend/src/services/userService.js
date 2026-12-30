@@ -1,7 +1,7 @@
 import api from "./api.js";
 
-export function listUsers(q) {
-  return api.get("/users", { params: { q } }).then((res) => res.data);
+export function listUsers(params) {
+  return api.get("/users", { params }).then((res) => res.data);
 }
 
 export function getUser(id) {

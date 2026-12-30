@@ -22,9 +22,11 @@ public class ArtistBookingRequest {
     @Id
     private String id;
 
+    @Indexed
     private String userId;
     private String customerName;
     private String contactEmail;
+    @Indexed
     private String artistId;
     private String artistName;
     private BigDecimal quotedPrice;

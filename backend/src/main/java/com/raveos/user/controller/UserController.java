@@ -1,5 +1,6 @@
 package com.raveos.user.controller;
 
+import com.raveos.common.PageResponse;
 import com.raveos.security.UserPrincipal;
 import com.raveos.user.dto.UserCreateRequest;
 import com.raveos.user.dto.UserResponse;
@@ -32,8 +33,12 @@ public class UserController {
     }
 
     @GetMapping
-    public List<UserResponse> list(@RequestParam(required = false) String q) {
-        return userService.findAll(q);
+    public PageResponse<UserResponse> list(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size
+    ) {
+        return userService.find(q, page, size);
     }
 
     @GetMapping("/pending")

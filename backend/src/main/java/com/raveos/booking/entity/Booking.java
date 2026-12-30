@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
@@ -21,7 +22,9 @@ public class Booking {
     @Id
     private String id;
 
+    @Indexed
     private String eventId;
+    @Indexed
     private String artistId;
     private LocalDate bookingDate;
     private BookingStatus status;

@@ -4,6 +4,10 @@ export function listTickets(params) {
   return api.get("/tickets", { params }).then((res) => res.data);
 }
 
+export function getTicketStats() {
+  return api.get("/tickets/stats").then((res) => res.data);
+}
+
 export function getTicket(id) {
   return api.get(`/tickets/${id}`).then((res) => res.data);
 }

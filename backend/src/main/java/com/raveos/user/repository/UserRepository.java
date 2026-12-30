@@ -15,7 +15,5 @@ public interface UserRepository extends MongoRepository<User, String> {
 
     long countByRole(Role role);
 
-    List<User> findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(String name, String email);
-
     List<User> findByPendingApprovalTrueOrderByCreatedAtDesc();
 }

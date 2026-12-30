@@ -6,6 +6,8 @@ import Loading from "../../components/Loading.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { createUser, deleteUser, listUsers, updateUser } from "../../services/userService.js";
 import { getErrorMessage } from "../../services/api.js";
+import Pager from "../../components/Pager.jsx";
+import { usePagedList } from "../../utils/usePagedList.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Casablanca" });
@@ -15,37 +17,18 @@ function deletionLimit(user) {
   return new Date(new Date(user.deletionRequestedAt).getTime() + 30 * DAY);
 }
 
-/** Deletion requests first, the most urgent at the top. The others keep their order. */
-function byUrgency(a, b) {
-  if (a.deletionRequestedAt && b.deletionRequestedAt) {
-    return deletionLimit(a) - deletionLimit(b);
-  }
-  return Boolean(b.deletionRequestedAt) - Boolean(a.deletionRequestedAt);
-}
-
 const emptyUser = { name: "", email: "", password: "", role: "STAFF", active: true };
 
 export default function Users() {
   const toast = useToast();
-  const [users, setUsers] = useState([]);
+  const list = usePagedList(listUsers, "Could not load users");
+  const { items: users, loading } = list;
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
   const { register, handleSubmit, reset } = useForm({ defaultValues: emptyUser });
 
-  async function refresh(q = query) {
-    setLoading(true);
-    try {
-      setUsers((await listUsers(q)).sort(byUrgency));
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load users"));
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    refresh("");
+    list.load();
   }, []);
 
   function openCreate() {
@@ -72,7 +55,7 @@ export default function Users() {
         toast.success("User updated successfully.");
       }
       setEditing(null);
-      await refresh();
+      await list.reload();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not save user"));
     }
@@ -89,7 +72,7 @@ export default function Users() {
     try {
       await deleteUser(user.id);
       toast.success("User deleted successfully.");
-      await refresh();
+      await list.reload();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not delete user"));
     }
@@ -106,7 +89,7 @@ export default function Users() {
       </div>
       <div className="toolbar">
         <input placeholder="Search name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button className="btn secondary" type="button" onClick={() => refresh(query)}>Search</button>
+        <button className="btn secondary" type="button" onClick={() => list.load({ q: query.trim() || undefined })}>Search</button>
       </div>
       {loading ? <Loading /> : users.length === 0 ? (
         <div className="empty">No users found.</div>
@@ -155,6 +138,7 @@ export default function Users() {
           </table>
         </div>
       )}
+      {!loading && <Pager list={list} />}
       {editing && (
         <Modal title={editing === "new" ? "Create user" : "Edit user"} onClose={() => setEditing(null)}>
           <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>

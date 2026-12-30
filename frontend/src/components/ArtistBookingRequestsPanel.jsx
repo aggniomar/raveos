@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Loading from "./Loading.jsx";
 import Modal from "./Modal.jsx";
+import Pager from "./Pager.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import {
@@ -12,33 +13,23 @@ import {
   updateArtistBookingReply,
 } from "../services/artistBookingRequestService.js";
 import { getErrorMessage } from "../services/api.js";
-
-function formatMoney(value) {
-  return `€${Number(value || 0).toLocaleString()}`;
-}
+import { money } from "../utils/money.js";
+import { usePagedList } from "../utils/usePagedList.js";
 
 export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
   const toast = useToast();
   const isArtist = mode === "artist";
-  const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const list = usePagedList(
+    isArtist ? listArtistBookingInbox : listArtistBookingRequests,
+    "Could not load customer requests"
+  );
+  const { items: requests, loading } = list;
   const [decision, setDecision] = useState(null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
-  async function refresh() {
-    setLoading(true);
-    try {
-      setRequests(isArtist ? await listArtistBookingInbox() : await listArtistBookingRequests());
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load customer requests"));
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    refresh();
+    list.load();
   }, [mode]);
 
   function openDecision(request, action) {
@@ -60,7 +51,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
         toast.success("Reply sent.");
       }
       setDecision(null);
-      await refresh();
+      await list.reload();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not update the request"));
     } finally {
@@ -77,7 +68,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
     try {
       await deleteArtistBookingRequest(request.id);
       toast.success("Request deleted.");
-      await refresh();
+      await list.reload();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not delete the request"));
     }
@@ -94,7 +85,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
               : "Requests sent from the customer booking page."}
           </p>
         </div>
-        <button className="btn secondary" type="button" onClick={refresh}>Refresh</button>
+        <button className="btn secondary" type="button" onClick={list.reload}>Refresh</button>
       </div>
       {loading ? <Loading label="Loading customer requests..." /> : requests.length === 0 ? (
         <div className="empty">{isArtist ? "No customers have requested you yet." : "No customer artist requests yet."}</div>
@@ -125,7 +116,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
                   </td>
                   <td>{request.eventDate}</td>
                   <td>{request.location}</td>
-                  <td>{formatMoney(request.quotedPrice)}</td>
+                  <td>{money(request.quotedPrice)}</td>
                   <td><StatusBadge value={request.status} /></td>
                   <td className="row-actions">
                     <button className="btn ghost" type="button" onClick={() => openDecision(request, "view")}>View</button>
@@ -151,6 +142,8 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
         </div>
       )}
 
+      {!loading && <Pager list={list} />}
+
       {decision && (
         <Modal
           title={
@@ -164,7 +157,7 @@ export default function ArtistBookingRequestsPanel({ mode = "staff" }) {
         >
           <dl className="request-details">
             <div><dt>Customer</dt><dd>{decision.request.customerName} · {decision.request.contactEmail}</dd></div>
-            <div><dt>Artist</dt><dd>{decision.request.artistName} · {formatMoney(decision.request.quotedPrice)}</dd></div>
+            <div><dt>Artist</dt><dd>{decision.request.artistName} · {money(decision.request.quotedPrice)}</dd></div>
             <div><dt>Event</dt><dd>{decision.request.eventType} · {decision.request.eventDate}</dd></div>
             <div><dt>Location</dt><dd>{decision.request.location}</dd></div>
             <div><dt>Description</dt><dd>{decision.request.description}</dd></div>

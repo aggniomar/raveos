@@ -119,7 +119,7 @@ export default function EventCalendar() {
           <p className="subtitle">
             {selected.location} · {selected.date} · {selected.startTime}–{selected.endTime}
           </p>
-          <p>Expected {selected.expectedAttendance} · Actual {selected.actualAttendance} · Capacity {selected.capacity}</p>
+          <p>Expected {selected.expectedAttendance} · Seats taken {selected.enrolled} · Attendance {selected.actualAttendance} · Capacity {selected.capacity}</p>
           <StatusBadge value={selected.status} />
         </Modal>
       )}

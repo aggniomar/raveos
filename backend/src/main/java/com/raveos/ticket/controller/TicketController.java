@@ -1,9 +1,11 @@
 package com.raveos.ticket.controller;
 
+import com.raveos.common.PageResponse;
 import com.raveos.security.UserPrincipal;
 import com.raveos.ticket.dto.PublicTicketRequest;
 import com.raveos.ticket.dto.TicketRequest;
 import com.raveos.ticket.dto.TicketResponse;
+import com.raveos.ticket.dto.TicketStatsResponse;
 import com.raveos.ticket.entity.TicketStatus;
 import com.raveos.ticket.service.TicketService;
 import jakarta.validation.Valid;
@@ -20,8 +22,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/tickets")
 public class TicketController {
@@ -33,11 +33,19 @@ public class TicketController {
     }
 
     @GetMapping
-    public List<TicketResponse> list(
+    public PageResponse<TicketResponse> list(
             @RequestParam(required = false) String eventId,
-            @RequestParam(required = false) TicketStatus status
+            @RequestParam(required = false) TicketStatus status,
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size
     ) {
-        return ticketService.findAll(eventId, status);
+        return ticketService.find(eventId, status, q, page, size);
+    }
+
+    @GetMapping("/stats")
+    public TicketStatsResponse stats() {
+        return ticketService.stats();
     }
 
     @GetMapping("/{id}")

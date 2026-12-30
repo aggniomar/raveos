@@ -6,6 +6,7 @@ import com.raveos.artistrequest.dto.ArtistBookingRequestResponse;
 import com.raveos.artistrequest.dto.ArtistBookingUpdateRequest;
 import com.raveos.artistrequest.entity.ArtistBookingRequestStatus;
 import com.raveos.artistrequest.service.ArtistBookingRequestService;
+import com.raveos.common.PageResponse;
 import com.raveos.security.UserPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -51,8 +53,12 @@ public class ArtistBookingRequestController {
 
     @GetMapping("/inbox")
     @PreAuthorize("hasRole('ARTIST')")
-    public List<ArtistBookingRequestResponse> inbox(@AuthenticationPrincipal UserPrincipal principal) {
-        return service.findForArtistAccount(principal);
+    public PageResponse<ArtistBookingRequestResponse> inbox(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size
+    ) {
+        return service.findForArtistAccount(principal, page, size);
     }
 
     @PostMapping("/notifications/read")
@@ -64,8 +70,11 @@ public class ArtistBookingRequestController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STAFF')")
-    public List<ArtistBookingRequestResponse> list() {
-        return service.findAll();
+    public PageResponse<ArtistBookingRequestResponse> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size
+    ) {
+        return service.findAll(page, size);
     }
 
     @PostMapping("/{id}/confirm")

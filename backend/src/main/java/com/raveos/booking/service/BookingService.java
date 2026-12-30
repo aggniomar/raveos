@@ -17,6 +17,11 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
@@ -54,11 +59,11 @@ public class BookingService {
         } else {
             bookings = bookingRepository.findAll();
         }
-        return bookings.stream().map(this::toResponse).toList();
+        return toResponses(bookings);
     }
 
     public BookingResponse findById(String id) {
-        return toResponse(getById(id));
+        return toResponses(List.of(getById(id))).get(0);
     }
 
     public BookingResponse create(BookingRequest request) {
@@ -104,7 +109,7 @@ public class BookingService {
         booking.setUpdatedAt(Instant.now());
         Booking saved = bookingRepository.save(booking);
         activityService.record("BOOKING", "CANCELLED", "Cancelled a booking");
-        return toResponse(saved);
+        return toResponses(List.of(saved)).get(0);
     }
 
     public void delete(String id) {
@@ -121,6 +126,7 @@ public class BookingService {
             return;
         }
         List<Booking> existing = bookingRepository.findByArtistIdAndStatusIn(artistId, ACTIVE_BOOKINGS);
+        Map<String, Event> events = eventService.byIds(idsOf(existing, Booking::getEventId));
         for (Booking other : existing) {
             if (bookingIdToExclude != null && bookingIdToExclude.equals(other.getId())) {
                 continue;
@@ -128,13 +134,8 @@ public class BookingService {
             if (event.getId().equals(other.getEventId())) {
                 continue;
             }
-            Event otherEvent;
-            try {
-                otherEvent = eventService.getById(other.getEventId());
-            } catch (ApiException ignored) {
-                continue;
-            }
-            if (otherEvent.getStatus() == EventStatus.CANCELLED) {
+            Event otherEvent = events.get(other.getEventId());
+            if (otherEvent == null || otherEvent.getStatus() == EventStatus.CANCELLED) {
                 continue;
             }
             if (event.overlaps(otherEvent)) {
@@ -152,22 +153,19 @@ public class BookingService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Booking not found"));
     }
 
-    private BookingResponse toResponse(Booking booking) {
-        com.raveos.event.dto.EventResponse event = null;
-        ArtistResponse artist = null;
-        try {
-            event = eventService.findById(booking.getEventId());
-        } catch (ApiException ignored) {
-            // Event may have been removed; keep the booking record visible.
-        }
-        if (booking.getArtistId() != null) {
-            try {
-                artist = artistService.findById(booking.getArtistId());
-            } catch (ApiException ignored) {
-                // Artist may have been removed.
-            }
-        }
-        return BookingResponse.from(booking, event, artist);
+    /** Reads all the events once and all the artists once. A booking stays visible when they were removed. */
+    private List<BookingResponse> toResponses(List<Booking> bookings) {
+        Map<String, Event> events = eventService.byIds(idsOf(bookings, Booking::getEventId));
+        Map<String, ArtistResponse> artists = artistService.byIds(idsOf(bookings, Booking::getArtistId));
+        return bookings.stream().map(booking -> {
+            Event event = events.get(booking.getEventId());
+            return BookingResponse.from(booking, event == null ? null : eventService.toResponse(event),
+                    artists.get(booking.getArtistId()));
+        }).toList();
+    }
+
+    private Set<String> idsOf(List<Booking> bookings, Function<Booking, String> id) {
+        return bookings.stream().map(id).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
     private ArtistResponse resolveArtist(String artistId) {

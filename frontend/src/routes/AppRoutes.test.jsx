@@ -29,6 +29,12 @@ beforeEach(() => {
   });
 });
 
+const pageOf = (items, page = 0, total = items.length) => ({ items, page, size: 25, total });
+
+function lastParams(url) {
+  return api.defaults.adapter.mock.calls.map(([config]) => config).filter((config) => config.url === url).at(-1)?.params;
+}
+
 function signIn(user) {
   localStorage.setItem("raveos_token", "token");
   localStorage.setItem("raveos_user", JSON.stringify(user));
@@ -166,14 +172,14 @@ test("a customer corrects their name but not their email", async () => {
   ));
 });
 
-test("deletion requests come first, with their date limit", async () => {
+test("deletion requests show their date limit", async () => {
   signIn(PEOPLE.ADMIN);
   const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-  answers["get /users"] = [
-    { id: "10", name: "Normal", email: "a@test.local", role: "USER", active: true },
-    { id: "11", name: "Recent", email: "b@test.local", role: "USER", active: true, deletionRequestedAt: daysAgo(2) },
+  answers["get /users"] = pageOf([
     { id: "12", name: "Late", email: "c@test.local", role: "USER", active: true, deletionRequestedAt: daysAgo(31) },
-  ];
+    { id: "11", name: "Recent", email: "b@test.local", role: "USER", active: true, deletionRequestedAt: daysAgo(2) },
+    { id: "10", name: "Normal", email: "a@test.local", role: "USER", active: true },
+  ]);
   open("/users");
 
   await screen.findByText("Normal");
@@ -181,4 +187,83 @@ test("deletion requests come first, with their date limit", async () => {
   expect(rows[0]).toHaveTextContent(/Late.*Overdue since \d+ \w+ \d{4}/);
   expect(rows[1]).toHaveTextContent(/Recent.*Delete before \d+ \w+ \d{4}/);
   expect(rows[2]).toHaveTextContent("Normal");
+});
+
+const NIGHT = { id: "e1", name: "Night", date: "2099-01-10", startTime: "22:00:00", endTime: "05:00:00", status: "CONFIRMED", location: "Kenitra", capacity: 200, enrolled: 7, actualAttendance: 0, standardPrice: 150, vipPrice: 0 };
+const TICKET = { id: "t1", eventId: "e1", customerName: "Guest", customerEmail: "g@test.local", ticketType: "EARLY_BIRD", price: 150, status: "VALID" };
+
+test("tickets are searched on the server and read page by page", async () => {
+  signIn(PEOPLE.STAFF);
+  answers["get /events"] = [NIGHT];
+  answers["get /tickets/stats"] = { total: 60, valid: 50, used: 4, revenue: 8100 };
+  answers["get /tickets"] = pageOf([TICKET], 0, 60);
+  open("/tickets");
+
+  expect(await screen.findByText("Guest")).toBeInTheDocument();
+  expect(screen.getByText("8,100 DH")).toBeInTheDocument();
+  expect(screen.getByText("1–25 of 60")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+
+  await userEvent.type(screen.getByPlaceholderText(/search customer/i), "guest");
+  await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+  await vi.waitFor(() => expect(lastParams("/tickets")).toMatchObject({ q: "guest", page: 0 }));
+  await userEvent.click(await screen.findByRole("button", { name: "Next" }));
+  await vi.waitFor(() => expect(lastParams("/tickets")).toMatchObject({ q: "guest", page: 1 }));
+});
+
+test("editing a ticket keeps its type", async () => {
+  signIn(PEOPLE.STAFF);
+  answers["get /events"] = [NIGHT];
+  answers["get /tickets/stats"] = { total: 1, valid: 1, used: 0, revenue: 150 };
+  answers["get /tickets"] = pageOf([TICKET]);
+  answers["put /tickets/t1"] = TICKET;
+  open("/tickets");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  expect(screen.getByRole("option", { name: "Night (7/200)" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Save ticket" }));
+
+  await vi.waitFor(() => {
+    const call = api.defaults.adapter.mock.calls.map(([config]) => config).find((config) => config.method === "put");
+    expect(JSON.parse(call.data)).toMatchObject({ ticketType: "EARLY_BIRD", price: 150 });
+  });
+});
+
+test("a price left empty in the event form is sent empty", async () => {
+  signIn(PEOPLE.ADMIN);
+  answers["get /events"] = [NIGHT];
+  answers["put /events/e1"] = NIGHT;
+  open("/events");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save event" }));
+
+  await vi.waitFor(() => {
+    const call = api.defaults.adapter.mock.calls.map(([config]) => config).find((config) => config.method === "put");
+    expect(JSON.parse(call.data)).toMatchObject({ earlyBirdPrice: null, standardPrice: 150, vipPrice: 0 });
+  });
+});
+
+test("a visitor sees only the ticket types that are on sale", async () => {
+  answers["get /events/public"] = [NIGHT];
+  answers["get /events/public/e1"] = NIGHT;
+  open("/join-party");
+
+  await userEvent.click(await screen.findByRole("button", { name: "More details" }));
+
+  expect(await screen.findByRole("button", { name: /^Standard.*150 DH/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^VIP.*Free/ })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Early bird/ })).toBeNull();
+});
+
+test("an event without prices cannot be booked", async () => {
+  const unpriced = { ...NIGHT, standardPrice: null, vipPrice: null };
+  answers["get /events/public"] = [unpriced];
+  answers["get /events/public/e1"] = unpriced;
+  open("/join-party");
+
+  await userEvent.click(await screen.findByRole("button", { name: "More details" }));
+
+  expect(await screen.findByRole("heading", { name: "Book a ticket" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Book / })).toBeNull();
 });

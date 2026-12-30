@@ -1,6 +1,8 @@
 package com.raveos;
 
 import com.jayway.jsonpath.JsonPath;
+import com.mongodb.event.CommandListener;
+import com.mongodb.event.CommandStartedEvent;
 import com.raveos.security.JwtService;
 import com.raveos.user.entity.Role;
 import com.raveos.user.entity.User;
@@ -9,6 +11,7 @@ import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -24,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.GenericContainer;
@@ -34,10 +38,12 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Runs the whole application on a real, empty MongoDB in Docker. */
 @SpringBootTest
-@Import(IntegrationTest.TestClock.class)
+@Import({IntegrationTest.TestClock.class, IntegrationTest.QueryCounter.class})
 public abstract class IntegrationTest {
 
     protected static final String PASSWORD = "test-password-1";
@@ -104,6 +110,32 @@ public abstract class IntegrationTest {
                 }
             };
         }
+    }
+
+    /** Counts the reads sent to the database. */
+    @TestConfiguration
+    static class QueryCounter {
+
+        static final AtomicInteger reads = new AtomicInteger();
+
+        @Bean
+        MongoClientSettingsBuilderCustomizer countReads() {
+            return settings -> settings.addCommandListener(new CommandListener() {
+                @Override
+                public void commandStarted(CommandStartedEvent event) {
+                    if (Set.of("find", "aggregate", "count").contains(event.getCommandName())) {
+                        reads.incrementAndGet();
+                    }
+                }
+            });
+        }
+    }
+
+    /** How many times a page reads the database. */
+    protected int readsFor(String path, String token) throws Exception {
+        QueryCounter.reads.set(0);
+        get(path, token).andExpect(MockMvcResultMatchers.status().isOk());
+        return QueryCounter.reads.get();
     }
 
     /** Morocco is on GMT all year since 20 September 2026. */

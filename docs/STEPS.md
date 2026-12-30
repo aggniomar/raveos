@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.7.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.8.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -78,7 +78,7 @@ Part 1 keeps one small, read-only check that Azure allows Container Apps on the 
 | N5 | The public event answer includes the equipment list and attendance figures. Harmless behind a login, wrong once the page is public | 1.5 |
 | N6 | `/api/auth/register` lets anyone on the internet create a pending STAFF account. The website does not use it | 1.5 |
 | N7 | The privacy policy promises deletion within 30 days and 12 months of activity history. Nothing in the code does this | 1.6 |
-| N8 | An unknown ticket type is silently sold as STANDARD | 1.8 |
+| N8 | An unknown ticket type is silently sold as STANDARD | 1.7 |
 | N9 | A host that sleeps cannot run a timer reliably, so "expires after 24 hours" cannot depend on one | 1.8 |
 
 ---
@@ -140,7 +140,7 @@ Branch `fix/personal-data`
   - MongoDB deletes old records by itself (TTL indexes): activity after 365 days, tickets and artist requests after 5 years.
   - The Users page shows deletion requests first, with the date limit (request + 30 days).
 
-### 1.7 Correct counts, prices and speed `[ ]`
+### 1.7 Correct counts, prices and speed `[x]`
 Branch `fix/capacity-and-data`
 - Seats reserved in one indivisible database operation, so they cannot be oversold (#11).
 - Correct counts when a ticket moves (N3). Cancelled event: tickets cancelled. Event with tickets: cannot be deleted (N4).

@@ -75,6 +75,7 @@ class AccessRulesTest extends IntegrationTest {
             POST   /api/bookings/{id}/cancel                     401 403 403 404 404 404
             DELETE /api/bookings/{id}                            401 403 403 404 404 404
             GET    /api/tickets                                  401 403 403 200 200 200
+            GET    /api/tickets/stats                            401 403 403 200 200 200
             GET    /api/tickets/{id}                             401 403 403 404 404 404
             POST   /api/tickets                                  401 403 403 400 400 400
             PUT    /api/tickets/{id}                             401 403 403 400 400 400

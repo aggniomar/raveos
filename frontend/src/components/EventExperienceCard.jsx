@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
 import StatusBadge from "./StatusBadge.jsx";
+import { fromPrice } from "../utils/money.js";
 
 function formatDate(value) {
   return value
     ? new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(`${value}T12:00:00`))
     : "Date to be announced";
-}
-
-function formatMoney(value) {
-  return `€${Number(value || 0).toLocaleString()}`;
 }
 
 export default function EventExperienceCard({ event, onDetails }) {
@@ -63,8 +60,8 @@ export default function EventExperienceCard({ event, onDetails }) {
           <span>{event.location}</span>
         </div>
         <div className="experience-stats">
-          <strong>{event.soldOut ? "Sold out" : "Tickets available"}</strong>
-          <span>From {formatMoney(event.earlyBirdPrice || event.standardPrice)}</span>
+          {event.soldOut && <strong>Sold out</strong>}
+          <span>{fromPrice(event)}</span>
         </div>
         <button className="btn" type="button" onClick={() => onDetails(event)}>
           More details

@@ -20,16 +20,16 @@ export function listMyArtistBookingRequests() {
   return api.get("/artist-booking-requests/mine").then((res) => res.data);
 }
 
-export function listArtistBookingInbox() {
-  return api.get("/artist-booking-requests/inbox").then((res) => res.data);
+export function listArtistBookingInbox(params) {
+  return api.get("/artist-booking-requests/inbox", { params }).then((res) => res.data);
 }
 
 export function markArtistRequestNotificationsRead() {
   return api.post("/artist-booking-requests/notifications/read");
 }
 
-export function listArtistBookingRequests() {
-  return api.get("/artist-booking-requests").then((res) => res.data);
+export function listArtistBookingRequests(params) {
+  return api.get("/artist-booking-requests", { params }).then((res) => res.data);
 }
 
 export function confirmArtistBookingRequest(id, message = "") {

@@ -11,7 +11,8 @@ import { cancelBooking, createBooking, deleteBooking, listBookings, updateBookin
 import { listEvents } from "../../services/eventService.js";
 import { listArtists } from "../../services/artistService.js";
 import { getErrorMessage } from "../../services/api.js";
-import PageStats, { countBy, money, sumBy } from "../../components/PageStats.jsx";
+import PageStats, { countBy, sumBy } from "../../components/PageStats.jsx";
+import { money } from "../../utils/money.js";
 
 const emptyBooking = {
   eventId: "",
@@ -224,7 +225,7 @@ export default function Bookings() {
                   <td>{booking.event?.name || booking.eventId}</td>
                   <td>{booking.artist?.stageName || booking.artist?.name || "—"}</td>
                   <td>{booking.bookingDate}</td>
-                  <td>€{Number(booking.amount || 0).toLocaleString()}</td>
+                  <td>{money(booking.amount)}</td>
                   <td><StatusBadge value={booking.status} /></td>
                   <td className="row-actions">
                     <button className="btn ghost" type="button" onClick={() => setSelected(booking)}>View</button>
