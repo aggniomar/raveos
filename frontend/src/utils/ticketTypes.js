@@ -28,3 +28,9 @@ export function ticketTypeLabel(type) {
 export function ticketTypeText(type) {
   return TICKET_TYPES.find((item) => item.id === ticketTypeId(type)).text;
 }
+
+/** For the team. An old ticket can have a type that does not exist any more: it stays as it is. */
+export function ticketTypeName(type, t) {
+  const known = TICKET_TYPES.find((item) => item.id === ticketTypeId(type));
+  return known ? t(known.text) : type;
+}

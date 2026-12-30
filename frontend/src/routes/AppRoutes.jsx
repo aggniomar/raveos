@@ -5,6 +5,7 @@ import Loading from "../components/Loading.jsx";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
 import RoleLanding from "../components/RoleLanding.jsx";
 import SiteLayout from "../components/SiteLayout.jsx";
+import OfficeLayout from "../components/office/OfficeLayout.jsx";
 import FrontPage from "../pages/customer/FrontPage.jsx";
 import { ROUTE_ROLES } from "./access.js";
 
@@ -50,6 +51,12 @@ export default function AppRoutes() {
             <Route path="/privacy-account" element={<PrivacyAccount />} />
           </Route>
         </Route>
+        <Route element={<OfficeLayout />}>
+          <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
+            <Route path="/reservations" element={<Reservations />} />
+            <Route path="/tickets" element={<Tickets />} />
+          </Route>
+        </Route>
         <Route element={<AppLayout />}>
           <Route element={<ProtectedRoute />}>
             <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
@@ -59,8 +66,6 @@ export default function AppRoutes() {
               <Route path="/artists" element={<Artists />} />
               <Route path="/artist-applications" element={<ArtistApplications />} />
               <Route path="/equipment" element={<Equipment />} />
-              <Route path="/reservations" element={<Reservations />} />
-              <Route path="/tickets" element={<Tickets />} />
               <Route path="/settings" element={<Settings />} />
             </Route>
             <Route element={<ProtectedRoute roles={ROUTE_ROLES["/bookings"]} />}>

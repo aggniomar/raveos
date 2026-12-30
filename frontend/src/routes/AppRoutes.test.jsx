@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import api from "../services/api.js";
@@ -157,8 +157,8 @@ test("tickets are searched on the server and read page by page", async () => {
   expect(screen.getByText("1–25 of 60")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
 
-  await userEvent.type(screen.getByPlaceholderText(/search customer/i), "guest");
-  await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+  await userEvent.type(screen.getByRole("searchbox"), "guest");
+  await userEvent.click(within(screen.getByRole("search")).getByRole("button", { name: "Search" }));
   await vi.waitFor(() => expect(lastParams("/tickets")).toMatchObject({ q: "guest", page: 0 }));
   await userEvent.click(await screen.findByRole("button", { name: "Next" }));
   await vi.waitFor(() => expect(lastParams("/tickets")).toMatchObject({ q: "guest", page: 1 }));
@@ -174,7 +174,7 @@ test("editing a ticket keeps its type", async () => {
 
   await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
   expect(screen.getByRole("option", { name: "Night (7/200)" })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Save ticket" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save the ticket" }));
 
   await vi.waitFor(() => {
     const call = api.defaults.adapter.mock.calls.map(([config]) => config).find((config) => config.method === "put");

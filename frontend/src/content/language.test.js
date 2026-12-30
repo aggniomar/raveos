@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { formatDay, formatMoment } from "../utils/clubTime.js";
 import { fromPrice, money, ticketPrice } from "../utils/money.js";
-import { savedLanguage, serverErrorIn, textIn } from "./language.js";
+import { savedLanguage, serverErrorIn, serverTextIn, textIn } from "./language.js";
 
 const refused = (message, details = []) => ({ response: { data: { message, details } } });
 const spaces = (text) => text.replace(/\s/g, " ");
@@ -44,4 +44,13 @@ test.each([
   ["no answer from the server", new Error("Network Error")],
 ])("%s gives the text of the page in French", (_, error) => {
   expect(serverErrorIn("fr", error, "Réessayer")).toBe("Réessayer");
+});
+
+test("a server sentence with values is translated", () => {
+  expect(serverErrorIn("fr", refused("Already inside: 2 of 4. Check the number and try again."), "Réessayer"))
+    .toBe("Déjà à l’intérieur : 2 sur 4. Vérifiez le nombre et réessayez.");
+  expect(serverTextIn("fr", 'Cancelled event "Night (1+1)"')).toBe("Soirée « Night (1+1) » annulée");
+  expect(serverTextIn("fr", 'Created a staff account "Ali"')).toBe("Compte équipe « Ali » créé");
+  expect(serverTextIn("fr", "Something new")).toBe("Something new");
+  expect(serverTextIn("en", "Cancelled a ticket")).toBe("Cancelled a ticket");
 });

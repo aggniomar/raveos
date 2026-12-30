@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { savedLanguage, saveLanguage, serverErrorIn, textIn } from "../content/language.js";
+import { labelIn, savedLanguage, saveLanguage, serverErrorIn, serverTextIn, textIn } from "../content/language.js";
 import { formatDay, formatMoment, formatNight } from "../utils/clubTime.js";
 import { fromPrice, money, ticketPrice } from "../utils/money.js";
 
@@ -18,7 +18,9 @@ export function LanguageProvider({ children }) {
     language,
     setLanguage,
     t: (path, values) => textIn(language, path, values),
+    label: (group, value) => labelIn(language, group, value),
     serverError: (error, fallback) => serverErrorIn(language, error, fallback),
+    serverText: (text) => serverTextIn(language, text),
     money: (amount) => money(amount, language),
     ticketPrice: (price) => ticketPrice(price, language),
     fromPrice: (event) => fromPrice(event, language),

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import en from "./en.json";
 import fr from "./fr.json";
 import serverErrorsFr from "./serverErrors.fr.json";
+import serverPatternsFr from "./serverPatterns.fr.json";
 
 const SOURCES = import.meta.glob("../**/*.{js,jsx}", { query: "?raw", import: "default", eager: true });
 const SERVER = import.meta.glob("../../../backend/src/main/java/**/*.java", { query: "?raw", import: "default", eager: true });
@@ -46,5 +47,20 @@ describe("site texts", () => {
   it("translate messages that the server still sends", () => {
     const server = Object.values(SERVER).join();
     expect(Object.keys(serverErrorsFr).filter((message) => !server.includes(`"${message}"`))).toEqual([]);
+  });
+
+  it("translate sentences with values that the server still sends", () => {
+    const server = Object.values(SERVER).join().replaceAll('\\"', "'");
+    const gone = Object.keys(serverPatternsFr).filter((pattern) => pattern.replaceAll('"', "'")
+      .split(/\{\w+\}|(?= an? \w+ account)|(?<=account) |Confirmed (?=customer)|Declined (?=customer)/)
+      .map((part) => part.trim())
+      .some((part) => part.length > 2 && !server.includes(part)));
+    expect(gone).toEqual([]);
+  });
+
+  it("keep the values of the server in French", () => {
+    const different = Object.entries(serverPatternsFr)
+      .filter(([english, french]) => String(placeholders(english)) !== String(placeholders(french)));
+    expect(different).toEqual([]);
   });
 });
