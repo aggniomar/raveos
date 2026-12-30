@@ -736,14 +736,6 @@ textarea {
   font-size: 13px;
 }
 
-.field-source {
-  margin-left: 4px;
-  color: #aaa9a3;
-  font-size: 9px;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-
 .field-help {
   display: block;
   margin-top: 5px;
@@ -1021,13 +1013,6 @@ input[readonly] {
   color: var(--heading);
 }
 
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
 .badge.created,
 .badge.updated { background: var(--accent-soft); color: var(--accent); }
 .badge.deleted { background: var(--danger-soft); color: var(--danger); }
@@ -1116,44 +1101,6 @@ input[readonly] {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.customer-request-panel {
-  margin-top: 30px;
-}
-
-.customer-request-panel {
-  margin-bottom: 34px;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.customer-request-panel h2 {
-  margin: 0 0 4px;
-}
-
-.request-details {
-  margin: 0 0 18px;
-}
-
-.request-details > div {
-  padding: 9px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.request-details dt {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.request-details dd {
-  margin: 4px 0 0;
-  line-height: 1.5;
 }
 
 .customer-notification {

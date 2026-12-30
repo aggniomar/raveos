@@ -74,6 +74,7 @@ function SessionLinks() {
 
   return (
     <>
+      {role === "ARTIST" && <Link className="text-link" to="/bookings">{t("nav.requests")}</Link>}
       <Link className="text-link" to={isStaffRole(role) ? "/dashboard" : "/privacy-account"}>
         {isStaffRole(role) ? t("nav.backOffice") : t("nav.account")}
       </Link>

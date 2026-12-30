@@ -1,316 +1,211 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import Modal from "../../components/Modal.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Loading from "../../components/Loading.jsx";
-import ArtistBookingRequestsPanel from "../../components/ArtistBookingRequestsPanel.jsx";
+import { useSearchParams } from "react-router-dom";
+import Dialog from "../../components/office/Dialog.jsx";
+import Figures from "../../components/office/Figures.jsx";
+import Filters, { FilterSelect } from "../../components/office/Filters.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import Status from "../../components/office/Status.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
+import { listArtistBookingRequests } from "../../services/artistBookingRequestService.js";
+import { listArtists } from "../../services/artistService.js";
 import { cancelBooking, createBooking, deleteBooking, listBookings, updateBooking } from "../../services/bookingService.js";
 import { listEvents } from "../../services/eventService.js";
-import { listArtists } from "../../services/artistService.js";
-import { getErrorMessage } from "../../services/api.js";
-import PageStats, { countBy, sumBy } from "../../components/PageStats.jsx";
-import { money } from "../../utils/money.js";
+import { artistName } from "../../utils/photos.js";
+import { useAction } from "../../utils/useAction.js";
+import { useLoaded } from "../../utils/useLoaded.js";
+import ArtistRequests from "./ArtistRequests.jsx";
+import BookingForm, { BOOKING_STATUSES } from "./BookingForm.jsx";
+import MyArtistRequests from "./MyArtistRequests.jsx";
 
-const emptyBooking = {
-  eventId: "",
-  artistId: "",
-  bookingDate: "",
-  status: "PENDING",
-  amount: 0,
-  notes: "",
-};
+/** The server filters by status and night. The words are searched here, in the names and the notes. */
+async function loadAll(q, status, eventId) {
+  const [found, all, events, artists] = await Promise.all([
+    listBookings({ status: status || undefined, eventId: eventId || undefined }),
+    listBookings(),
+    listEvents(),
+    listArtists(),
+  ]);
+  const words = q.toLowerCase();
+  const bookings = found.filter((booking) => (
+    [booking.event?.name, booking.artist?.name, booking.artist?.stageName, booking.notes]
+      .some((text) => (text || "").toLowerCase().includes(words))
+  ));
+  return { bookings, all, events, artists };
+}
 
+/** An artist and the team have the same address, but not the same page. */
 export default function Bookings() {
   const { role } = useAuth();
+  return role === "ARTIST" ? <MyArtistRequests /> : <OfficeBookings />;
+}
+
+function OfficeBookings() {
+  const { t, label, money, formatDay } = useLanguage();
   const toast = useToast();
-  const isArtist = role === "ARTIST";
   const [searchParams] = useSearchParams();
-  const [bookings, setBookings] = useState([]);
-  const [inventory, setInventory] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [artists, setArtists] = useState([]);
-  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const incoming = searchParams.get("q") || "";
+  const { data, loading, error: loadError, load, reload } = useLoaded(loadAll);
+  const [query, setQuery] = useState(incoming);
   const [status, setStatus] = useState("");
   const [eventId, setEventId] = useState("");
-  const [loading, setLoading] = useState(!isArtist);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
-  const { register, handleSubmit, reset, setValue, watch } = useForm({ defaultValues: emptyBooking });
-  const selectedEventId = watch("eventId");
-  const selectedArtistId = watch("artistId");
-  const formEvent = events.find((event) => event.id === selectedEventId);
-  const formArtist = artists.find((artist) => artist.id === selectedArtistId);
+  const { run, busy, error, clear } = useAction();
+  const { bookings, all, events, artists } = data || { bookings: [], all: [], events: [], artists: [] };
 
-  function applyEventDetails(id) {
-    const event = events.find((item) => item.id === id);
-    setValue("bookingDate", event?.date || "", { shouldDirty: true, shouldValidate: true });
-  }
-
-  function applyArtistPrice(id) {
-    const artist = artists.find((item) => item.id === id);
-    setValue("amount", Number(artist?.bookingPrice || 0), { shouldDirty: true, shouldValidate: true });
-  }
-
-  async function refresh(nextQuery) {
-    if (isArtist) {
-      return;
-    }
-    const text = typeof nextQuery === "string" ? nextQuery : query;
-    setLoading(true);
-    try {
-      const [bookingData, allBookings, eventData, artistData] = await Promise.all([
-        listBookings({ status: status || undefined, eventId: eventId || undefined }),
-        listBookings(),
-        listEvents(),
-        listArtists(),
-      ]);
-      const needle = text.trim().toLowerCase();
-      const filtered = needle
-        ? bookingData.filter((booking) => [
-          booking.event?.name,
-          booking.artist?.name,
-          booking.artist?.stageName,
-          booking.notes,
-          booking.status,
-        ].some((value) => String(value || "").toLowerCase().includes(needle)))
-        : bookingData;
-      setBookings(filtered);
-      setInventory(allBookings);
-      setEvents(eventData);
-      setArtists(artistData);
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load bookings"));
-    } finally {
-      setLoading(false);
-    }
+  function search(changes = {}) {
+    const wanted = { query, status, eventId, ...changes };
+    clear();
+    load(wanted.query.trim(), wanted.status, wanted.eventId);
   }
 
   useEffect(() => {
-    if (isArtist) {
-      return;
-    }
-    const incoming = searchParams.get("q") || "";
     setQuery(incoming);
-    refresh(incoming);
-  }, [searchParams, isArtist]);
+    search({ query: incoming });
+  }, [incoming]);
 
-  async function onSubmit(values) {
-    const payload = {
-      ...values,
-      artistId: values.artistId || null,
-      amount: Number(values.amount),
-    };
-    try {
-      if (editing === "new") {
-        await createBooking(payload);
-        toast.success("Booking added successfully.");
-      } else {
-        await updateBooking(editing.id, payload);
-        toast.success("Booking updated successfully.");
-      }
-      setEditing(null);
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not save booking"));
-    }
+  function edit(booking) {
+    clear();
+    setEditing(booking);
   }
 
-  async function onCancel(booking) {
-    const confirmed = await toast.confirm("Cancel this booking?");
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await cancelBooking(booking.id);
-      toast.success("Booking cancelled successfully.");
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not cancel booking"));
-    }
-  }
-
-  async function onDelete(booking) {
-    const confirmed = await toast.confirm("Delete this booking permanently?", { danger: true });
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await deleteBooking(booking.id);
-      toast.success("Booking deleted successfully.");
-      setEditing(null);
-      setSelected(null);
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not delete booking"));
-    }
-  }
-
-  if (isArtist) {
-    return (
-      <div>
-        <div className="page-header">
-          <div>
-            <h1 className="page-title">My booking requests</h1>
-            <p className="subtitle">
-              Manage customer requests for your services, and keep your live offer up to date.
-            </p>
-          </div>
-          <Link className="btn secondary" to="/book-artist#my-services">Edit my services</Link>
-        </div>
-        <ArtistBookingRequestsPanel mode="artist" />
-      </div>
+  async function save(booking) {
+    const isNew = editing === "new";
+    const saved = await run(
+      () => (isNew ? createBooking(booking) : updateBooking(editing.id, booking)),
+      t(isNew ? "officeBookings.added" : "officeBookings.saved"),
+      t("officeBookings.saveError"),
     );
+    if (saved) {
+      setEditing(null);
+      await reload();
+    }
   }
+
+  async function cancel(booking) {
+    const sure = await toast.confirm(t("officeBookings.cancelConfirm", { night: nightOf(booking) }), {
+      confirmLabel: t("officeBookings.cancelAction"),
+      cancelLabel: t("office.keep"),
+    });
+    if (sure && await run(() => cancelBooking(booking.id), t("officeBookings.cancelled"), t("officeBookings.cancelError"))) {
+      await reload();
+    }
+  }
+
+  async function remove(booking) {
+    const sure = await toast.confirm(t("officeBookings.deleteConfirm", { night: nightOf(booking) }), {
+      confirmLabel: t("officeBookings.deleteAction"),
+      cancelLabel: t("office.keep"),
+    });
+    if (sure && await run(() => deleteBooking(booking.id), t("officeBookings.deleted"), t("officeBookings.deleteError"))) {
+      setEditing(null);
+      await reload();
+    }
+  }
+
+  const count = (wanted) => (data ? all.filter((booking) => booking.status === wanted).length : "—");
+  const agreed = all.filter((booking) => ["CONFIRMED", "COMPLETED"].includes(booking.status))
+    .reduce((total, booking) => total + Number(booking.amount || 0), 0);
 
   return (
-    <div>
-      <ArtistBookingRequestsPanel mode="staff" />
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Bookings</h1>
-          <p className="subtitle">Connect events, artists, and commercial status.</p>
-        </div>
-        <button className="btn" type="button" onClick={() => { setEditing("new"); reset(emptyBooking); }}>New booking</button>
-      </div>
-      <PageStats cards={[
-        { label: "Total bookings", value: inventory.length, icon: "bookings", tone: "slate", hint: "All artist reservations" },
-        { label: "Pending", value: countBy(inventory, (booking) => booking.status === "PENDING"), icon: "bookings", tone: "orange", hint: "Waiting for confirmation" },
-        { label: "Confirmed", value: countBy(inventory, (booking) => booking.status === "CONFIRMED"), icon: "bookings", tone: "green", hint: "Signed and scheduled" },
-        {
-          label: "Confirmed value",
-          value: money(sumBy(inventory, (booking) => (
-            booking.status === "CONFIRMED" || booking.status === "COMPLETED" ? booking.amount : 0
-          ))),
-          icon: "revenue",
-          tone: "blue",
-          hint: "Confirmed and completed fees",
-        },
+    <div className="office-page">
+      <header className="office-head">
+        <h1>{t("office.bookings")}</h1>
+        <button className="button button-main" type="button" onClick={() => edit("new")}>{t("officeBookings.new")}</button>
+      </header>
+      <section>
+        <h2>{t("officeRequests.title")}</h2>
+        <ArtistRequests readPage={listArtistBookingRequests} />
+      </section>
+      <h2>{t("officeBookings.title")}</h2>
+      <Figures items={[
+        { label: t("officeBookings.total"), value: data ? all.length : "—" },
+        { label: t("officeBookings.pending"), value: count("PENDING") },
+        { label: t("officeBookings.confirmed"), value: count("CONFIRMED") },
+        { label: t("officeBookings.agreed"), value: money(data && agreed), help: t("officeBookings.agreedHelp") },
       ]} />
-      <div className="toolbar">
-        <input placeholder="Search event or artist" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          <option value="PENDING">PENDING</option>
-          <option value="CONFIRMED">CONFIRMED</option>
-          <option value="CANCELLED">CANCELLED</option>
-          <option value="COMPLETED">COMPLETED</option>
-        </select>
-        <select value={eventId} onChange={(e) => setEventId(e.target.value)}>
-          <option value="">All events</option>
-          {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
-        </select>
-        <button className="btn secondary" type="button" onClick={() => refresh()}>Filter</button>
-      </div>
-      {loading ? <Loading /> : bookings.length === 0 ? (
-        <div className="empty">No bookings yet.</div>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Event</th>
-                <th>Artist</th>
-                <th>Date</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th></th>
+      <Filters query={query} onQuery={setQuery} onSearch={() => search()} placeholder={t("officeBookings.searchExample")}>
+        <FilterSelect
+          label={t("office.status")}
+          all={t("office.allStatuses")}
+          value={status}
+          onChange={(value) => { setStatus(value); search({ status: value }); }}
+          options={BOOKING_STATUSES.map((value) => [value, label("bookingStatus", value)])}
+        />
+        <FilterSelect
+          label={t("office.night")}
+          all={t("office.allNights")}
+          value={eventId}
+          onChange={(value) => { setEventId(value); search({ eventId: value }); }}
+          options={events.map((event) => [event.id, event.name])}
+        />
+      </Filters>
+      {error && !editing && <p className="form-message" role="alert">{error}</p>}
+      <ListState
+        loading={loading}
+        error={loadError}
+        onRetry={reload}
+        empty={bookings.length === 0 && t(all.length === 0 ? "officeBookings.none" : "officeBookings.noneFound")}
+      >
+        <table className="rows">
+          <thead>
+            <tr>
+              <th>{t("office.night")}</th>
+              <th>{t("office.artist")}</th>
+              <th>{t("office.date")}</th>
+              <th>{t("officeBookings.amount")}</th>
+              <th>{t("office.status")}</th>
+              <th><span className="for-readers">{t("office.actions")}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {bookings.map((booking) => (
+              <tr key={booking.id}>
+                <td className="row-title"><strong>{nightOf(booking)}</strong></td>
+                <td data-label={t("office.artist")}>{artistName(booking.artist) || "—"}</td>
+                <td className="one-line" data-label={t("office.date")}>{formatDay(booking.bookingDate)}</td>
+                <td className="one-line" data-label={t("officeBookings.amount")}>{money(booking.amount)}</td>
+                <td data-label={t("office.status")}><Status of="bookingStatus" value={booking.status} /></td>
+                <td className="row-actions">
+                  <button className="text-link" type="button" onClick={() => setSelected(booking)}>{t("office.view")}</button>
+                  <button className="text-link" type="button" onClick={() => edit(booking)}>{t("office.edit")}</button>
+                  {booking.status !== "CANCELLED" && (
+                    <button className="text-link" type="button" disabled={busy} onClick={() => cancel(booking)}>{t("office.cancel")}</button>
+                  )}
+                  <button className="text-link" type="button" disabled={busy} onClick={() => remove(booking)}>{t("office.delete")}</button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {bookings.map((booking) => (
-                <tr key={booking.id}>
-                  <td>{booking.event?.name || booking.eventId}</td>
-                  <td>{booking.artist?.stageName || booking.artist?.name || "—"}</td>
-                  <td>{booking.bookingDate}</td>
-                  <td>{money(booking.amount)}</td>
-                  <td><StatusBadge value={booking.status} /></td>
-                  <td className="row-actions">
-                    <button className="btn ghost" type="button" onClick={() => setSelected(booking)}>View</button>
-                    <button className="btn secondary" type="button" onClick={() => { setEditing(booking); reset({ ...booking, artistId: booking.artistId || "" }); }}>Edit</button>
-                    {booking.status !== "CANCELLED" && (
-                      <button className="btn ghost" type="button" onClick={() => onCancel(booking)}>Cancel</button>
-                    )}
-                    <button className="btn danger" type="button" onClick={() => onDelete(booking)}>Delete</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </ListState>
       {selected && (
-        <Modal title="Booking details" onClose={() => setSelected(null)}>
-          <p>{selected.event?.name || selected.eventId}</p>
-          <p className="subtitle">{selected.notes || "No notes"}</p>
-          <StatusBadge value={selected.status} />
-        </Modal>
+        <Dialog title={nightOf(selected)} onClose={() => setSelected(null)}>
+          <p className="dialog-lead">{selected.notes || t("officeBookings.noNotes")}</p>
+          <dl className="facts">
+            <div><dt>{t("office.artist")}</dt><dd>{artistName(selected.artist) || "—"}</dd></div>
+            <div><dt>{t("office.date")}</dt><dd>{formatDay(selected.bookingDate)}</dd></div>
+            <div><dt>{t("officeBookings.amount")}</dt><dd>{money(selected.amount)}</dd></div>
+            <div><dt>{t("office.status")}</dt><dd>{label("bookingStatus", selected.status)}</dd></div>
+          </dl>
+        </Dialog>
       )}
       {editing && (
-        <Modal title={editing === "new" ? "Create booking" : "Edit booking"} onClose={() => setEditing(null)}>
-          <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
-            <div className="field">
-              <label>Event</label>
-              <select {...register("eventId", {
-                required: true,
-                onChange: (event) => applyEventDetails(event.target.value),
-              })}>
-                <option value="">Select event</option>
-                {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label>Artist</label>
-              <select {...register("artistId", {
-                onChange: (event) => applyArtistPrice(event.target.value),
-              })}>
-                <option value="">No artist</option>
-                {artists.map((artist) => <option key={artist.id} value={artist.id}>{artist.stageName || artist.name}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label>Date <span className="field-source">from event</span></label>
-              <input type="date" {...register("bookingDate", { required: true })} />
-            </div>
-            <div className="field">
-              <label>Schedule <span className="field-source">from event</span></label>
-              <input
-                type="text"
-                value={formEvent ? `${formEvent.startTime || "—"} – ${formEvent.endTime || "—"}` : ""}
-                placeholder="Select an event"
-                readOnly
-              />
-            </div>
-            <div className="field">
-              <label>Amount <span className="field-source">from artist price</span></label>
-              <input type="number" min="0" step="0.01" {...register("amount", { required: true })} />
-              {formArtist && <small className="field-help">Default rate for {formArtist.stageName || formArtist.name}</small>}
-            </div>
-            <div className="field">
-              <label>Location <span className="field-source">from event</span></label>
-              <input type="text" value={formEvent?.location || ""} placeholder="Select an event" readOnly />
-            </div>
-            <div className="field">
-              <label>Status</label>
-              <select {...register("status")}>
-                <option value="PENDING">PENDING</option>
-                <option value="CONFIRMED">CONFIRMED</option>
-                <option value="CANCELLED">CANCELLED</option>
-                <option value="COMPLETED">COMPLETED</option>
-              </select>
-            </div>
-            <div className="field full"><label>Notes</label><textarea {...register("notes")} /></div>
-            <div className="full row-actions">
-              <button className="btn" type="submit">Save booking</button>
-              {editing !== "new" && (
-                <button className="btn danger" type="button" onClick={() => onDelete(editing)}>Delete booking</button>
-              )}
-            </div>
-          </form>
-        </Modal>
+        <BookingForm
+          booking={editing}
+          events={events}
+          artists={artists}
+          busy={busy}
+          error={error}
+          onSave={save}
+          onDelete={() => remove(editing)}
+          onClose={() => edit(null)}
+        />
       )}
     </div>
   );
 }
+
+const nightOf = (booking) => booking.event?.name || booking.eventId;
