@@ -22,7 +22,7 @@ test("a customer cannot open the back office", async () => {
   signIn(PEOPLE.USER);
   open("/events");
 
-  expect(await screen.findByRole("heading", { level: 1 })).not.toHaveTextContent("Events");
+  expect(await screen.findByRole("heading", { level: 1 })).not.toHaveTextContent("Nights");
   expect(api.defaults.adapter).not.toHaveBeenCalledWith(expect.objectContaining({ url: "/events" }));
 });
 
@@ -30,7 +30,7 @@ test("staff can open the events page", async () => {
   signIn(PEOPLE.STAFF);
   open("/events");
 
-  expect(await screen.findByRole("heading", { level: 1, name: /events/i })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Nights" })).toBeInTheDocument();
 });
 
 test("signing in saves the session and leaves the login page", async () => {
@@ -89,7 +89,7 @@ test("a server problem does not sign anyone out", async () => {
   answers["get /auth/me"] = { status: 503 };
   open("/events");
 
-  expect(await screen.findByRole("heading", { level: 1, name: /events/i })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Nights" })).toBeInTheDocument();
   expect(localStorage.getItem("raveos_token")).toBe("token");
 });
 
@@ -189,7 +189,7 @@ test("a price left empty in the event form is sent empty", async () => {
   open("/events");
 
   await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
-  await userEvent.click(screen.getByRole("button", { name: "Save event" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save the night" }));
 
   await vi.waitFor(() => {
     const call = api.defaults.adapter.mock.calls.map(([config]) => config).find((config) => config.method === "put");
@@ -205,10 +205,10 @@ test("cancelling a night from its form asks first", async () => {
 
   await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
   await userEvent.selectOptions(document.querySelector("select[name=status]"), "CANCELLED");
-  await userEvent.click(screen.getByRole("button", { name: "Save event" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save the night" }));
 
   expect(await screen.findByText(/its tickets and reservations will be cancelled too/i)).toBeInTheDocument();
   expect(sent("put /events/e1")).toHaveLength(0);
-  await userEvent.click(screen.getByRole("button", { name: "Cancel the event" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cancel the night" }));
   await vi.waitFor(() => expect(sent("put /events/e1")).toHaveLength(1));
 });

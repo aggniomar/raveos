@@ -644,3 +644,262 @@ body[data-density="comfortable"] .rows td {
     grid-column: 1 / -1;
   }
 }
+
+/* A form in several parts */
+.form-group {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.form-group > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: var(--white);
+  font-size: var(--t-sub);
+  font-weight: 600;
+}
+
+.form-group h3 {
+  color: var(--white);
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+
+.gear-pick {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.gear-pick .choice:has(:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.photos img {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: var(--radius-s);
+  object-fit: cover;
+}
+
+@media (min-width: 560px) {
+  .form-row.form-row-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Nights */
+.night-rows {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.night-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  overflow: hidden;
+  padding: var(--space-4);
+}
+
+.night-row > img {
+  width: 100%;
+  height: 96px;
+  border-radius: var(--radius-s);
+  object-fit: cover;
+}
+
+.night-row h2 {
+  font-size: var(--t-sub);
+  overflow-wrap: anywhere;
+}
+
+.night-row-seats,
+.night-row > .row-actions {
+  grid-column: 1 / -1;
+}
+
+.night-row-seats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.night-row-seats p {
+  text-align: right;
+}
+
+.night-row-seats strong {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.night-row-seats .meter {
+  grid-column: 1 / -1;
+}
+
+.night-row > .row-actions {
+  margin-inline: calc(var(--space-3) * -1);
+}
+
+@media (min-width: 860px) {
+  .night-row {
+    grid-template-columns: 160px minmax(0, 1fr) 300px;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .night-row > img {
+    grid-row: 1 / span 2;
+    height: 120px;
+  }
+
+  .night-row-seats {
+    grid-column: 3;
+  }
+
+  .night-row > .row-actions {
+    grid-column: 2 / -1;
+    justify-self: end;
+    margin-block: 0;
+  }
+}
+
+/* Calendar. On a phone it is a list of the days that have a night. */
+.calendar {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.calendar thead {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.calendar tbody,
+.calendar tr,
+.calendar .has-nights {
+  display: block;
+}
+
+.calendar td {
+  display: none;
+}
+
+.calendar .has-nights {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.calendar time {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.calendar-weekday::first-letter {
+  text-transform: uppercase;
+}
+
+.calendar-weekday {
+  display: inline-block;
+  margin-right: 0.3em;
+}
+
+.calendar-night {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--white);
+  font: 500 var(--t-small)/1.35 Inter, "Segoe UI", system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.calendar-night-sure {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
+}
+
+.calendar-night:hover {
+  border-color: var(--white);
+}
+
+.calendar-key {
+  font-size: var(--t-small);
+}
+
+@media (min-width: 860px) {
+  .calendar thead {
+    position: static;
+    display: table-header-group;
+    clip-path: none;
+  }
+
+  .calendar tbody {
+    display: table-row-group;
+  }
+
+  .calendar tr {
+    display: table-row;
+  }
+
+  .calendar th {
+    padding: var(--space-3);
+    font-size: var(--t-small);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .calendar td,
+  .calendar .has-nights {
+    display: table-cell;
+    height: 112px;
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .calendar time {
+    color: inherit;
+    font-weight: 400;
+  }
+
+  .calendar-weekday {
+    display: none;
+  }
+
+  .calendar [aria-current] {
+    box-shadow: inset 0 0 0 2px var(--white);
+  }
+
+  .calendar [aria-current] time {
+    color: var(--white);
+    font-weight: 700;
+  }
+}
