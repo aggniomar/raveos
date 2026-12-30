@@ -1,442 +1,325 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import Loading from "../../components/Loading.jsx";
-import Modal from "../../components/Modal.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import WhatsAppStep from "../../components/WhatsAppStep.jsx";
-import BrandLogo from "../../components/BrandLogo.jsx";
+import ArtistProfileForm from "../../components/ArtistProfileForm.jsx";
+import { Field } from "../../components/Field.jsx";
+import SavedReference from "../../components/SavedReference.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useToast } from "../../context/ToastContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import {
   createArtistBookingRequest,
   listAvailableArtists,
   listMyArtistBookingRequests,
 } from "../../services/artistBookingRequestService.js";
-import { getMyArtistProfile, createMyArtistProfile, updateMyArtistProfile, deleteMyArtistProfile } from "../../services/artistApplicationService.js";
-import { getErrorMessage } from "../../services/api.js";
-import { money } from "../../utils/money.js";
-import { artistPhoto } from "../../utils/photos.js";
-import ImageUpload from "../../components/ImageUpload.jsx";
 import { clubToday } from "../../utils/clubTime.js";
+import { artistPhoto } from "../../utils/photos.js";
 
-function artistName(artist) {
-  return artist.stageName || artist.name;
+const STATUS = {
+  PENDING: "artists.statusPending",
+  CONFIRMED: "artists.statusConfirmed",
+  DECLINED: "artists.statusDeclined",
+};
+
+const artistName = (artist) => artist.stageName || artist.name;
+
+/** A list from the server: { state: "loading" | "ready" | "error", items, load }. */
+function useList(read) {
+  const [state, setState] = useState("loading");
+  const [items, setItems] = useState([]);
+
+  const load = useCallback(() => {
+    read()
+      .then((found) => {
+        setItems(found);
+        setState("ready");
+      })
+      .catch(() => setState("error"));
+  }, [read]);
+
+  useEffect(load, [load]);
+
+  return { state, items, load };
 }
 
-function formatDate(value) {
-  return value
-    ? new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(`${value}T12:00:00`))
-    : "Date to be announced";
+function ListProblem({ text, onRetry }) {
+  const { t } = useLanguage();
+  return (
+    <div className="notice" role="alert">
+      <p>{text}</p>
+      <button type="button" className="button" onClick={onRetry}>{t("common.tryAgain")}</button>
+    </div>
+  );
 }
 
 export default function BookArtist() {
-  const { user, role, isAuthenticated } = useAuth();
+  const { role, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
-  const toast = useToast();
-  const [artists, setArtists] = useState([]);
-  const [requests, setRequests] = useState([]);
+  const artists = useList(listAvailableArtists);
   const [myProfile, setMyProfile] = useState(null);
-  const [selectedArtist, setSelectedArtist] = useState(null);
-  const [savedRequest, setSavedRequest] = useState(null);
-  // Set at once: a double click is faster than the next drawing of the button.
-  const sending = useRef(false);
-  const [loading, setLoading] = useState(true);
-  const [deletingProfile, setDeletingProfile] = useState(false);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
-  const {
-    register: registerProfile,
-    handleSubmit: handleProfileSubmit,
-    reset: resetProfile,
-    setValue: setProfileValue,
-    watch: watchProfile,
-    formState: { isSubmitting: savingProfile },
-  } = useForm({
-    defaultValues: {
-      stageName: "",
-      genre: "",
-      phone: "",
-      description: "",
-      imageUrl: "",
-      bookingPrice: 0,
-      status: "AVAILABLE",
-    },
-  });
+  const [chosen, setChosen] = useState(null);
+  const [requestsSaved, setRequestsSaved] = useState(0);
+  const chosenButton = useRef(null);
+  const loadArtists = artists.load;
 
-  async function refresh() {
-    setLoading(true);
-    try {
-      const tasks = [listAvailableArtists(), isAuthenticated ? listMyArtistBookingRequests() : []];
-      if (role === "ARTIST") {
-        tasks.push(getMyArtistProfile().catch(() => null));
-      }
-      const [artistData, requestData, profile] = await Promise.all(tasks);
-      setArtists(artistData);
-      setRequests(requestData);
-      if (role === "ARTIST") {
-        setMyProfile(profile || null);
-        if (profile) {
-          resetProfile({
-            stageName: profile.stageName || "",
-            genre: profile.genre || "",
-            phone: profile.phone || "",
-            description: profile.description || "",
-            imageUrl: profile.imageUrl || "",
-            bookingPrice: profile.bookingPrice || 0,
-            status: profile.status || "AVAILABLE",
-          });
-        }
-      }
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load artist bookings"));
-    } finally {
-      setLoading(false);
-    }
-  }
+  // The list shows the artist's own profile too, so it follows every change of it.
+  const showProfile = useCallback((profile) => {
+    setMyProfile(profile);
+    loadArtists();
+  }, [loadArtists]);
 
-  useEffect(() => {
-    refresh();
-  }, [role, isAuthenticated]);
-
-  function openRequest(artist) {
+  function choose(artist, button) {
     if (!isAuthenticated) {
       navigate("/login", { state: { from: "/book-artist" } });
       return;
     }
-    if (role === "ARTIST" && myProfile && artist.id === myProfile.id) {
-      toast.info("You cannot book yourself. Update your listing below instead.");
-      return;
-    }
-    setSelectedArtist(artist);
-    reset({
-      eventType: "",
-      eventDate: "",
-      location: "",
-      expectedGuests: "",
-      description: "",
-      contactEmail: user?.email || "",
-    });
+    chosenButton.current = button;
+    setChosen(artist);
   }
 
-  async function onSubmit(values) {
+  function closePanel() {
+    setChosen(null);
+    chosenButton.current?.focus();
+  }
+
+  return (
+    <>
+      <header className="page-cover">
+        <img src="/club/hero-side2.webp" alt={t("photos.decks")} width="1600" height="917" />
+        <div className="page-cover-text">
+          <h1>{t("artists.title")}</h1>
+          <p className="lead">{t("artists.intro")}</p>
+        </div>
+      </header>
+      <div className="page">
+        {role === "ARTIST" && (
+          <section className="page-part" id="my-profile">
+            <h2>{t("artistProfile.title")}</h2>
+            <ArtistProfileForm onProfile={showProfile} />
+          </section>
+        )}
+        <section className={chosen ? "page-part roster has-panel" : "page-part roster"} aria-label={t("nav.artists")}>
+          {chosen && (
+            <RequestPanel
+              key={chosen.id}
+              artist={chosen}
+              onClose={closePanel}
+              onSaved={() => setRequestsSaved((count) => count + 1)}
+            />
+          )}
+          {artists.state === "loading" && <p className="notice" role="status">{t("artists.loading")}</p>}
+          {artists.state === "error" && <ListProblem text={t("artists.loadError")} onRetry={artists.load} />}
+          {artists.state === "ready" && artists.items.length === 0 && <p className="notice">{t("artists.empty")}</p>}
+          {artists.state === "ready" && artists.items.length > 0 && (
+            <div className="cards">
+              {artists.items.map((artist) => (
+                <ArtistCard
+                  key={artist.id}
+                  artist={artist}
+                  own={role === "ARTIST" && myProfile?.id === artist.id}
+                  onChoose={choose}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+        {/* The new key reads the list again after a request. */}
+        {isAuthenticated && <MyRequests key={requestsSaved} />}
+      </div>
+    </>
+  );
+}
+
+function ArtistCard({ artist, own, onChoose }) {
+  const { isAuthenticated } = useAuth();
+  const { t, money } = useLanguage();
+  const name = artistName(artist);
+  const action = t(isAuthenticated ? "artists.request" : "artists.signInToRequest");
+
+  return (
+    <article className="photo-card photo-card-portrait glass">
+      <img src={artistPhoto(artist)} alt={t("photos.portrait", { name })} loading="lazy" />
+      <div className="photo-card-text">
+        {artist.genre && <p className="photo-card-date">{artist.genre}</p>}
+        <h2>{name}</h2>
+        {artist.description && <p className="own-lines artist-about">{artist.description}</p>}
+        <div className="photo-card-actions">
+          <p>{t("artists.startingPrice")} <strong>{money(artist.bookingPrice)}</strong></p>
+          {own ? <a className="button" href="#my-profile">{t("artistProfile.own")}</a> : (
+            <button
+              className="button"
+              type="button"
+              aria-label={`${action}: ${name}`}
+              onClick={(event) => onChoose(artist, event.currentTarget)}
+            >
+              {action}
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function RequestPanel({ artist, onClose, onSaved }) {
+  const { user } = useAuth();
+  const { t, money, serverError } = useLanguage();
+  const title = useRef(null);
+  const [saved, setSaved] = useState(null);
+  const [error, setError] = useState("");
+  // Set at once: a double click is faster than the next drawing of the button.
+  const sending = useRef(false);
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+    defaultValues: {
+      eventType: "", eventDate: "", location: "", expectedGuests: "", description: "", contactEmail: user?.email || "",
+    },
+  });
+  const filled = (value) => value.trim() !== "";
+
+  // On a phone the panel opens above the list: go to it.
+  useEffect(() => {
+    title.current.focus();
+  }, [saved]);
+
+  async function send(values) {
     if (sending.current) {
       return;
     }
     sending.current = true;
+    setError("");
     try {
-      setSavedRequest(await createArtistBookingRequest({
+      setSaved(await createArtistBookingRequest({
         ...values,
-        artistId: selectedArtist.id,
+        artistId: artist.id,
         expectedGuests: values.expectedGuests ? Number(values.expectedGuests) : null,
       }));
-      setSelectedArtist(null);
-      await refresh();
+      onSaved();
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not send your request"));
+      setError(serverError(err, t("artists.sendError")));
     } finally {
       sending.current = false;
     }
   }
 
-  async function saveProfile(values) {
-    const payload = {
-      ...values,
-      bookingPrice: Number(values.bookingPrice),
-    };
-    try {
-      const updated = myProfile
-        ? await updateMyArtistProfile(payload)
-        : await createMyArtistProfile(payload);
-      setMyProfile(updated);
-      toast.success(updated.status === "AVAILABLE"
-        ? "Your services are live on the booking roster."
-        : "Your profile was saved as unavailable — customers will not see you until you switch back to available.");
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not save your artist services"));
-    }
-  }
+  const heading = saved ? t("artists.savedTitle") : t("artists.formTitle", { artist: artistName(artist) });
+  return (
+    <section className="request-panel glass glass-box" aria-label={heading}>
+      <h2 ref={title} tabIndex={-1}>{heading}</h2>
+      {saved ? (
+        <>
+          <SavedReference
+            reference={saved.reference}
+            url={saved.whatsappUrl}
+            send="artists.savedWhatsapp"
+            keep="artists.savedKeepReference"
+          />
+          <p>{t("artists.savedWhere")}</p>
+          <div className="actions">
+            <button className="button" type="button" onClick={onClose}>{t("common.close")}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p>{t("artists.startingPrice")} <strong>{money(artist.bookingPrice)}</strong></p>
+          <form className="form" onSubmit={handleSubmit(send)} noValidate>
+            <Field
+              id="request-type"
+              label={t("artists.eventType")}
+              placeholder={t("artists.eventTypeExample")}
+              maxLength={80}
+              error={errors.eventType && t("artists.eventTypeError")}
+              {...register("eventType", { validate: filled })}
+            />
+            <div className="form-row">
+              <Field
+                id="request-date"
+                label={t("artists.date")}
+                type="date"
+                min={clubToday()}
+                error={errors.eventDate && t("artists.dateError")}
+                {...register("eventDate", { validate: (value) => value >= clubToday() })}
+              />
+              <Field
+                id="request-guests"
+                label={t("artists.guests")}
+                type="number"
+                min="1"
+                {...register("expectedGuests")}
+              />
+            </div>
+            <Field
+              id="request-place"
+              label={t("artists.place")}
+              placeholder={t("artists.placeExample")}
+              maxLength={160}
+              error={errors.location && t("artists.placeError")}
+              {...register("location", { validate: filled })}
+            />
+            <Field
+              id="request-email"
+              label={t("artists.email")}
+              type="email"
+              autoComplete="email"
+              maxLength={120}
+              error={errors.contactEmail && t("artists.emailError")}
+              {...register("contactEmail", { required: true, pattern: /^\S+@\S+\.\S+$/ })}
+            />
+            <Field
+              id="request-description"
+              as="textarea"
+              label={t("artists.description")}
+              placeholder={t("artists.descriptionExample")}
+              maxLength={1500}
+              error={errors.description && t("artists.descriptionError")}
+              {...register("description", { validate: (value) => value.trim().length >= 20 })}
+            />
+            {error && <p className="form-message" role="alert">{error}</p>}
+            <div className="actions">
+              <button className="button button-main" type="submit" disabled={isSubmitting}>
+                {t(isSubmitting ? "artists.sending" : "artists.send")}
+              </button>
+              <button className="button" type="button" onClick={onClose}>{t("common.close")}</button>
+            </div>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}
 
-  async function removeProfile() {
-    if (!myProfile) {
-      return;
-    }
-    const confirmed = await toast.confirm(
-      "Delete your booking listing? Customers will no longer see you on the roster. You can publish a new listing anytime.",
-      { danger: true }
-    );
-    if (!confirmed) {
-      return;
-    }
-    setDeletingProfile(true);
-    try {
-      await deleteMyArtistProfile();
-      setMyProfile(null);
-      resetProfile({
-        stageName: "",
-        genre: "",
-        phone: "",
-        description: "",
-        imageUrl: "",
-        bookingPrice: 0,
-        status: "AVAILABLE",
-      });
-      toast.success("Your listing was deleted. Publish a new one below whenever you are ready.");
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not delete your listing"));
-    } finally {
-      setDeletingProfile(false);
-    }
-  }
+function MyRequests() {
+  const { t, money, formatDay } = useLanguage();
+  const { state, items, load } = useList(listMyArtistBookingRequests);
 
   return (
-    <div className="customer-page story-home station-home booking-home">
-      <section className="booking-hero">
-        <div className="station-topline">
-          <BrandLogo variant="hero" />
-          <div className="station-status"><i /> DJ SERVICES</div>
-          <span className="story-edition">KENITRA · LIVE</span>
-        </div>
-
-        <div className="booking-hero-copy">
-          <span className="story-kicker">Private nights</span>
-          <h1>Book a <em>DJ.</em></h1>
-          <p>
-            Professional DJs for pubs, lounges, rooftops and private venues.
-          </p>
-          <div className="story-actions">
-            <a className="btn story-light-btn" href="#artist-roster">Browse artists</a>
-            {role === "ARTIST" && <a className="story-link" href="#my-services">My services <span>↗</span></a>}
-            <Link className="story-link" to="/home">Back to Discover <span>↗</span></Link>
-          </div>
-        </div>
-
-        <figure className="booking-hero-photo">
-          <img src="/club/service-dj.webp" alt="Rave Club Morocco DJ" />
-          <figcaption>
-            <span className="live-dot" />
-            {artists.length > 0 ? `${artists.length} artists ready` : "Artists coming soon"}
-          </figcaption>
-        </figure>
-      </section>
-
-      <div className="club-hero-strip" aria-hidden="true">
-        <img src="/club/service-dj.webp" alt="" />
-        <img src="/club/radar-gig.webp" alt="" />
-        <img src="/club/service-masterclass.webp" alt="" />
-      </div>
-
-      {role === "ARTIST" && (
-        <section className="club-section" id="my-services">
-          <div className="club-intro">
-            <span className="story-kicker">Your listing</span>
-            <h2>{myProfile ? "Manage your services." : "Publish your services."}</h2>
-            <p>
-              Create, update, or delete your booking listing. When status is AVAILABLE, customers can request you.
-              Set UNAVAILABLE when you are on tour or busy.
-            </p>
-          </div>
-          <form className="card settings-card artist-service-form" onSubmit={handleProfileSubmit(saveProfile)}>
-            <div className="booking-request-top" style={{ marginBottom: 16 }}>
-              <span className="story-kicker">{myProfile ? "Linked roster profile" : "New roster listing"}</span>
-              {myProfile ? <StatusBadge value={myProfile.status} /> : <small className="subtitle">Not published yet</small>}
-            </div>
-            <div className="form-grid">
-              <div className="field">
-                <label>Stage name</label>
-                <input {...registerProfile("stageName", { required: true })} />
-              </div>
-              <div className="field">
-                <label>Genre</label>
-                <input {...registerProfile("genre", { required: true })} />
-              </div>
-              <div className="field">
-                <label>Phone</label>
-                <input {...registerProfile("phone")} />
-              </div>
-              <div className="field">
-                <label>Booking price (DH)</label>
-                <input type="number" min="0" step="0.01" {...registerProfile("bookingPrice", { required: true })} />
-              </div>
-              <div className="field">
-                <label>Availability</label>
-                <select {...registerProfile("status")}>
-                  <option value="AVAILABLE">AVAILABLE</option>
-                  <option value="UNAVAILABLE">UNAVAILABLE</option>
-                </select>
-              </div>
-              <div className="field full">
-                <label>Portrait image</label>
-                <input type="hidden" {...registerProfile("imageUrl")} />
-                <ImageUpload
-                  value={watchProfile("imageUrl")}
-                  onChange={(url) => setProfileValue("imageUrl", url, { shouldDirty: true })}
-                />
-              </div>
-              <div className="field full">
-                <label>Service description</label>
-                <textarea {...registerProfile("description")} />
-              </div>
-            </div>
-            <div className="row-actions" style={{ marginTop: 16 }}>
-              <button className="btn" type="submit" disabled={savingProfile || deletingProfile}>
-                {savingProfile
-                  ? "Saving..."
-                  : myProfile
-                    ? "Update my services"
-                    : "Publish my services"}
-              </button>
-              {myProfile && (
-                <button
-                  className="btn danger"
-                  type="button"
-                  disabled={savingProfile || deletingProfile}
-                  onClick={removeProfile}
-                >
-                  {deletingProfile ? "Deleting..." : "Delete listing"}
-                </button>
+    <section className="page-part">
+      <h2>{t("artists.requestsTitle")}</h2>
+      {state === "loading" && <p className="notice" role="status">{t("common.loading")}</p>}
+      {state === "error" && <ListProblem text={t("artists.requestsLoadError")} onRetry={load} />}
+      {state === "ready" && items.length === 0 && <p className="notice">{t("artists.requestsEmpty")}</p>}
+      {state === "ready" && items.length > 0 && (
+        <ul className="request-list">
+          {items.map((request) => (
+            <li key={request.id}>
+              <h3>{request.artistName}</h3>
+              <p className="request-status">{t(STATUS[request.status])}</p>
+              <dl className="facts">
+                {request.reference && <div><dt>{t("saved.reference")}</dt><dd>{request.reference}</dd></div>}
+                <div><dt>{t("artists.eventType")}</dt><dd>{request.eventType}</dd></div>
+                <div><dt>{t("artists.date")}</dt><dd>{formatDay(request.eventDate)}</dd></div>
+                <div><dt>{t("artists.startingPrice")}</dt><dd>{money(request.quotedPrice)}</dd></div>
+              </dl>
+              {request.managerMessage && <p className="own-lines">{request.managerMessage}</p>}
+              {!request.managerMessage && request.status === "PENDING" && <p>{t("artists.waiting")}</p>}
+              {request.whatsappUrl && (
+                <a className="button" href={request.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  {t("saved.openWhatsapp")}
+                </a>
               )}
-            </div>
-          </form>
-        </section>
+            </li>
+          ))}
+        </ul>
       )}
-
-      <section className="club-section" id="artist-roster">
-        <div className="club-intro">
-          <span className="story-kicker">The roster</span>
-          <h2>Choose the artist for your night.</h2>
-          <p>Tell us about your event. The team reviews every request and replies by email.</p>
-        </div>
-        {loading ? (
-          <Loading label="Loading available artists..." />
-        ) : artists.length === 0 ? (
-          <div className="empty">No artists are available for booking right now.</div>
-        ) : (
-          <div className="booking-roster">
-            {artists.map((artist) => (
-              <article className="booking-artist" key={artist.id}>
-                <img src={artistPhoto(artist)} alt={artistName(artist)} />
-                <div className="club-card-body">
-                  <span className="story-kicker">{artist.genre || "Performer"}</span>
-                  <h3>{artistName(artist)}</h3>
-                  <p>{artist.description || "Professional performer available for private events."}</p>
-                  <div className="booking-artist-meta">
-                    <div>
-                      <small>Starting price</small>
-                      <strong>{money(artist.bookingPrice)}</strong>
-                    </div>
-                    {role === "ARTIST" && myProfile?.id === artist.id ? (
-                      <a className="btn secondary" href="#my-services">Edit my listing</a>
-                    ) : (
-                      <button className="btn story-light-btn" type="button" onClick={() => openRequest(artist)}>
-                        Request booking
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {isAuthenticated && (
-        <section className="club-section">
-          <div className="club-intro">
-            <span className="story-kicker">Your requests</span>
-            <h2>Track confirmation.</h2>
-            <p>Once a manager reviews your night, the status and reply appear here.</p>
-          </div>
-          {requests.length === 0 ? (
-            <div className="empty">You have not requested an artist yet.</div>
-          ) : (
-            <div className="booking-requests">
-              {requests.map((request) => (
-                <article key={request.id}>
-                  <div className="club-card-body">
-                    <div className="booking-request-top">
-                      <span className="story-kicker">{request.eventType}</span>
-                      <StatusBadge value={request.status} />
-                    </div>
-                    <h3>{request.artistName}</h3>
-                    <p>{formatDate(request.eventDate)} · {money(request.quotedPrice)}</p>
-                    {request.reference && <p>Reference: <strong>{request.reference}</strong></p>}
-                    <small>{request.managerMessage || "Waiting for a reply from the team."}</small>
-                    {request.whatsappUrl && (
-                      <p>
-                        <a className="btn secondary" href={request.whatsappUrl} target="_blank" rel="noopener noreferrer">
-                          Open WhatsApp
-                        </a>
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {savedRequest && (
-        <Modal title="Your request is saved" onClose={() => setSavedRequest(null)}>
-          <WhatsAppStep
-            reference={savedRequest.reference}
-            url={savedRequest.whatsappUrl}
-            purpose="answer your request"
-          />
-          <p>You can find this request again on this page, under Your requests.</p>
-        </Modal>
-      )}
-
-      {selectedArtist && (
-        <Modal title={`Request ${artistName(selectedArtist)}`} onClose={() => setSelectedArtist(null)}>
-          <div className="booking-quote">
-            <span>Artist price</span>
-            <strong>{money(selectedArtist.bookingPrice)}</strong>
-          </div>
-          <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
-            <div className="field">
-              <label htmlFor="request-type">Type of event</label>
-              <input id="request-type" placeholder="Birthday, wedding, company party..." {...register("eventType", { required: "Event type is required" })} />
-              {errors.eventType && <small className="error">{errors.eventType.message}</small>}
-            </div>
-            <div className="field">
-              <label htmlFor="request-date">Event date</label>
-              <input id="request-date" type="date" min={clubToday()} {...register("eventDate", { required: "Date is required" })} />
-            </div>
-            <div className="field">
-              <label htmlFor="request-location">Location</label>
-              <input id="request-location" placeholder="Venue or city" {...register("location", { required: "Location is required" })} />
-            </div>
-            <div className="field">
-              <label htmlFor="request-guests">Expected guests</label>
-              <input id="request-guests" type="number" min="1" {...register("expectedGuests")} />
-            </div>
-            <div className="field full">
-              <label htmlFor="request-email">Contact email</label>
-              <input id="request-email" type="email" {...register("contactEmail", { required: "Email is required" })} />
-            </div>
-            <div className="field full">
-              <label htmlFor="request-description">Describe your event and expectations</label>
-              <textarea
-                id="request-description"
-                placeholder="Tell us about the atmosphere, audience, schedule and any special requirements..."
-                {...register("description", {
-                  required: "Description is required",
-                  minLength: { value: 20, message: "Please provide at least 20 characters" },
-                })}
-              />
-              {errors.description && <small className="error">{errors.description.message}</small>}
-            </div>
-            <div className="full">
-              <button className="btn" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Sending..." : "Send booking request"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
-    </div>
+    </section>
   );
 }

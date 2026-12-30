@@ -44,9 +44,9 @@ export default function AppRoutes() {
           <Route path="/join-party" element={<Nights />} />
           <Route path="/reserve/:eventId" element={<Reserve />} />
           <Route path="/reservation" element={<ReservationSaved />} />
+          <Route path="/book-artist" element={<BookArtist />} />
         </Route>
         <Route element={<AppLayout />}>
-          <Route path="/book-artist" element={<BookArtist />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/privacy-account" element={<PrivacyAccount />} />

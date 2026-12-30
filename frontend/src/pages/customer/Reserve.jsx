@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
+import { Choice, Field } from "../../components/Field.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
 import { getPublicEvent } from "../../services/artistBookingRequestService.js";
@@ -178,50 +179,33 @@ function OrderForm({ event, types, form, onSubmit }) {
             </label>
           ))}
         </fieldset>
-        <div className="form-field">
-          <label htmlFor="quantity">{t("reserve.quantity")}</label>
-          <select id="quantity" aria-describedby="quantity-help" {...register("quantity")}>
-            {Array.from({ length: MOST_TICKETS }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
-          </select>
-          <p className="form-help" id="quantity-help">{t("reserve.quantityHelp")}</p>
-        </div>
-        <div className="form-field">
-          <label htmlFor="name">{t("reserve.name")}</label>
-          <input
-            id="name"
-            autoComplete="name"
-            maxLength={80}
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name && "name-error"}
-            {...register("name", { validate: (value) => value.trim().length >= 2 })}
-          />
-          {errors.name && <p className="form-error" id="name-error">{t("reserve.nameError")}</p>}
-        </div>
-        <div className="form-field">
-          <label htmlFor="phone">{t("reserve.phone")}</label>
-          <input
-            id="phone"
-            type="tel"
-            autoComplete="tel"
-            maxLength={30}
-            aria-invalid={Boolean(errors.phone)}
-            aria-describedby={errors.phone && "phone-error"}
-            {...register("phone", { validate: (value) => value.replace(/\D/g, "").length >= 8 })}
-          />
-          {errors.phone && <p className="form-error" id="phone-error">{t("reserve.phoneError")}</p>}
-        </div>
-        <div className="form-field">
-          <label className="choice">
-            <input
-              type="checkbox"
-              aria-invalid={Boolean(errors.privacyAccepted)}
-              aria-describedby={errors.privacyAccepted && "privacy-error"}
-              {...register("privacyAccepted", { required: true })}
-            />
-            <span>{beforeLink}<Link to="/privacy" target="_blank">{t("reserve.privacyLink")}</Link>{afterLink}</span>
-          </label>
-          {errors.privacyAccepted && <p className="form-error" id="privacy-error">{t("reserve.privacyError")}</p>}
-        </div>
+        <Field id="quantity" as="select" label={t("reserve.quantity")} help={t("reserve.quantityHelp")} {...register("quantity")}>
+          {Array.from({ length: MOST_TICKETS }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
+        </Field>
+        <Field
+          id="name"
+          label={t("reserve.name")}
+          autoComplete="name"
+          maxLength={80}
+          error={errors.name && t("reserve.nameError")}
+          {...register("name", { validate: (value) => value.trim().length >= 2 })}
+        />
+        <Field
+          id="phone"
+          label={t("reserve.phone")}
+          type="tel"
+          autoComplete="tel"
+          maxLength={30}
+          error={errors.phone && t("reserve.phoneError")}
+          {...register("phone", { validate: (value) => value.replace(/\D/g, "").length >= 8 })}
+        />
+        <Choice
+          id="privacy"
+          error={errors.privacyAccepted && t("reserve.privacyError")}
+          {...register("privacyAccepted", { required: true })}
+        >
+          {beforeLink}<Link to="/privacy" target="_blank">{t("reserve.privacyLink")}</Link>{afterLink}
+        </Choice>
         <button className="button button-main button-wide" type="submit">{t("reserve.toSummary")}</button>
       </form>
     </div>

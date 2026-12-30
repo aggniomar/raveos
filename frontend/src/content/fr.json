@@ -11,7 +11,8 @@
     "dateToCome": "Date à venir",
     "free": "Gratuit",
     "notOnSale": "Pas en vente",
-    "fromPrice": "À partir de {price}"
+    "fromPrice": "À partir de {price}",
+    "cancel": "Annuler"
   },
   "nav": {
     "home": "Accueil",
@@ -195,7 +196,8 @@
     "answerDeclined": "Votre demande pour {artist} ({eventType}, {date}) est refusée.",
     "statusPending": "En attente",
     "statusConfirmed": "Confirmée",
-    "statusDeclined": "Refusée"
+    "statusDeclined": "Refusée",
+    "requestsLoadError": "Vos demandes n’ont pas pu être chargées."
   },
   "login": {
     "title": "Bon retour parmi nous",
@@ -304,7 +306,25 @@
     "delete": "Supprimer mon profil",
     "deleteConfirm": "Supprimer votre profil d’artiste ? Les visiteurs ne vous verront plus. Vous pourrez en publier un nouveau plus tard.",
     "deleted": "Votre profil est supprimé.",
-    "own": "C’est votre profil"
+    "own": "C’est votre profil",
+    "photoChoose": "Choisir une photo",
+    "photoReplace": "Choisir une autre photo",
+    "photoRemove": "Retirer la photo",
+    "photoSending": "Envoi de la photo...",
+    "photoHelp": "JPEG, PNG, WebP ou GIF, 5 Mo au maximum",
+    "photoError": "La photo n’a pas pu être envoyée. Veuillez réessayer.",
+    "loadError": "Votre profil n’a pas pu être chargé.",
+    "saveError": "Votre profil n’a pas pu être enregistré. Veuillez réessayer.",
+    "savedHidden": "Votre profil est enregistré. Les visiteurs ne vous voient pas tant que vous êtes indisponible.",
+    "deleteError": "Votre profil n’a pas pu être supprimé. Veuillez réessayer.",
+    "sendError": "Votre candidature n’a pas pu être envoyée. Veuillez réessayer.",
+    "sending": "Envoi en cours...",
+    "saving": "Enregistrement...",
+    "accepted": "Votre compte est un compte artiste. Gérez votre profil sur la page Artistes.",
+    "open": "Gérer mon profil",
+    "refreshed": "Votre compte est à jour.",
+    "nowArtist": "Votre compte est maintenant un compte artiste.",
+    "refreshError": "Votre compte n’a pas pu être vérifié. Veuillez réessayer."
   },
   "noAccess": {
     "title": "Cette page ne vous est pas accessible",

@@ -47,7 +47,7 @@ test("signing in saves the session and leaves the login page", async () => {
 test.each([
   ["/", "Rave Club Morocco"],
   ["/join-party", "Nights"],
-  ["/book-artist", /book a dj/i],
+  ["/book-artist", "Book an artist"],
 ])("a visitor can open %s without an account", async (path, title) => {
   open(path);
 
@@ -64,12 +64,12 @@ test("a visitor who requests an artist signs in first, then comes back", async (
   answers["get /auth/me"] = PEOPLE.USER;
   open("/book-artist");
 
-  await userEvent.click(await screen.findByRole("button", { name: "Request booking" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Sign in to request: DJ Test" }));
   await userEvent.type(await screen.findByLabelText("Email"), PEOPLE.USER.email);
   await userEvent.type(screen.getByLabelText("Password"), "a-password");
   await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
-  expect(await screen.findByRole("heading", { level: 1, name: /book a dj/i })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Book an artist" })).toBeInTheDocument();
 });
 
 test("an expired session signs out and asks to sign in again", async () => {

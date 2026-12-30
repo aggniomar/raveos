@@ -1,0 +1,123 @@
+/* A photo across the page, with the title on it. */
+.page-cover {
+  position: relative;
+  isolation: isolate;
+  min-height: min(64svh, 620px);
+  display: flex;
+  align-items: flex-end;
+}
+
+.page-cover > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  height: 100%;
+}
+
+/* Black behind the words, whatever the photo is. */
+.page-cover::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to top, var(--black), rgba(5, 5, 5, 0.72) 45%, rgba(5, 5, 5, 0.1));
+}
+
+.page-cover-text {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 160px var(--gutter) var(--space-6);
+}
+
+.page-cover .lead {
+  margin-top: var(--space-4);
+  max-width: 34em;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+}
+
+.page-cover + .page {
+  padding-top: var(--space-6);
+}
+
+.page-part {
+  margin-block: var(--section);
+}
+
+.page-part:first-child {
+  margin-top: 0;
+}
+
+.page-part:last-child {
+  margin-bottom: 0;
+}
+
+.page-part > h2 {
+  margin-bottom: var(--space-6);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+/* The artists, and the request beside them once one is chosen. */
+.roster {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.request-panel {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.request-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-7) var(--space-5);
+}
+
+.request-list li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.request-list .facts {
+  width: 100%;
+}
+
+.request-status {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.artist-about {
+  margin-top: var(--space-2);
+  font-size: var(--t-small);
+}
+
+.photo-preview {
+  max-width: 200px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-s);
+}
+
+@media (min-width: 960px) {
+  .roster.has-panel {
+    grid-template-columns: 1fr minmax(400px, 0.8fr);
+  }
+
+  .has-panel .request-panel {
+    order: 1;
+    position: sticky;
+    top: 88px;
+    max-height: calc(100dvh - 104px);
+    overflow: auto;
+    padding: var(--space-6);
+  }
+
+  .has-panel .cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+}
