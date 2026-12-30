@@ -266,7 +266,14 @@
     "deleteConfirm": "Ask for the deletion of your account? An administrator will delete it with your personal data within 30 days.",
     "deleteCancelConfirm": "Cancel the deletion of your account?",
     "deleteRequested": "Deletion asked on {date}",
-    "deleteCancelled": "The deletion is cancelled."
+    "deleteCancelled": "The deletion is cancelled.",
+    "profileError": "Your profile could not be saved. Please try again.",
+    "currentPasswordError": "Enter your current password",
+    "passwordError": "Your password could not be changed. Please try again.",
+    "exporting": "Preparing...",
+    "exportError": "Your data could not be downloaded. Please try again.",
+    "deletionSent": "Your request is sent. Your account will be deleted within 30 days.",
+    "deletionError": "Your request could not be saved. Please try again."
   },
   "artistProfile": {
     "title": "Your artist profile",

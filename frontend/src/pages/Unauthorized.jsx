@@ -5,14 +5,15 @@ import { isCustomerRole } from "../routes/access.js";
 
 export default function Unauthorized() {
   const { role } = useAuth();
-  const { language, t } = useLanguage();
-  const home = isCustomerRole(role) ? "/home" : "/dashboard";
+  const { t } = useLanguage();
 
   return (
-    <div className="card" lang={language} style={{ padding: 24 }}>
-      <h1 className="page-title">{t("noAccess.title")}</h1>
-      <p className="subtitle">{t("noAccess.text")}</p>
-      <Link className="btn" to={home} style={{ display: "inline-block", marginTop: 16 }}>
+    <div className="page">
+      <header className="page-head">
+        <h1>{t("noAccess.title")}</h1>
+        <p className="lead">{t("noAccess.text")}</p>
+      </header>
+      <Link className="button button-main" to={isCustomerRole(role) ? "/home" : "/dashboard"}>
         {t("noAccess.back")}
       </Link>
     </div>

@@ -266,7 +266,14 @@
     "deleteConfirm": "Demander la suppression de votre compte ? Un administrateur le supprimera avec vos données personnelles sous 30 jours.",
     "deleteCancelConfirm": "Annuler la suppression de votre compte ?",
     "deleteRequested": "Suppression demandée le {date}",
-    "deleteCancelled": "La suppression est annulée."
+    "deleteCancelled": "La suppression est annulée.",
+    "profileError": "Votre profil n’a pas pu être enregistré. Veuillez réessayer.",
+    "currentPasswordError": "Entrez votre mot de passe actuel",
+    "passwordError": "Votre mot de passe n’a pas pu être changé. Veuillez réessayer.",
+    "exporting": "Préparation...",
+    "exportError": "Vos données n’ont pas pu être téléchargées. Veuillez réessayer.",
+    "deletionSent": "Votre demande est envoyée. Votre compte sera supprimé sous 30 jours.",
+    "deletionError": "Votre demande n’a pas pu être enregistrée. Veuillez réessayer."
   },
   "artistProfile": {
     "title": "Votre profil d’artiste",

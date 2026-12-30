@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import ChangePasswordCard from "../components/ChangePasswordCard.jsx";
-import Modal from "../components/Modal.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
+import ArtistApplication from "../components/ArtistApplication.jsx";
+import ChangePasswordForm from "../components/ChangePasswordForm.jsx";
+import { Choice, Field } from "../components/Field.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import {
   cancelAccountDeletion,
@@ -12,79 +13,99 @@ import {
   requestAccountDeletion,
   updateMyProfile,
 } from "../services/userService.js";
-import {
-  listMyArtistApplications,
-  submitArtistApplication,
-} from "../services/artistApplicationService.js";
-import { getErrorMessage } from "../services/api.js";
-import { me } from "../services/authService.js";
-
-const ARTIST_RULES = [
-  "You confirm that the information you submit is accurate and that you are available for private bookings in Morocco.",
-  "Approved artists appear on Book an artist with their price and availability. You must keep your profile up to date.",
-  "Rave Club Morocco / RaveOS staff may approve, decline, or later suspend a listing if rules or safety standards are not met.",
-  "Booking requests go through the platform. Do not take payments outside the agreed process without staff awareness.",
-  "You remain responsible for your sets, punctuality, and professional conduct at every booked night.",
-];
 
 export default function PrivacyAccount() {
-  const { user, token, updateSession } = useAuth();
+  const { role } = useAuth();
+  const { t } = useLanguage();
+
+  return (
+    <div className="page">
+      <header className="page-head">
+        <h1>{t("account.title")}</h1>
+        <p className="lead">{t("account.intro")}</p>
+      </header>
+      <div className="account-grid">
+        <div className="account-column">
+          <ProfilePanel />
+          {role === "USER" && <ArtistApplication />}
+          {role === "ARTIST" && (
+            <section className="account-panel glass glass-box">
+              <h2>{t("artistProfile.title")}</h2>
+              <p>{t("artistProfile.accepted")}</p>
+              <Link className="button" to="/book-artist">{t("artistProfile.open")}</Link>
+            </section>
+          )}
+        </div>
+        <div className="account-column">
+          <ChangePasswordForm />
+          <ExportPanel />
+          <DeletionPanel />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProfilePanel() {
+  const { user, updateSession } = useAuth();
+  const { t, serverError } = useLanguage();
   const toast = useToast();
-  const [exporting, setExporting] = useState(false);
-  const [applyOpen, setApplyOpen] = useState(false);
-  const [applications, setApplications] = useState([]);
-  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm({
-    defaultValues: {
-      name: user?.name || "",
-      marketingConsent: Boolean(user?.marketingConsent),
-    },
-  });
-  const {
-    register: registerApply,
-    handleSubmit: handleApplySubmit,
-    reset: resetApply,
-    formState: { errors: applyErrors, isSubmitting: applying },
-  } = useForm({
-    defaultValues: {
-      stageName: "",
-      genre: "",
-      phone: "",
-      bookingPrice: "",
-      description: "",
-      acceptedRules: false,
-    },
-  });
+  const [error, setError] = useState("");
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
 
   useEffect(() => {
-    reset({
-      name: user?.name || "",
-      marketingConsent: Boolean(user?.marketingConsent),
-    });
+    reset({ name: user?.name || "", marketingConsent: Boolean(user?.marketingConsent) });
   }, [user, reset]);
 
-  useEffect(() => {
-    if (user?.role === "USER" || user?.role === "ARTIST") {
-      listMyArtistApplications()
-        .then(setApplications)
-        .catch(() => setApplications([]));
-    }
-  }, [user?.role, user?.id]);
-
-  const pendingApplication = applications.find((item) => item.status === "PENDING");
-  const latestApplication = applications[0];
-
-  async function saveProfile(values) {
+  async function save(values) {
+    setError("");
     try {
-      const auth = await updateMyProfile(values);
-      updateSession(auth);
-      toast.success("Your profile and consent preferences were updated.");
+      updateSession(await updateMyProfile(values));
+      toast.success(t("accountMessages.profileSaved"));
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not update your profile"));
+      setError(serverError(err, t("accountMessages.profileError")));
     }
   }
 
-  async function downloadExport() {
+  return (
+    <section className="account-panel glass glass-box">
+      <h2>{t("account.profileTitle")}</h2>
+      <form className="form" noValidate onSubmit={handleSubmit(save)}>
+        <Field
+          id="account-name"
+          label={t("register.name")}
+          autoComplete="name"
+          maxLength={80}
+          error={errors.name && t("register.nameError")}
+          {...register("name", { required: true, minLength: 2 })}
+        />
+        <Field
+          id="account-email"
+          label={t("register.email")}
+          type="email"
+          help={t("account.emailHelp")}
+          value={user?.email || ""}
+          readOnly
+        />
+        <Choice id="account-news" {...register("marketingConsent")}>{t("account.marketing")}</Choice>
+        {error && <p className="form-message" role="alert">{error}</p>}
+        <button className="button button-main" type="submit" disabled={isSubmitting}>
+          {t(isSubmitting ? "artistProfile.saving" : "account.save")}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+function ExportPanel() {
+  const { t, serverError } = useLanguage();
+  const toast = useToast();
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function download() {
     setExporting(true);
+    setError("");
     try {
       const data = await exportMyData();
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -93,244 +114,58 @@ export default function PrivacyAccount() {
       anchor.download = `raveos-personal-data-${new Date().toISOString().slice(0, 10)}.json`;
       anchor.click();
       URL.revokeObjectURL(url);
-      toast.success("Your personal-data export was downloaded.");
+      toast.success(t("accountMessages.exported"));
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not export your data"));
+      setError(serverError(err, t("accountMessages.exportError")));
     } finally {
       setExporting(false);
     }
   }
 
-  async function toggleDeletionRequest() {
-    const cancelling = Boolean(user?.deletionRequestedAt);
-    const prompt = cancelling
-      ? "Cancel your account-deletion request?"
-      : "Request account deletion? An administrator will delete your account and personal data within 30 days.";
-    const confirmed = await toast.confirm(prompt, cancelling ? undefined : { danger: true });
+  return (
+    <section className="account-panel glass glass-box">
+      <h2>{t("account.exportTitle")}</h2>
+      <p>{t("account.exportText")}</p>
+      {error && <p className="form-message" role="alert">{error}</p>}
+      <button className="button" type="button" disabled={exporting} onClick={download}>
+        {t(exporting ? "accountMessages.exporting" : "account.exportAction")}
+      </button>
+    </section>
+  );
+}
+
+function DeletionPanel() {
+  const { user, token, updateSession } = useAuth();
+  const { t, serverError, formatMoment } = useLanguage();
+  const toast = useToast();
+  const [error, setError] = useState("");
+  const asked = user?.deletionRequestedAt;
+  const action = t(asked ? "account.deleteCancel" : "account.deleteAction");
+
+  async function change() {
+    const confirmed = await toast.confirm(
+      t(asked ? "accountMessages.deleteCancelConfirm" : "accountMessages.deleteConfirm"),
+      { confirmLabel: action, cancelLabel: t("common.close"), danger: !asked }
+    );
     if (!confirmed) {
       return;
     }
+    setError("");
     try {
-      const updated = cancelling ? await cancelAccountDeletion() : await requestAccountDeletion();
-      updateSession({ token, user: updated });
-      toast.success(cancelling
-        ? "Your deletion request was cancelled."
-        : "Your deletion request was sent. Your account will be deleted within 30 days.");
+      updateSession({ token, user: await (asked ? cancelAccountDeletion : requestAccountDeletion)() });
+      toast.success(t(asked ? "accountMessages.deleteCancelled" : "accountMessages.deletionSent"));
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not update the deletion request"));
-    }
-  }
-
-  function openApply() {
-    resetApply({
-      stageName: "",
-      genre: "",
-      phone: "",
-      bookingPrice: "",
-      description: "",
-      acceptedRules: false,
-    });
-    setApplyOpen(true);
-  }
-
-  async function onApply(values) {
-    try {
-      await submitArtistApplication({
-        ...values,
-        bookingPrice: Number(values.bookingPrice),
-        acceptedRules: Boolean(values.acceptedRules),
-      });
-      setApplyOpen(false);
-      setApplications(await listMyArtistApplications());
-      toast.success("Your artist application was sent. Staff will review it and reply here.");
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not submit your artist application"));
-    }
-  }
-
-  async function refreshRole() {
-    try {
-      const current = await me();
-      updateSession({ token, user: current });
-      toast.success(current.role === "ARTIST"
-        ? "Your account is now an artist. Open Book an artist to publish your services."
-        : "Account status refreshed.");
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not refresh your account"));
+      setError(serverError(err, t("accountMessages.deletionError")));
     }
   }
 
   return (
-    <div className="privacy-account-page">
-      <div className="page-header">
-        <div>
-          <span className="eyebrow">Privacy center</span>
-          <h1 className="page-title">Privacy &amp; account</h1>
-          <p className="subtitle">Correct, download, and control your personal information.</p>
-        </div>
-        <Link className="btn secondary" to="/privacy">Read Privacy Policy</Link>
-      </div>
-
-      <div className="privacy-control-grid">
-        <form className="card settings-card" onSubmit={handleSubmit(saveProfile)}>
-          <div className="settings-card-head">
-            <h2>Profile information</h2>
-            <p>Correct your account details and optional consent.</p>
-          </div>
-          <div className="field privacy-field">
-            <label>Name</label>
-            <input {...register("name", { required: true, minLength: 2 })} />
-          </div>
-          <div className="field privacy-field">
-            <label htmlFor="account-email">Email</label>
-            <input id="account-email" type="email" value={user?.email || ""} readOnly />
-            <small className="field-help">Only an administrator can change it.</small>
-          </div>
-          <label className="consent-row optional">
-            <input type="checkbox" {...register("marketingConsent")} />
-            <span>Receive optional news and event announcements.</span>
-          </label>
-          <button className="btn" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save corrections"}
-          </button>
-        </form>
-
-        <ChangePasswordCard />
-
-        <div className="card settings-card">
-          <div className="settings-card-head">
-            <h2>Download your data</h2>
-            <p>Your account, tickets, artist-booking requests, artist application and artist listing, as a JSON file.</p>
-          </div>
-          <div className="privacy-action-block">
-            <strong>Machine-readable export</strong>
-            <small>The download does not include your password hash or internal security data.</small>
-            <button className="btn secondary" type="button" disabled={exporting} onClick={downloadExport}>
-              {exporting ? "Preparing..." : "Export my data"}
-            </button>
-          </div>
-        </div>
-
-        {user?.role === "USER" && (
-          <div className="card settings-card artist-apply-card">
-            <div className="settings-card-head">
-              <h2>Become an artist</h2>
-              <p>Apply to list your DJ / performer services on Book an artist for other ravers.</p>
-            </div>
-            {pendingApplication ? (
-              <div className="privacy-action-block">
-                <strong>Application under review</strong>
-                <small>
-                  Stage name <b>{pendingApplication.stageName}</b> · {pendingApplication.genre} ·{" "}
-                  <StatusBadge value={pendingApplication.status} />
-                </small>
-                <button className="btn secondary" type="button" onClick={refreshRole}>
-                  Refresh account status
-                </button>
-              </div>
-            ) : latestApplication?.status === "DECLINED" ? (
-              <div className="privacy-action-block">
-                <strong>Previous application declined</strong>
-                <small>{latestApplication.managerMessage || "You can update your details and apply again."}</small>
-                <button className="btn" type="button" onClick={openApply}>Become an artist</button>
-              </div>
-            ) : (
-              <div className="privacy-action-block">
-                <strong>Join the roster</strong>
-                <small>Staff (admin, manager or staff) must approve your application before you go live. You add your photo after that.</small>
-                <button className="btn" type="button" onClick={openApply}>Become an artist</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {user?.role === "ARTIST" && (
-          <div className="card settings-card artist-apply-card">
-            <div className="settings-card-head">
-              <h2>Artist account</h2>
-              <p>Your account is validated. Manage availability and pricing on Book an artist.</p>
-            </div>
-            <div className="privacy-action-block">
-              <Link className="btn" to="/book-artist">Manage my services</Link>
-            </div>
-          </div>
-        )}
-
-        <div className="card settings-card danger-zone">
-          <div className="settings-card-head">
-            <h2>Account deletion</h2>
-            <p>An administrator deletes your account within 30 days of your request. You can cancel it until then.</p>
-          </div>
-          {user?.deletionRequestedAt && (
-            <div className="deletion-status">
-              Requested on {new Date(user.deletionRequestedAt).toLocaleString()}
-            </div>
-          )}
-          <button
-            className={user?.deletionRequestedAt ? "btn secondary" : "btn danger"}
-            type="button"
-            onClick={toggleDeletionRequest}
-          >
-            {user?.deletionRequestedAt ? "Cancel deletion request" : "Request account deletion"}
-          </button>
-        </div>
-      </div>
-
-      {applyOpen && (
-        <Modal title="Become an artist" onClose={() => setApplyOpen(false)}>
-          <div className="artist-apply-rules">
-            <h3>Rules &amp; conditions</h3>
-            <ol>
-              {ARTIST_RULES.map((rule) => (
-                <li key={rule}>{rule}</li>
-              ))}
-            </ol>
-          </div>
-          <form className="form-grid" onSubmit={handleApplySubmit(onApply)}>
-            <div className="field">
-              <label>Stage name</label>
-              <input {...registerApply("stageName", { required: "Stage name is required", minLength: 2 })} />
-              {applyErrors.stageName && <small className="error">{applyErrors.stageName.message}</small>}
-            </div>
-            <div className="field">
-              <label>Genre</label>
-              <input placeholder="House, techno, afro house..." {...registerApply("genre", { required: "Genre is required" })} />
-            </div>
-            <div className="field">
-              <label>Phone</label>
-              <input {...registerApply("phone")} />
-            </div>
-            <div className="field">
-              <label>Starting booking price (DH)</label>
-              <input type="number" min="0" step="0.01" {...registerApply("bookingPrice", { required: true })} />
-            </div>
-            <div className="field full">
-              <label>Describe your services</label>
-              <textarea
-                placeholder="Style, experience, typical venues, what customers can expect..."
-                {...registerApply("description", {
-                  required: "Description is required",
-                  minLength: { value: 20, message: "Please provide at least 20 characters" },
-                })}
-              />
-              {applyErrors.description && <small className="error">{applyErrors.description.message}</small>}
-            </div>
-            <label className="consent-row full">
-              <input
-                type="checkbox"
-                {...registerApply("acceptedRules", { required: "You must accept the rules and conditions" })}
-              />
-              <span>I have read and accept the artist rules and conditions.</span>
-            </label>
-            {applyErrors.acceptedRules && <small className="error full">{applyErrors.acceptedRules.message}</small>}
-            <div className="full">
-              <button className="btn" type="submit" disabled={applying}>
-                {applying ? "Sending..." : "Send artist application"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
-    </div>
+    <section className="account-panel glass glass-box">
+      <h2>{t("account.deleteTitle")}</h2>
+      <p>{t("account.deleteText")}</p>
+      {asked && <p className="form-message">{t("accountMessages.deleteRequested", { date: formatMoment(asked) })}</p>}
+      {error && <p className="form-message" role="alert">{error}</p>}
+      <button className="button" type="button" onClick={change}>{action}</button>
+    </section>
   );
 }

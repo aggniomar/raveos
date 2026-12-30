@@ -43,13 +43,15 @@ export default function AppRoutes() {
           <Route path="/reserve/:eventId" element={<Reserve />} />
           <Route path="/reservation" element={<ReservationSaved />} />
           <Route path="/book-artist" element={<BookArtist />} />
-          <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
-        </Route>
-        <Route element={<AppLayout />}>
+          <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/privacy-account" element={<PrivacyAccount />} />
+          </Route>
+        </Route>
+        <Route element={<AppLayout />}>
+          <Route element={<ProtectedRoute />}>
             <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/events" element={<Events />} />
