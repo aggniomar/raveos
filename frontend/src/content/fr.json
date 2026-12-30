@@ -780,5 +780,68 @@
     "AVAILABLE": "Disponible",
     "IN_USE": "Utilisé",
     "MAINTENANCE": "En réparation"
+  },
+  "officeUsers": {
+    "new": "Nouvel utilisateur",
+    "edit": "Modifier l’utilisateur",
+    "searchExample": "Nom ou e-mail",
+    "none": "Aucun utilisateur ne correspond à cette recherche.",
+    "role": "Rôle",
+    "account": "Compte",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "passwordKeep": "Laissez vide pour conserver l’actuel. Un nouveau mot de passe déconnecte la personne.",
+    "passwordError": "Écrivez entre 8 et 72 caractères",
+    "waiting": "En attente d’approbation",
+    "deletionAsked": "Suppression demandée",
+    "overdueSince": "En retard depuis le {date}",
+    "deleteBefore": "À supprimer avant le {date}",
+    "save": "Enregistrer l’utilisateur",
+    "added": "L’utilisateur est ajouté.",
+    "saved": "L’utilisateur est enregistré.",
+    "saveError": "L’utilisateur n’a pas pu être enregistré. Veuillez réessayer.",
+    "fulfil": "Supprimer comme demandé",
+    "deleteAction": "Supprimer le compte",
+    "deleteConfirm": "Supprimer le compte de {name} ? Le profil et la photo d’artiste sont supprimés aussi, et les billets et les demandes perdent le nom. Cette action est irréversible.",
+    "fulfilConfirm": "{name} a demandé la suppression de ce compte. Le profil et la photo d’artiste sont supprimés aussi, et les billets et les demandes perdent le nom. Cette action est irréversible.",
+    "deleted": "Le compte est supprimé.",
+    "deleteError": "Le compte n’a pas pu être supprimé. Veuillez réessayer.",
+    "activeLabel": "Ce compte peut se connecter"
+  },
+  "officeActivity": {
+    "when": "Quand",
+    "who": "Qui",
+    "what": "Quoi",
+    "system": "Le site",
+    "none": "Rien ne s’est encore passé.",
+    "action": "Action"
+  },
+  "activityAction": {
+    "CREATED": "Créé",
+    "UPDATED": "Modifié",
+    "DELETED": "Supprimé",
+    "CANCELLED": "Annulé",
+    "CONFIRMED": "Confirmé",
+    "ADMITTED": "Admis",
+    "APPROVED": "Accepté",
+    "DECLINED": "Refusé"
+  },
+  "accountState": {
+    "ACTIVE": "Actif",
+    "INACTIVE": "Inactif"
+  },
+  "officeSettings": {
+    "display": "Affichage",
+    "density": "Espace entre les lignes",
+    "densityHelp": "Le mode compact affiche plus d’éléments à l’écran.",
+    "compact": "Compact",
+    "comfortable": "Confortable",
+    "lessMotion": "Moins de mouvement à l’écran",
+    "saved": "Vos choix sont enregistrés sur cet appareil.",
+    "defaults": "Remettre les réglages d’origine",
+    "language": "Langue",
+    "languageLabel": "Langue du site",
+    "languageHelp": "Le changement est immédiat et s’applique uniquement sur cet appareil.",
+    "accountLink": "Ouvrir mon compte"
   }
 }

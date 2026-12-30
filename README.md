@@ -19,7 +19,7 @@ The club used to run its nights through spreadsheets, messages and manual follow
 - **Equipment:** inventory with availability by date.
 - **Reservations:** confirm, cancel, and admit people at the door.
 - **Bookings and tickets:** status workflows.
-- **Dashboard:** KPIs and charts (Chart.js).
+- **Dashboard:** key figures and simple charts.
 - **Users, roles and activity log.**
 
 **Roles:** `USER` (raver), `ARTIST`, `STAFF`, `MANAGER`, `ADMIN`. Access is enforced on both the API (Spring Security) and the routes (React).
@@ -28,7 +28,7 @@ The club used to run its nights through spreadsheets, messages and manual follow
 
 | Layer    | Technology |
 |----------|------------|
-| Frontend | React 18, Vite 8, React Router 7, Axios, React Hook Form, Chart.js |
+| Frontend | React 18, Vite 8, React Router 7, Axios, React Hook Form |
 | Backend  | Spring Boot 4.2, Java 17, Spring Security, JWT (jjwt), Bean Validation, Lombok |
 | Database | MongoDB (Atlas or local) with Spring Data MongoDB |
 | Design   | UML (PlantUML): use cases, sequences, classes, data model |

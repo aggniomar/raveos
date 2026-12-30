@@ -26,13 +26,4 @@ api.interceptors.response.use(
   }
 );
 
-export function getErrorMessage(error, fallback = "Something went wrong") {
-  const data = error.response?.data;
-  const details = data?.details;
-  if (Array.isArray(details) && details.length > 0) {
-    return details.join(" · ");
-  }
-  return data?.message || error.message || fallback;
-}
-
 export default api;

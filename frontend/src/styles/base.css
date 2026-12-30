@@ -1,3 +1,18 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+}
+
 /* :where() keeps these rules weak, so any class can change them. */
 html:has(.site) {
   background: #050505;
@@ -44,6 +59,7 @@ html:has(.site) {
 
 :where(.site) a {
   color: inherit;
+  text-decoration: none;
 }
 
 :where(.site) img {
@@ -60,11 +76,6 @@ html:has(.site) {
 :where(.site) :focus-visible {
   outline: 2px solid var(--white);
   outline-offset: 3px;
-}
-
-/* Hides the blue line of the old styles after a click on a list. */
-:where(.site) :focus:not(:focus-visible) {
-  outline: none;
 }
 
 /* A part of a page: the same width and the same space everywhere. */
@@ -96,4 +107,12 @@ html:has(.site) {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The same choice, made in the settings of the back office. */
+body[data-reduced-motion="true"] *,
+body[data-reduced-motion="true"] *::before,
+body[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
 }

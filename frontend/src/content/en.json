@@ -780,5 +780,68 @@
     "AVAILABLE": "Available",
     "IN_USE": "In use",
     "MAINTENANCE": "In repair"
+  },
+  "officeUsers": {
+    "new": "New user",
+    "edit": "Edit the user",
+    "searchExample": "Name or email",
+    "none": "No user matches this search.",
+    "role": "Role",
+    "account": "Account",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordKeep": "Leave empty to keep the current one. A new password signs the person out.",
+    "passwordError": "Write 8 to 72 characters",
+    "waiting": "Waiting for approval",
+    "deletionAsked": "Deletion requested",
+    "overdueSince": "Overdue since {date}",
+    "deleteBefore": "Delete before {date}",
+    "save": "Save the user",
+    "added": "The user is added.",
+    "saved": "The user is saved.",
+    "saveError": "The user could not be saved. Please try again.",
+    "fulfil": "Delete as asked",
+    "deleteAction": "Delete the account",
+    "deleteConfirm": "Delete the account of {name}? The artist profile and picture go too, and tickets and requests lose the name. This cannot be undone.",
+    "fulfilConfirm": "{name} asked for this account to be deleted. The artist profile and picture go too, and tickets and requests lose the name. This cannot be undone.",
+    "deleted": "The account is deleted.",
+    "deleteError": "The account could not be deleted. Please try again.",
+    "activeLabel": "This account can sign in"
+  },
+  "officeActivity": {
+    "when": "When",
+    "who": "Who",
+    "what": "What",
+    "system": "The site",
+    "none": "Nothing has happened yet.",
+    "action": "Action"
+  },
+  "activityAction": {
+    "CREATED": "Created",
+    "UPDATED": "Changed",
+    "DELETED": "Deleted",
+    "CANCELLED": "Cancelled",
+    "CONFIRMED": "Confirmed",
+    "ADMITTED": "Let in",
+    "APPROVED": "Accepted",
+    "DECLINED": "Declined"
+  },
+  "accountState": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Not active"
+  },
+  "officeSettings": {
+    "display": "Display",
+    "density": "Space between lines",
+    "densityHelp": "Compact shows more on the screen.",
+    "compact": "Compact",
+    "comfortable": "Comfortable",
+    "lessMotion": "Less movement on the screen",
+    "saved": "Your choices are saved on this device.",
+    "defaults": "Restore the defaults",
+    "language": "Language",
+    "languageLabel": "Language of the site",
+    "languageHelp": "It changes at once, on this device only.",
+    "accountLink": "Open my account"
   }
 }

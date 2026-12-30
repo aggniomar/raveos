@@ -1,6 +1,5 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import AppLayout from "../components/AppLayout.jsx";
 import Loading from "../components/Loading.jsx";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
 import RoleLanding from "../components/RoleLanding.jsx";
@@ -34,7 +33,7 @@ const PrivacyAccount = lazy(() => import("../pages/PrivacyAccount.jsx"));
 
 export default function AppRoutes() {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<div className="site"><Loading /></div>}>
       <Routes>
         <Route path="/" element={<RoleLanding />} />
         <Route path="/home" element={<FrontPage />} />
@@ -61,22 +60,16 @@ export default function AppRoutes() {
             <Route path="/equipment" element={<Equipment />} />
             <Route path="/artists" element={<Artists />} />
             <Route path="/artist-applications" element={<ArtistApplications />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
           <Route element={<ProtectedRoute roles={ROUTE_ROLES["/bookings"]} />}>
             <Route path="/bookings" element={<Bookings />} />
           </Route>
-        </Route>
-        <Route element={<AppLayout />}>
-          <Route element={<ProtectedRoute />}>
-            <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
-              <Route path="/settings" element={<Settings />} />
-            </Route>
-            <Route element={<ProtectedRoute roles={ROUTE_ROLES["/activity"]} />}>
-              <Route path="/activity" element={<Activity />} />
-            </Route>
-            <Route element={<ProtectedRoute roles={ROUTE_ROLES["/users"]} />}>
-              <Route path="/users" element={<Users />} />
-            </Route>
+          <Route element={<ProtectedRoute roles={ROUTE_ROLES["/activity"]} />}>
+            <Route path="/activity" element={<Activity />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={ROUTE_ROLES["/users"]} />}>
+            <Route path="/users" element={<Users />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

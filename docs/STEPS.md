@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.5 are done. Next step: 2.6.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.6 are done. Next step: 2.7.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -232,7 +232,8 @@ Branch `feat/front-page`. Result: `frontend/src/pages/customer/FrontPage.jsx`
 Branches, in merge order: `feat/nights-and-reserve`, `feat/reservation-saved`, `feat/artists-page`, `feat/login-register`, `feat/account-page`, `feat/privacy-policy`
 One pull request each: event and booking, reservation confirmed, artists and artist request, login and register, account, privacy policy (new form, WhatsApp and image host included, #25).
 
-### 2.6 Back office `[ ]`
+### 2.6 Back office `[x]`
+Branches, in merge order: `feat/reservations-and-door`, `feat/back-office-dashboard`, `feat/events-and-calendar`, `feat/artists-and-applications`, `feat/artist-bookings`, `feat/equipment`, `feat/users-activity-settings`
 One pull request each: reservations and door, dashboard, events and calendar, artists and applications, artist bookings, equipment, users, activity, settings.
 
 For every page: phone and desktop, empty, loading and error states, wording, keyboard, speed. Omar gets a short list each time.

@@ -1,6 +1,4 @@
-/* The new look. A page takes it with class="site" on its outer element.
-   The old styles sit in a layer, so the new ones always win. Remove the first import when no page needs it. */
-@import "../index.css" layer(old);
+/* The look of the whole site. A page takes it with class="site" on its outer element. */
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";

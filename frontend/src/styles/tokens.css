@@ -1,4 +1,4 @@
-/* Every value is explained in docs/DESIGN.md. They are on .site because old pages use some of the same names.
+/* Every value is explained in docs/DESIGN.md.
    Messages and questions stand outside .site: styles/messages.css. */
 .site,
 body > :is(.toast-stack, .question) {

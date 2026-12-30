@@ -77,38 +77,53 @@
   }
 }
 
-/* The team's answer to an artist request. The old pages show it in the old look. */
-.site .customer-notification {
+/* The team's answer to an artist request, over the page. */
+.customer-notification {
+  position: fixed;
   z-index: 9;
+  top: 88px;
   right: var(--gutter);
   width: min(380px, 100vw - 2 * var(--gutter));
   padding: var(--space-5);
-  border-color: var(--glass-line);
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius);
   background: var(--solid);
-  box-shadow: none;
   color: var(--on-glass);
 }
 
-.site .customer-notification p,
-.site .customer-notification small {
-  color: inherit;
-}
-
-.site .customer-notification .eyebrow {
+.notification-title {
+  padding-right: var(--space-7);
   color: var(--white);
   font-size: var(--t-sub);
   font-weight: 600;
   letter-spacing: -0.02em;
-  text-transform: none;
 }
 
-.site .notification-close {
+.notification-item {
+  margin-top: var(--space-4);
+}
+
+.notification-item + .notification-item {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.notification-item small {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.notification-close {
+  position: absolute;
   top: 0;
   right: 0;
   width: 48px;
   height: 48px;
+  border: 0;
+  background: none;
   color: inherit;
+  font-size: 22px;
+  cursor: pointer;
 }
 
 /* Footer */
