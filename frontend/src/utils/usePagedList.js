@@ -2,18 +2,21 @@ import { useRef, useState } from "react";
 import { useToast } from "../context/ToastContext.jsx";
 import { getErrorMessage } from "../services/api.js";
 
-/** One page of a long list. It remembers the filters in use, so Next keeps the same search. */
+/** One page of a long list. It remembers the filters in use, so Next keeps the same search.
+    A page in the old look gives an errorMessage for the corner. The others show "error" themselves. */
 export function usePagedList(fetchPage, errorMessage) {
   const toast = useToast();
   const [result, setResult] = useState({ items: [], page: 0, size: 25, total: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const current = useRef({ filters: {}, page: 0 });
   const latest = useRef(0);
 
-  async function load(filters = {}, page = 0) {
+  async function load(filters = {}, page = 0, quiet = false) {
     const request = ++latest.current;
     current.current = { filters, page };
-    setLoading(true);
+    setLoading(!quiet);
+    setError(null);
     try {
       let answer = await fetchPage({ ...filters, page });
       if (answer.items.length === 0 && page > 0) {
@@ -27,7 +30,10 @@ export function usePagedList(fetchPage, errorMessage) {
       }
     } catch (err) {
       if (request === latest.current) {
-        toast.error(getErrorMessage(err, errorMessage));
+        setError(err);
+        if (errorMessage) {
+          toast.error(getErrorMessage(err, errorMessage));
+        }
       }
     } finally {
       if (request === latest.current) {
@@ -39,8 +45,10 @@ export function usePagedList(fetchPage, errorMessage) {
   return {
     ...result,
     loading,
+    error,
     load,
-    reload: () => load(current.current.filters, current.current.page),
+    /** The same page again. The lines stay on the screen meanwhile, unless there were none. */
+    reload: () => load(current.current.filters, current.current.page, !error),
     goTo: (page) => load(current.current.filters, page),
   };
 }

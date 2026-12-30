@@ -1,0 +1,515 @@
+/* The back office: the menu, then the parts that its pages share. */
+.office-side {
+  display: none;
+}
+
+.office main {
+  min-height: 100dvh;
+}
+
+.office-page {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 104px var(--gutter) var(--space-8);
+}
+
+.office-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.office-head h1 {
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+}
+
+.office-page h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.office-page > * + *:not(.office-head) {
+  margin-top: var(--space-5);
+}
+
+/* Menu */
+.office-nav {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.office .office-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--on-glass);
+  font: 500 var(--t-body)/1.3 Inter, "Segoe UI", system-ui, sans-serif;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--fade);
+}
+
+.office .office-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.office .office-link.active {
+  border-color: var(--glass-line);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--white);
+}
+
+.office .office-search-button {
+  border-color: var(--control-line);
+}
+
+.office kbd,
+.office small {
+  font: 400 var(--t-small)/1.4 Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+.office small {
+  display: block;
+}
+
+.office-person {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+/* A reference stays on one line. */
+.door-card h2 {
+  white-space: nowrap;
+}
+
+.office-person strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.office-person-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu.office-menu .office-link {
+  min-height: 48px;
+}
+
+.menu.office-menu .text-link:not(.menu-close) {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  font-size: var(--t-body);
+  letter-spacing: 0;
+}
+
+.menu.office-menu nav {
+  display: grid;
+}
+
+.menu.office-menu .lang {
+  margin: 0;
+}
+
+.menu.office-menu kbd {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .office {
+    padding-left: 264px;
+  }
+
+  .office-bar.site-header {
+    display: none;
+  }
+
+  .office-side {
+    position: fixed;
+    z-index: 5;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 240px;
+    padding: var(--space-4) var(--space-3);
+    overflow-y: auto;
+  }
+
+  .office-side > .logo {
+    padding-left: var(--space-3);
+  }
+
+  .office-page {
+    padding: var(--space-7) var(--space-7) var(--space-8);
+  }
+}
+
+/* Numbers at the top of a page */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 760px) {
+  .figures {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+.figures > div {
+  padding: var(--space-4);
+}
+
+.figures dd {
+  margin-top: var(--space-1);
+  color: var(--white);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.figures .figure-help {
+  color: inherit;
+  font-size: var(--t-small);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Search and filters */
+.filters {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .filters > .form-field {
+    flex: 0 1 200px;
+  }
+
+  .filters > .filters-search {
+    flex: 1 1 240px;
+  }
+}
+
+/* A list with columns. On a small screen, each row becomes a block with the name of each value. */
+.rows {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.rows th {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+.rows td {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.rows small {
+  color: var(--muted);
+}
+
+.row-title strong {
+  font-weight: 600;
+}
+
+.rows .row-actions {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.row-actions .text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--control-line);
+  text-underline-offset: 5px;
+}
+
+.text-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body[data-density="comfortable"] .rows td {
+  padding-block: var(--space-5);
+}
+
+@media (max-width: 859px) {
+  .rows,
+  .rows tbody,
+  .rows tr,
+  .rows td {
+    display: block;
+  }
+
+  .rows thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .rows tr {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .rows td,
+  body[data-density="comfortable"] .rows td {
+    padding: var(--space-1) 0;
+    border: 0;
+  }
+
+  .rows td[data-label] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-5);
+    text-align: right;
+  }
+
+  .rows td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .row-title {
+    font-size: 1.125rem;
+  }
+
+  .rows .row-actions {
+    margin-left: calc(var(--space-3) * -1);
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+/* Said by screen readers only */
+.for-readers {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.status {
+  display: inline-block;
+  padding: 3px var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--pill);
+  color: var(--white);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status-strong {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
+}
+
+.office-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+/* A window over the page */
+.dialog {
+  width: min(640px, 100vw - 2 * var(--space-3));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-3));
+  padding: var(--space-5);
+  overflow-y: auto;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  background: var(--solid);
+  color: var(--on-glass);
+}
+
+.dialog::backdrop {
+  background: rgba(5, 5, 5, 0.75);
+}
+
+.dialog[open] {
+  animation: fade 180ms ease;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.dialog-head h2 {
+  padding-top: 6px;
+  color: var(--white);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.dialog-head .text-link {
+  flex: none;
+  margin-right: calc(var(--space-3) * -1);
+}
+
+.dialog-lead {
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .dialog {
+    padding: var(--space-6);
+  }
+}
+
+.search-note {
+  margin-top: var(--space-4);
+}
+
+.search-results {
+  margin-top: var(--space-4);
+}
+
+.search-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.search-results a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.search-results strong {
+  font-weight: 500;
+}
+
+/* Reservations and door */
+.door-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.door-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.door-card-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.door-card .door-card-main h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.door-facts {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+}
+
+.door-facts dt {
+  font-size: var(--t-small);
+}
+
+.door-facts dd {
+  overflow-wrap: anywhere;
+}
+
+.door-facts dt + dd {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.door-note {
+  color: var(--white);
+}
+
+.door-actions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.button-large {
+  width: 100%;
+  min-height: 72px;
+  font-size: var(--t-sub);
+}
+
+@media (min-width: 560px) {
+  .door-facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 860px) {
+  .door-card {
+    grid-template-columns: 1fr 220px;
+    padding: var(--space-5);
+  }
+
+  .door-card > * {
+    grid-column: 1;
+  }
+
+  .door-card > .door-actions {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-content: center;
+  }
+}

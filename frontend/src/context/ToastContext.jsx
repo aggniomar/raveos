@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "./LanguageContext.jsx";
 
@@ -9,7 +9,7 @@ let toastId = 0;
 export function ToastProvider({ children }) {
   const { t } = useLanguage();
   const [toasts, setToasts] = useState([]);
-  const [confirmState, setConfirmState] = useState(null);
+  const [question, setQuestion] = useState(null);
   const confirmResolver = useRef(null);
 
   const dismiss = useCallback((id) => {
@@ -26,32 +26,19 @@ export function ToastProvider({ children }) {
     window.setTimeout(() => dismiss(id), 3800);
   }, [dismiss]);
 
+  /** Asks before something that cannot be undone. Gives true or false. */
   const confirm = useCallback((message, options = {}) => {
     return new Promise((resolve) => {
-      if (confirmResolver.current) {
-        confirmResolver.current(false);
-      }
+      confirmResolver.current?.(false);
       confirmResolver.current = resolve;
-      setConfirmState({
-        message: String(message || "Are you sure?"),
-        confirmLabel: options.confirmLabel || "Confirm",
-        cancelLabel: options.cancelLabel || "Cancel",
-        danger: Boolean(options.danger),
-      });
+      setQuestion({ message, ...options });
     });
   }, []);
 
-  function closeWithEscape(event) {
-    if (event.key === "Escape") {
-      settleConfirm(false);
-    }
-  }
-
-  function settleConfirm(result) {
-    const resolve = confirmResolver.current;
+  function answer(result) {
+    confirmResolver.current?.(result);
     confirmResolver.current = null;
-    setConfirmState(null);
-    resolve?.(result);
+    setQuestion(null);
   }
 
   const value = useMemo(
@@ -79,35 +66,38 @@ export function ToastProvider({ children }) {
               </div>
             ))}
           </div>
-          {confirmState && (
-            <div className="toast-confirm-backdrop" role="presentation" onClick={() => settleConfirm(false)} onKeyDown={closeWithEscape}>
-              <div
-                className={`toast-confirm${confirmState.danger ? " is-danger" : ""}`}
-                role="alertdialog"
-                aria-modal="true"
-                aria-label={confirmState.message}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <p>{confirmState.message}</p>
-                <div className="toast-confirm-actions">
-                  <button className="btn secondary" type="button" autoFocus onClick={() => settleConfirm(false)}>
-                    {confirmState.cancelLabel}
-                  </button>
-                  <button
-                    className={`btn${confirmState.danger ? " danger" : ""}`}
-                    type="button"
-                    onClick={() => settleConfirm(true)}
-                  >
-                    {confirmState.confirmLabel}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+          {question && <Question {...question} onAnswer={answer} />}
         </>,
         document.body
       )}
     </ToastContext.Provider>
+  );
+}
+
+function Question({ message, confirmLabel, cancelLabel, onAnswer }) {
+  const { t } = useLanguage();
+  const dialog = useRef(null);
+
+  // The browser puts it over every other window. The safe answer comes first, so it has the focus.
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  function onCancel(event) {
+    event.preventDefault();
+    onAnswer(false);
+  }
+
+  return (
+    <dialog className="question" role="alertdialog" aria-label={message} ref={dialog} onCancel={onCancel}>
+      <p>{message}</p>
+      <div className="question-actions">
+        <button className="button" type="button" onClick={() => onAnswer(false)}>{cancelLabel || t("common.cancel")}</button>
+        <button className="button button-main" type="button" onClick={() => onAnswer(true)}>{confirmLabel || t("common.confirm")}</button>
+      </div>
+    </dialog>
   );
 }
 

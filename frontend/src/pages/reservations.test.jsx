@@ -218,7 +218,7 @@ test("staff see the pending reservations first and confirm one", async () => {
   answers["post /reservations/r1/confirm"] = { ...RESERVATION, status: "VALID" };
   open("/reservations");
 
-  const row = (await screen.findByText("RC-7K4P2M")).closest("tr");
+  const row = (await screen.findByText("RC-7K4P2M")).closest("li");
   expect(row).toHaveTextContent("+212612345678");
   expect(row).toHaveTextContent("4 x Standard");
   expect(lastParams("/reservations")).toMatchObject({ status: "PENDING", page: 0 });
@@ -245,7 +245,7 @@ test("a group is admitted in two parts", async () => {
   answers["post /reservations/r1/admit"] = { ...RESERVATION, status: "VALID", admitted: 3 };
   open("/reservations");
 
-  const row = (await screen.findByText("RC-7K4P2M")).closest("tr");
+  const row = (await screen.findByText("RC-7K4P2M")).closest("li");
   expect(row).toHaveTextContent("1 of 4 inside");
   expect(within(row).queryByRole("button", { name: "Cancel" })).toBeNull();
   await userEvent.click(within(row).getByRole("button", { name: "Admit" }));
@@ -293,4 +293,27 @@ test("the tickets page sends reservations to their own page", async () => {
   expect(screen.getByText("4 x Standard")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+});
+
+test("the list of reservations says when it is empty and can be loaded again after an error", async () => {
+  signIn(PEOPLE.STAFF);
+  answers["get /reservations"] = { status: 503 };
+  open("/reservations");
+  expect(await screen.findByRole("alert")).toHaveTextContent("This list could not be loaded.");
+
+  answers["get /reservations"] = pageOf([]);
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("No reservation is waiting.")).toBeInTheDocument();
+});
+
+test("the team works in French", async () => {
+  localStorage.setItem("raveos_language", "fr");
+  signIn(PEOPLE.STAFF);
+  answers["get /reservations"] = pageOf([{ ...RESERVATION, status: "VALID", admitted: 1, expiresAt: null }]);
+  open("/reservations");
+
+  const row = (await screen.findByText("RC-7K4P2M")).closest("li");
+  expect(row).toHaveTextContent("Confirmée");
+  expect(row).toHaveTextContent("1 sur 4 à l’intérieur");
+  expect(within(row).getByRole("button", { name: "Faire entrer" })).toBeInTheDocument();
 });

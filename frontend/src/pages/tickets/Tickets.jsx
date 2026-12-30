@@ -1,237 +1,263 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import Modal from "../../components/Modal.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Loading from "../../components/Loading.jsx";
+import { Field } from "../../components/Field.jsx";
+import Dialog from "../../components/office/Dialog.jsx";
+import Figures from "../../components/office/Figures.jsx";
+import Filters, { FilterSelect } from "../../components/office/Filters.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import Pager from "../../components/office/Pager.jsx";
+import Status from "../../components/office/Status.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
-import { cancelTicket, createTicket, getTicketStats, listTickets, updateTicket } from "../../services/ticketService.js";
 import { listEvents } from "../../services/eventService.js";
-import { getErrorMessage } from "../../services/api.js";
-import PageStats from "../../components/PageStats.jsx";
-import Pager from "../../components/Pager.jsx";
-import { money } from "../../utils/money.js";
-import { TICKET_TYPES, ticketTypeId, ticketTypeLabel } from "../../utils/ticketTypes.js";
+import { cancelTicket, createTicket, getTicketStats, listTickets, updateTicket } from "../../services/ticketService.js";
+import { EMAIL } from "../../utils/patterns.js";
+import { TICKET_TYPES, ticketTypeId, ticketTypeName } from "../../utils/ticketTypes.js";
+import { useAction } from "../../utils/useAction.js";
 import { usePagedList } from "../../utils/usePagedList.js";
 
-const emptyTicket = {
-  eventId: "",
-  customerName: "",
-  customerEmail: "",
-  ticketType: "STANDARD",
-  price: "",
-  status: "VALID",
-};
-
-function eventName(events, eventId) {
-  return events.find((event) => event.id === eventId)?.name || eventId;
-}
+const STATUSES = ["VALID", "USED", "CANCELLED", "PENDING", "EXPIRED"];
+const NEW_TICKET = { eventId: "", customerName: "", customerEmail: "", ticketType: "STANDARD", price: "", status: "VALID" };
 
 export default function Tickets() {
+  const { t, label, money } = useLanguage();
   const toast = useToast();
   const [searchParams] = useSearchParams();
-  const list = usePagedList(listTickets, "Could not load tickets");
-  const { items: tickets, loading } = list;
-  const [stats, setStats] = useState({ total: 0, valid: 0, used: 0, revenue: 0 });
+  const incoming = searchParams.get("q") || "";
+  const list = usePagedList(listTickets);
+  const [figures, setFigures] = useState(null);
   const [events, setEvents] = useState([]);
-  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const [query, setQuery] = useState(incoming);
   const [status, setStatus] = useState("");
   const [eventId, setEventId] = useState("");
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
-  const { register, handleSubmit, reset } = useForm({ defaultValues: emptyTicket });
+  const { run, busy, error, clear } = useAction();
 
-  async function refreshFigures() {
-    try {
-      const [figures, eventData] = await Promise.all([getTicketStats(), listEvents()]);
-      setStats(figures);
-      setEvents(eventData);
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load the events and figures"));
-    }
+  const nightOf = (ticket) => events.find((event) => event.id === ticket.eventId)?.name || "—";
+
+  function search(filters = {}) {
+    const wanted = { query, status, eventId, ...filters };
+    clear();
+    list.load({ q: wanted.query.trim() || undefined, status: wanted.status || undefined, eventId: wanted.eventId || undefined });
   }
 
-  function search(text = query) {
-    list.load({ q: text.trim() || undefined, status: status || undefined, eventId: eventId || undefined });
-  }
-
-  async function refresh() {
-    await Promise.all([list.reload(), refreshFigures()]);
+  async function loadFigures() {
+    // The list does not need them: without an answer, the figures stay empty.
+    const [stats, nights] = await Promise.allSettled([getTicketStats(), listEvents()]);
+    setFigures(stats.value ?? null);
+    setEvents(nights.value ?? []);
   }
 
   useEffect(() => {
-    const incoming = searchParams.get("q") || "";
     setQuery(incoming);
-    search(incoming);
-    refreshFigures();
-  }, [searchParams]);
+    search({ query: incoming });
+    loadFigures();
+  }, [incoming]);
 
-  async function onSubmit(values) {
-    const payload = {
-      ...values,
-      price: Number(values.price),
-    };
-    try {
-      if (editing === "new") {
-        await createTicket(payload);
-        toast.success("Ticket added successfully.");
-      } else {
-        await updateTicket(editing.id, payload);
-        toast.success("Ticket updated successfully.");
-      }
+  async function refresh() {
+    await Promise.all([list.reload(), loadFigures()]);
+  }
+
+  function open(setter, value) {
+    clear();
+    setter(value);
+  }
+
+  async function save(values) {
+    const ticket = { ...values, price: Number(values.price) };
+    const isNew = editing === "new";
+    const saved = await run(
+      () => (isNew ? createTicket(ticket) : updateTicket(editing.id, ticket)),
+      t(isNew ? "officeTickets.added" : "officeTickets.saved"),
+      t("officeTickets.saveError"),
+    );
+    if (saved) {
       setEditing(null);
       await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not save ticket"));
     }
   }
 
-  async function onCancel(ticket) {
-    const confirmed = await toast.confirm(`Cancel the ticket for ${ticket.customerName}?`, { danger: true });
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await cancelTicket(ticket.id);
-      toast.success("Ticket cancelled successfully.");
+  async function askToCancel(ticket) {
+    const sure = await toast.confirm(t("officeTickets.cancelConfirm", { name: ticket.customerName }), {
+      confirmLabel: t("officeTickets.cancelAction"),
+      cancelLabel: t("office.keep"),
+    });
+    if (sure && await run(() => cancelTicket(ticket.id), t("officeTickets.cancelled"), t("officeTickets.cancelError"))) {
       setEditing(null);
-      setSelected(null);
       await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not cancel ticket"));
     }
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Tickets</h1>
-          <p className="subtitle">Issue tickets and keep them inside each event’s capacity.</p>
-        </div>
-        <button className="btn" type="button" onClick={() => { setEditing("new"); reset(emptyTicket); }}>
-          New ticket
-        </button>
-      </div>
-      <PageStats cards={[
-        { label: "Total tickets", value: stats.total, icon: "tickets", tone: "slate", hint: "Issued across all events" },
-        { label: "Valid", value: stats.valid, icon: "tickets", tone: "green", hint: "Still usable at the door" },
-        { label: "Used", value: stats.used, icon: "tickets", tone: "blue", hint: "Already scanned or marked used" },
-        {
-          label: "Ticket revenue",
-          value: money(stats.revenue),
-          icon: "revenue",
-          tone: "purple",
-          hint: "Valid and used tickets",
-        },
+    <div className="office-page">
+      <header className="office-head">
+        <h1>{t("office.tickets")}</h1>
+        <button className="button button-main" type="button" onClick={() => open(setEditing, "new")}>{t("officeTickets.new")}</button>
+      </header>
+      <Figures items={[
+        { label: t("officeTickets.total"), value: figures?.total ?? "—" },
+        { label: t("officeTickets.valid"), value: figures?.valid ?? "—" },
+        { label: t("officeTickets.used"), value: figures?.used ?? "—" },
+        { label: t("officeTickets.revenue"), value: money(figures?.revenue), help: t("officeTickets.revenueHelp") },
       ]} />
-      <div className="toolbar">
-        <input placeholder="Search customer, email, reference, event" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          <option value="VALID">VALID</option>
-          <option value="USED">USED</option>
-          <option value="CANCELLED">CANCELLED</option>
-          <option value="PENDING">PENDING</option>
-          <option value="EXPIRED">EXPIRED</option>
-        </select>
-        <select value={eventId} onChange={(e) => setEventId(e.target.value)}>
-          <option value="">All events</option>
-          {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
-        </select>
-        <button className="btn secondary" type="button" onClick={() => search()}>Filter</button>
-      </div>
-      {loading ? <Loading /> : tickets.length === 0 ? (
-        <div className="empty">{stats.total === 0 ? "No tickets yet. Create an event, then issue a ticket." : "No tickets match this search."}</div>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Event</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {tickets.map((ticket) => (
-                <tr key={ticket.id}>
-                  <td>{eventName(events, ticket.eventId)}</td>
-                  <td>
-                    <div>{ticket.customerName}</div>
-                    <div className="subtitle">{ticket.customerEmail || ticket.customerPhone}</div>
-                  </td>
-                  <td>{ticket.quantity > 1 ? `${ticket.quantity} x ${ticketTypeLabel(ticket.ticketType)}` : ticketTypeLabel(ticket.ticketType)}</td>
-                  <td>{money(ticket.price)}</td>
-                  <td><StatusBadge value={ticket.status} /></td>
+      <Filters query={query} onQuery={setQuery} onSearch={() => search()} placeholder={t("officeTickets.searchExample")}>
+        <FilterSelect
+          label={t("office.status")}
+          all={t("office.allStatuses")}
+          value={status}
+          onChange={(value) => { setStatus(value); search({ status: value }); }}
+          options={STATUSES.map((value) => [value, label("ticketStatus", value)])}
+        />
+        <FilterSelect
+          label={t("office.night")}
+          all={t("office.allNights")}
+          value={eventId}
+          onChange={(value) => { setEventId(value); search({ eventId: value }); }}
+          options={events.map((event) => [event.id, event.name])}
+        />
+      </Filters>
+      {error && !editing && <p className="form-message" role="alert">{error}</p>}
+      <ListState
+        loading={list.loading}
+        error={list.error}
+        onRetry={list.reload}
+        empty={list.items.length === 0 && t(figures?.total === 0 ? "officeTickets.none" : "officeTickets.noneFound")}
+      >
+        <table className="rows">
+          <thead>
+            <tr>
+              <th>{t("office.customer")}</th>
+              <th>{t("office.night")}</th>
+              <th>{t("office.type")}</th>
+              <th>{t("office.price")}</th>
+              <th>{t("office.status")}</th>
+              <th><span className="for-readers">{t("office.actions")}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.items.map((ticket) => (
+              <tr key={ticket.id}>
+                <td className="row-title">
+                  <strong>{ticket.customerName}</strong>
+                  <small>{ticket.customerEmail || ticket.customerPhone}</small>
+                </td>
+                <td data-label={t("office.night")}>{nightOf(ticket)}</td>
+                <td data-label={t("office.type")}>
+                  {ticket.quantity > 1 && `${ticket.quantity} x `}{ticketTypeName(ticket.ticketType, t)}
+                </td>
+                <td data-label={t("office.price")}>{money(ticket.price)}</td>
+                <td data-label={t("office.status")}><Status of="ticketStatus" value={ticket.status} /></td>
+                <td className="row-actions">
                   {ticket.reference ? (
-                    <td className="row-actions">
-                      <Link className="btn ghost" to={`/reservations?q=${ticket.reference}`}>{ticket.reference}</Link>
-                    </td>
-                  ) : <td className="row-actions">
-                    <button className="btn ghost" type="button" onClick={() => setSelected(ticket)}>View</button>
-                    <button className="btn secondary" type="button" onClick={() => { setEditing(ticket); reset({ ...ticket, ticketType: ticketTypeId(ticket.ticketType) }); }}>Edit</button>
-                    {ticket.status !== "CANCELLED" && (
-                      <button className="btn danger" type="button" onClick={() => onCancel(ticket)}>Cancel</button>
-                    )}
-                  </td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {!loading && <Pager list={list} />}
+                    <Link className="text-link" to={`/reservations?q=${ticket.reference}`}>{ticket.reference}</Link>
+                  ) : (
+                    <>
+                      <button className="text-link" type="button" onClick={() => open(setSelected, ticket)}>{t("office.view")}</button>
+                      <button className="text-link" type="button" onClick={() => open(setEditing, ticket)}>{t("office.edit")}</button>
+                      {ticket.status !== "CANCELLED" && (
+                        <button className="text-link" type="button" disabled={busy} onClick={() => askToCancel(ticket)}>{t("office.cancel")}</button>
+                      )}
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Pager list={list} />
+      </ListState>
       {selected && (
-        <Modal title={`Ticket · ${selected.customerName}`} onClose={() => setSelected(null)}>
-          <p>{eventName(events, selected.eventId)}</p>
-          <p className="subtitle">{selected.customerEmail} · {ticketTypeLabel(selected.ticketType)} · {money(selected.price)}</p>
-          <StatusBadge value={selected.status} />
-        </Modal>
+        <Dialog title={selected.customerName} onClose={() => setSelected(null)}>
+          <dl className="facts">
+            <div><dt>{t("office.night")}</dt><dd>{nightOf(selected)}</dd></div>
+            <div><dt>{t("office.email")}</dt><dd>{selected.customerEmail || "—"}</dd></div>
+            <div><dt>{t("office.type")}</dt><dd>{ticketTypeName(selected.ticketType, t)}</dd></div>
+            <div><dt>{t("office.price")}</dt><dd>{money(selected.price)}</dd></div>
+            <div><dt>{t("office.status")}</dt><dd>{label("ticketStatus", selected.status)}</dd></div>
+          </dl>
+        </Dialog>
       )}
       {editing && (
-        <Modal title={editing === "new" ? "Issue ticket" : "Edit ticket"} onClose={() => setEditing(null)}>
-          <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
-            <div className="field">
-              <label>Event</label>
-              <select {...register("eventId", { required: true })}>
-                <option value="">Select event</option>
-                {events.map((event) => (
-                  <option key={event.id} value={event.id}>
-                    {event.name} ({event.enrolled}/{event.capacity})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Status</label>
-              <select {...register("status")}>
-                <option value="VALID">VALID</option>
-                <option value="USED">USED</option>
-                <option value="CANCELLED">CANCELLED</option>
-              </select>
-            </div>
-            <div className="field"><label>Customer name</label><input {...register("customerName", { required: true })} /></div>
-            <div className="field"><label>Customer email</label><input type="email" {...register("customerEmail", { required: true })} /></div>
-            <div className="field">
-              <label>Type</label>
-              <select {...register("ticketType", { required: true })}>
-                {TICKET_TYPES.map((type) => <option key={type.id} value={type.id}>{type.label}</option>)}
-              </select>
-            </div>
-            <div className="field"><label>Price (DH)</label><input type="number" min="0" step="0.01" {...register("price", { required: true })} /></div>
-            <div className="full row-actions">
-              <button className="btn" type="submit">Save ticket</button>
-              {editing !== "new" && editing.status !== "CANCELLED" && (
-                <button className="btn danger" type="button" onClick={() => onCancel(editing)}>Cancel ticket</button>
-              )}
-            </div>
-          </form>
-        </Modal>
+        <TicketForm
+          ticket={editing}
+          events={events}
+          busy={busy}
+          error={error}
+          onSave={save}
+          onCancelTicket={() => askToCancel(editing)}
+          onClose={() => open(setEditing, null)}
+        />
       )}
     </div>
+  );
+}
+
+function TicketForm({ ticket, events, busy, error, onSave, onCancelTicket, onClose }) {
+  const { t, label } = useLanguage();
+  const isNew = ticket === "new";
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    defaultValues: isNew ? NEW_TICKET : { ...ticket, ticketType: ticketTypeId(ticket.ticketType) },
+    // The nights can arrive after the form is open: the list then shows the night of the ticket.
+    values: isNew || events.length === 0 ? undefined : { ...ticket, ticketType: ticketTypeId(ticket.ticketType) },
+    resetOptions: { keepDirtyValues: true },
+  });
+
+  return (
+    <Dialog title={t(isNew ? "officeTickets.new" : "officeTickets.edit")} onClose={onClose}>
+      <form className="form" noValidate onSubmit={handleSubmit(onSave)}>
+        <Field
+          id="ticket-night"
+          as="select"
+          label={t("office.night")}
+          error={errors.eventId && t("officeTickets.nightError")}
+          {...register("eventId", { required: true })}
+        >
+          <option value="">{t("office.chooseNight")}</option>
+          {events.map((event) => (
+            <option key={event.id} value={event.id}>{`${event.name} (${event.enrolled}/${event.capacity})`}</option>
+          ))}
+        </Field>
+        <Field
+          id="ticket-name"
+          label={t("officeTickets.customerName")}
+          maxLength={80}
+          error={errors.customerName && t("office.nameError")}
+          {...register("customerName", { required: true, minLength: 2 })}
+        />
+        <Field
+          id="ticket-email"
+          type="email"
+          label={t("officeTickets.customerEmail")}
+          error={errors.customerEmail && t("office.emailError")}
+          {...register("customerEmail", { required: true, pattern: EMAIL })}
+        />
+        <div className="form-row">
+          <Field id="ticket-type" as="select" label={t("office.type")} {...register("ticketType")}>
+            {TICKET_TYPES.map((type) => <option key={type.id} value={type.id}>{t(type.text)}</option>)}
+          </Field>
+          <Field
+            id="ticket-price"
+            type="number"
+            min="0"
+            step="0.01"
+            label={t("office.priceDh")}
+            error={errors.price && t("office.priceError")}
+            {...register("price", { required: true, min: 0 })}
+          />
+        </div>
+        <Field id="ticket-status" as="select" label={t("office.status")} {...register("status")}>
+          {["VALID", "USED", "CANCELLED"].map((value) => <option key={value} value={value}>{label("ticketStatus", value)}</option>)}
+        </Field>
+        {error && <p className="form-message" role="alert">{error}</p>}
+        <div className="actions">
+          <button className="button button-main" type="submit" disabled={busy}>{t("officeTickets.save")}</button>
+          {!isNew && ticket.status !== "CANCELLED" && (
+            <button className="button" type="button" disabled={busy} onClick={onCancelTicket}>{t("officeTickets.cancelAction")}</button>
+          )}
+        </div>
+      </form>
+    </Dialog>
   );
 }
