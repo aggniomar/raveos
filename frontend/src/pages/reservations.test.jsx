@@ -182,10 +182,20 @@ test("the reference is still there after the page is loaded again", async () => 
   expect(screen.getByText(/9 January 2099.*12:00/)).toBeInTheDocument();
 });
 
+test("the saved reservation is also in French", async () => {
+  localStorage.setItem("raveos_language", "fr");
+  sessionStorage.setItem("raveos_reservation", JSON.stringify(RECEIPT));
+  open("/reservation");
+
+  expect(await screen.findByRole("heading", { name: fr.saved.title })).toBeInTheDocument();
+  expect(screen.getByText("10 janvier 2099, 22:00")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: fr.saved.openWhatsappAgain })).toHaveAttribute("href", WHATSAPP);
+});
+
 test("the reservation page without a reservation leads to the events", async () => {
   open("/reservation");
 
-  expect(await screen.findByRole("link", { name: "See the events" })).toHaveAttribute("href", "/join-party");
+  expect(await screen.findByRole("link", { name: "See the nights" })).toHaveAttribute("href", "/join-party");
 });
 
 test.each([
