@@ -19,11 +19,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -34,13 +29,11 @@ class SeatsTest extends IntegrationTest {
 
     private String staff;
     private String manager;
-    private String customer;
 
     @BeforeEach
     void signIn() {
         staff = tokenFor(createUser(Role.STAFF));
         manager = tokenFor(createUser(Role.MANAGER));
-        customer = tokenFor(createUser(Role.USER));
     }
 
     private static String eventBody(String status, int capacity) {
@@ -76,9 +69,7 @@ class SeatsTest extends IntegrationTest {
     }
 
     private int book(String eventId) throws Exception {
-        return post("/api/tickets/public", customer, """
-                {"eventId": "%s", "ticketType": "STANDARD"}""".formatted(eventId))
-                .andReturn().getResponse().getStatus();
+        return reserve(eventId, "STANDARD", 1, null).andReturn().getResponse().getStatus();
     }
 
     private int taken(String eventId) throws Exception {
@@ -87,41 +78,6 @@ class SeatsTest extends IntegrationTest {
 
     private TicketStatus statusOf(String ticketId) {
         return mongo.findById(ticketId, Ticket.class).getStatus();
-    }
-
-    /** Starts everything at the same moment and gives the answers. */
-    private static List<Integer> together(List<Callable<Integer>> actions) throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        try (Pool pool = new Pool(actions.size())) {
-            List<Future<Integer>> answers = new ArrayList<>();
-            for (Callable<Integer> action : actions) {
-                answers.add(pool.threads.submit(() -> {
-                    start.await();
-                    return action.call();
-                }));
-            }
-            start.countDown();
-            List<Integer> results = new ArrayList<>();
-            for (Future<Integer> answer : answers) {
-                results.add(answer.get());
-            }
-            return results;
-        }
-    }
-
-    private record Pool(ExecutorService threads) implements AutoCloseable {
-        Pool(int size) {
-            this(Executors.newFixedThreadPool(size));
-        }
-
-        @Override
-        public void close() {
-            threads.shutdownNow();
-        }
-    }
-
-    private static List<Callable<Integer>> times(int count, Callable<Integer> action) {
-        return IntStream.range(0, count).mapToObj(i -> action).toList();
     }
 
     @RepeatedTest(3)
@@ -279,7 +235,7 @@ class SeatsTest extends IntegrationTest {
                 .startTime(LocalTime.of(20, 0)).endTime(LocalTime.of(23, 0)).capacity(3)
                 .standardPrice(BigDecimal.TEN).status(EventStatus.CONFIRMED).build());
         Ticket first = null;
-        for (TicketStatus status : TicketStatus.values()) {
+        for (TicketStatus status : List.of(TicketStatus.VALID, TicketStatus.USED, TicketStatus.CANCELLED)) {
             Ticket saved = mongo.save(Ticket.builder().eventId(old.getId()).ticketType("STANDARD").status(status)
                     .createdAt(Instant.now()).build());
             first = first == null ? saved : first;

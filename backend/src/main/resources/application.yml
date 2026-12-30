@@ -26,6 +26,9 @@ jwt:
   expiration: ${JWT_EXPIRATION:86400000}
 
 raveos:
+  whatsapp:
+    # The club's number, for example +212600000000. Empty: pages show no WhatsApp button.
+    number: ${WHATSAPP_NUMBER:}
   uploads:
     # "disk" for development, "cloudinary" online.
     storage: ${UPLOAD_STORAGE:disk}

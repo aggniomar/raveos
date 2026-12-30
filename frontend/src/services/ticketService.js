@@ -16,10 +16,6 @@ export function createTicket(payload) {
   return api.post("/tickets", payload).then((res) => res.data);
 }
 
-export function bookPublicTicket(payload) {
-  return api.post("/tickets/public", payload).then((res) => res.data);
-}
-
 export function updateTicket(id, payload) {
   return api.put(`/tickets/${id}`, payload).then((res) => res.data);
 }

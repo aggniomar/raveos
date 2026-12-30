@@ -36,7 +36,7 @@ Azure Container Apps (one image: site + API)  -->  MongoDB Atlas Free
 | MANAGER | Plus edits events, artists, equipment. Sees activity |
 | ADMIN | Plus users |
 
-Visitors can read events and artists since step 1.5. Reserving comes in step 1.8. `SecurityConfig.java` holds the rules, and `AccessRulesTest` tries every route with every role. A new route without a rule makes the test fail.
+Visitors can read events and artists since step 1.5, and reserve since step 1.8. `SecurityConfig.java` holds the rules, and `AccessRulesTest` tries every route with every role. A new route without a rule makes the test fail.
 
 ## Login and uploads
 
@@ -74,7 +74,7 @@ Built in step 1.7.
 
 ## Reservation
 
-The seat counter is built (step 1.7). The rest comes in step 1.8.
+Built in step 1.8, on the seat counter of step 1.7.
 
 ```text
              staff confirm             at the door
@@ -85,12 +85,24 @@ The seat counter is built (step 1.7). The rest comes in step 1.8.
   EXPIRED                   CANCELLED   (also possible from PENDING)
 ```
 
-- One reservation is one record: reference, event, type, quantity, people already admitted, unit price, total, name, phone, status, expiry date.
+- A reservation is a `Ticket` with a `reference`: one record for the whole group, with its quantity, people already admitted, unit price, total (`price`), name, phone and `expiresAt`. A ticket added by staff has no reference and counts for one person.
+- `ReservationService` holds the rules. The tickets page shows reservations but cannot change them.
 - PENDING, VALID and USED occupy seats. EXPIRED and CANCELLED do not.
-- Each event keeps a count of reserved seats. A reservation adds to it only if enough seats remain, in a single database operation.
-- Each status change releases seats once only, even if two people click at the same time.
-- Expired holds are released when someone reserves or staff open the list, because the free host sleeps and cannot run a reliable timer.
-- Confirming an expired reservation is allowed only if seats are still free.
+- Every status change is one database operation that checks the old status, so seats are freed once only, even if two people click at the same time.
+- A hold ends after 24 hours, or when the event ends if that is sooner. `SeatService.releaseExpired` runs when someone reserves, opens a public event page, or opens the staff lists, because the free host sleeps and cannot run a reliable timer.
+- Confirming an expired reservation is allowed only if its seats are still free and the event is not over.
+- At the door, staff send how many come in and how many were already inside. If the second number is out of date, the answer is 409, so two doors cannot count the same group twice.
+- Cancelling an event cancels its reservations. A group that is partly inside becomes USED.
+
+| Route | Who |
+|---|---|
+| `POST /api/reservations` | Everyone |
+| `GET /api/reservations`, `POST .../{id}/confirm`, `/cancel`, `/admit` | STAFF, MANAGER, ADMIN |
+
+- The page makes a `requestKey` for each order. The same key gives the same reservation, so a double click cannot reserve twice.
+- Limits: 6 tickets per reservation, 20 reservations per hour for one address, 5 per day for one phone.
+- There is no public search by reference. The visitor's page keeps the answer in `sessionStorage`.
+- `WhatsApp.java` builds the link from `WHATSAPP_NUMBER`. While it is empty, the link is null and the page shows only the reference. The message never holds a phone number or an email.
 
 ### Ways considered
 

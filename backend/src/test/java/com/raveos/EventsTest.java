@@ -85,13 +85,12 @@ class EventsTest extends IntegrationTest {
     @Test
     void aFullEventRefusesTheNextTicket() throws Exception {
         String id = createEvent("Small", NEXT_MONTH, 1);
-        String customer = tokenFor(createUser(Role.USER));
 
-        post("/api/tickets/public", customer, ticket(id))
+        reserve(id, "STANDARD", 1, null)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.price").value(150.50))
-                .andExpect(jsonPath("$.status").value("VALID"));
-        post("/api/tickets/public", customer, ticket(id)).andExpect(status().isConflict());
+                .andExpect(jsonPath("$.total").value(150.50))
+                .andExpect(jsonPath("$.status").value("PENDING"));
+        reserve(id, "STANDARD", 1, null).andExpect(status().isConflict());
 
         get("/api/events/" + id, manager).andExpect(jsonPath("$.enrolled").value(1));
     }
