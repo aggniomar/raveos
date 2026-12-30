@@ -1,281 +1,171 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import Modal from "../../components/Modal.jsx";
-import StatusBadge from "../../components/StatusBadge.jsx";
-import Loading from "../../components/Loading.jsx";
+import Dialog from "../../components/office/Dialog.jsx";
+import Figures from "../../components/office/Figures.jsx";
+import Filters, { FilterSelect } from "../../components/office/Filters.jsx";
+import ListState from "../../components/office/ListState.jsx";
+import Status from "../../components/office/Status.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { useLanguage } from "../../context/LanguageContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
-import { Icon } from "../../components/icons.jsx";
 import { createEquipment, deleteEquipment, listEquipment, updateEquipment } from "../../services/equipmentService.js";
-import { getErrorMessage } from "../../services/api.js";
-import { occupancyLabel } from "../../utils/equipmentAvailability.js";
-import ImageUpload from "../../components/ImageUpload.jsx";
+import { useAction } from "../../utils/useAction.js";
+import { useLoaded } from "../../utils/useLoaded.js";
+import EquipmentForm, { EQUIPMENT_STATUSES } from "./EquipmentForm.jsx";
 
-function sumField(items, field) {
-  return items.reduce((total, item) => total + Number(item[field] || 0), 0);
+/** The equipment that matches the search, and all of it for the figures. */
+function loadEquipment(q, status) {
+  return Promise.all([listEquipment({ q: q || undefined, status: status || undefined }), listEquipment()]);
 }
-
-function stockTone(available, owned) {
-  if (!owned || available <= 0) {
-    return "empty";
-  }
-  if (available / owned <= 0.25) {
-    return "low";
-  }
-  return "";
-}
-
-const emptyItem = {
-  name: "",
-  category: "",
-  quantity: 1,
-  availableQuantity: 1,
-  status: "AVAILABLE",
-  description: "",
-  imageUrl: "",
-};
 
 export default function Equipment() {
   const { role } = useAuth();
+  const { t, label } = useLanguage();
   const toast = useToast();
   const canManage = role === "ADMIN" || role === "MANAGER";
   const [searchParams] = useSearchParams();
-  const [items, setItems] = useState([]);
-  const [inventory, setInventory] = useState([]);
-  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const incoming = searchParams.get("q") || "";
+  const { data, loading, error: loadError, load, reload } = useLoaded(loadEquipment);
+  const [query, setQuery] = useState(incoming);
   const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const { register, handleSubmit, reset, setValue, watch } = useForm({ defaultValues: emptyItem });
+  const [photoOf, setPhotoOf] = useState(null);
+  const { run, busy, error, clear } = useAction();
+  const [items, all] = data || [[], []];
 
-  const ownedUnits = sumField(inventory, "quantity");
-  const availableUnits = sumField(inventory, "availableQuantity");
-  const assignedUnits = Math.max(0, ownedUnits - availableUnits);
-
-  async function refresh(nextQuery) {
-    const text = typeof nextQuery === "string" ? nextQuery : query;
-    setLoading(true);
-    try {
-      const [filtered, all] = await Promise.all([
-        listEquipment({ q: text || undefined, status: status || undefined }),
-        listEquipment(),
-      ]);
-      setItems(filtered);
-      setInventory(all);
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not load equipment"));
-    } finally {
-      setLoading(false);
-    }
+  function search(text = query, wanted = status) {
+    clear();
+    load(text.trim(), wanted);
   }
 
   useEffect(() => {
-    const incoming = searchParams.get("q") || "";
     setQuery(incoming);
-    refresh(incoming);
-  }, [searchParams]);
+    search(incoming);
+  }, [incoming]);
 
-  async function onSubmit(values) {
-    const payload = {
-      ...values,
-      quantity: Number(values.quantity),
-      availableQuantity: Number(values.availableQuantity),
-    };
-    try {
-      if (editing === "new") {
-        await createEquipment(payload);
-        toast.success("Equipment added successfully.");
-      } else {
-        await updateEquipment(editing.id, payload);
-        toast.success("Equipment updated successfully.");
-      }
+  function edit(item) {
+    clear();
+    setEditing(item);
+  }
+
+  async function save(item) {
+    const isNew = editing === "new";
+    const saved = await run(
+      () => (isNew ? createEquipment(item) : updateEquipment(editing.id, item)),
+      t(isNew ? "officeEquipment.added" : "officeEquipment.saved"),
+      t("officeEquipment.saveError"),
+    );
+    if (saved) {
       setEditing(null);
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not save equipment"));
+      await reload();
     }
   }
 
-  async function onDelete(item) {
-    const confirmed = await toast.confirm(`Delete ${item.name}?`, { danger: true });
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await deleteEquipment(item.id);
-      toast.success("Equipment deleted successfully.");
-      await refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not delete equipment"));
+  async function remove(item) {
+    const sure = await toast.confirm(t("officeEquipment.deleteConfirm", { name: item.name }), {
+      confirmLabel: t("officeEquipment.deleteAction"),
+      cancelLabel: t("office.keep"),
+    });
+    if (sure && await run(() => deleteEquipment(item.id), t("officeEquipment.deleted"), t("officeEquipment.deleteError"))) {
+      setEditing(null);
+      await reload();
     }
   }
+
+  const units = (name) => all.reduce((total, item) => total + Number(item[name] || 0), 0);
+  const owned = units("quantity");
+  const available = units("availableQuantity");
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Equipment</h1>
-          <p className="subtitle">Controllers, speakers, lights, and stage gear.</p>
-        </div>
-        {canManage && <button className="btn" type="button" onClick={() => { setEditing("new"); reset(emptyItem); }}>Add equipment</button>}
-      </div>
-      <div className="kpi-grid">
-        <div className="card kpi">
-          <div className="kpi-copy">
-            <span>Total owned</span>
-            <strong>{ownedUnits}</strong>
-            <div className="kpi-trend">{inventory.length} types in inventory</div>
-          </div>
-          <div className="icon-chip slate"><Icon name="equipment" /></div>
-        </div>
-        <div className="card kpi">
-          <div className="kpi-copy">
-            <span>Available now</span>
-            <strong>{availableUnits}</strong>
-            <div className="kpi-trend">Units ready to assign</div>
-          </div>
-          <div className="icon-chip green"><Icon name="equipment" /></div>
-        </div>
-        <div className="card kpi">
-          <div className="kpi-copy">
-            <span>In use / reserved</span>
-            <strong>{assignedUnits}</strong>
-            <div className="kpi-trend">Owned minus available</div>
-          </div>
-          <div className="icon-chip orange"><Icon name="equipment" /></div>
-        </div>
-        <div className="card kpi">
-          <div className="kpi-copy">
-            <span>Types</span>
-            <strong>{inventory.length}</strong>
-            <div className="kpi-trend">Distinct equipment listings</div>
-          </div>
-          <div className="icon-chip blue"><Icon name="equipment" /></div>
-        </div>
-      </div>
-      <div className="toolbar">
-        <input placeholder="Search equipment" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          <option value="AVAILABLE">AVAILABLE</option>
-          <option value="IN_USE">IN_USE</option>
-          <option value="MAINTENANCE">MAINTENANCE</option>
-        </select>
-        <button className="btn secondary" type="button" onClick={() => refresh()}>Filter</button>
-      </div>
-      {loading ? <Loading /> : items.length === 0 ? (
-        <div className="empty">No equipment found.</div>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Owned</th>
-                <th>Left available</th>
-                <th>Occupancy</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <div className="equipment-name-cell">
-                      {item.imageUrl ? (
-                        <button
-                          className="equipment-thumb"
-                          type="button"
-                          onClick={() => setPreview(item)}
-                          aria-label={`View ${item.name} image`}
-                        >
-                          <img src={item.imageUrl} alt="" />
-                        </button>
-                      ) : (
-                        <span className="equipment-thumb is-empty" aria-hidden="true" />
-                      )}
-                      <span>{item.name}</span>
-                    </div>
-                  </td>
-                  <td>{item.category}</td>
-                  <td>{item.quantity}</td>
-                  <td>
-                    <div className="stock-meter">
-                      <strong>{item.availableQuantity} left</strong>
-                      <span className="stock-track" aria-hidden="true">
-                        <i
-                          className={stockTone(item.availableQuantity, item.quantity)}
-                          style={{ width: `${item.quantity ? Math.min(100, (Number(item.availableQuantity) / Number(item.quantity)) * 100) : 0}%` }}
-                        />
-                      </span>
-                      <small>of {item.quantity} owned today</small>
-                    </div>
-                  </td>
-                  <td>
-                    {item.occupancies?.length ? (
-                      <ul className="occupancy-list">
-                        {item.occupancies.map((occupancy) => (
-                          <li key={`${occupancy.eventId}-${occupancy.startsAt}`}>
-                            {occupancyLabel(occupancy)}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span className="subtitle">No event bookings</span>
-                    )}
-                  </td>
-                  <td><StatusBadge value={item.status} /></td>
-                  <td className="row-actions">
-                    {canManage && <button className="btn secondary" type="button" onClick={() => { setEditing(item); reset(item); }}>Edit</button>}
-                    {canManage && <button className="btn danger" type="button" onClick={() => onDelete(item)}>Delete</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div className="office-page">
+      <header className="office-head">
+        <h1>{t("office.equipment")}</h1>
+        {canManage && <button className="button button-main" type="button" onClick={() => edit("new")}>{t("officeEquipment.new")}</button>}
+      </header>
+      <Figures items={[
+        { label: t("officeEquipment.owned"), value: data ? owned : "—", help: t("officeEquipment.ownedHelp") },
+        { label: t("officeEquipment.available"), value: data ? available : "—" },
+        { label: t("officeEquipment.reserved"), value: data ? Math.max(0, owned - available) : "—" },
+        { label: t("officeEquipment.kinds"), value: data ? all.length : "—" },
+      ]} />
+      <Filters query={query} onQuery={setQuery} onSearch={() => search()} placeholder={t("officeEquipment.searchExample")}>
+        <FilterSelect
+          label={t("office.status")}
+          all={t("office.allStatuses")}
+          value={status}
+          onChange={(wanted) => { setStatus(wanted); search(query, wanted); }}
+          options={EQUIPMENT_STATUSES.map((value) => [value, label("equipmentStatus", value)])}
+        />
+      </Filters>
+      {error && !editing && <p className="form-message" role="alert">{error}</p>}
+      <ListState loading={loading} error={loadError} onRetry={reload} empty={items.length === 0 && t("officeEquipment.none")}>
+        <ul className="gear-list">
+          {items.map((item) => (
+            <EquipmentCard key={item.id} item={item} onPhoto={() => setPhotoOf(item)}>
+              {canManage && (
+                <div className="row-actions">
+                  <button className="text-link" type="button" onClick={() => edit(item)}>{t("office.edit")}</button>
+                  <button className="text-link" type="button" disabled={busy} onClick={() => remove(item)}>{t("office.delete")}</button>
+                </div>
+              )}
+            </EquipmentCard>
+          ))}
+        </ul>
+      </ListState>
+      {photoOf && (
+        <Dialog title={photoOf.name} onClose={() => setPhotoOf(null)}>
+          <img className="photo-full" src={photoOf.imageUrl} alt={photoOf.name} />
+        </Dialog>
       )}
       {editing && (
-        <Modal title={editing === "new" ? "Add equipment" : "Edit equipment"} onClose={() => setEditing(null)}>
-          <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
-            <div className="field"><label>Name</label><input {...register("name", { required: true })} /></div>
-            <div className="field"><label>Category</label><input {...register("category", { required: true })} /></div>
-            <div className="field"><label>Quantity</label><input type="number" min="1" {...register("quantity", { required: true })} /></div>
-            <div className="field"><label>Available</label><input type="number" min="0" {...register("availableQuantity", { required: true })} /></div>
-            <div className="field">
-              <label>Status</label>
-              <select {...register("status")}>
-                <option value="AVAILABLE">AVAILABLE</option>
-                <option value="IN_USE">IN_USE</option>
-                <option value="MAINTENANCE">MAINTENANCE</option>
-              </select>
-            </div>
-            <div className="field full">
-              <label>Image</label>
-              <input type="hidden" {...register("imageUrl")} />
-              <ImageUpload
-                value={watch("imageUrl")}
-                onChange={(url) => setValue("imageUrl", url, { shouldDirty: true })}
-              />
-            </div>
-            <div className="field full"><label>Description</label><textarea {...register("description")} /></div>
-            <div className="full"><button className="btn" type="submit">Save</button></div>
-          </form>
-        </Modal>
-      )}
-      {preview && (
-        <div className="image-lightbox" onClick={() => setPreview(null)} role="dialog" aria-modal="true">
-          <figure onClick={(event) => event.stopPropagation()}>
-            <img src={preview.imageUrl} alt={preview.name} />
-            <figcaption>{preview.name}</figcaption>
-            <button className="btn ghost" type="button" onClick={() => setPreview(null)}>Close</button>
-          </figure>
-        </div>
+        <EquipmentForm
+          item={editing}
+          busy={busy}
+          error={error}
+          onSave={save}
+          onDelete={() => remove(editing)}
+          onClose={() => edit(null)}
+        />
       )}
     </div>
+  );
+}
+
+function EquipmentCard({ item, onPhoto, children }) {
+  const { t, label, formatDay } = useLanguage();
+  const { quantity, availableQuantity: available } = item;
+  const share = quantity ? Math.min(100, (available / quantity) * 100) : 0;
+  // The server gives a local day and time without a zone: "2027-01-15T22:00:00".
+  const moment = (text) => `${formatDay(text.slice(0, 10))}, ${text.slice(11, 16)}`;
+
+  return (
+    <li className="gear-card glass">
+      {item.imageUrl && (
+        <button className="gear-photo" type="button" aria-label={t("officeEquipment.seePhoto", { name: item.name })} onClick={onPhoto}>
+          <img src={item.imageUrl} alt="" loading="lazy" />
+        </button>
+      )}
+      <div className="gear-head">
+        <h2>{item.name}</h2>
+        <p>{label("equipmentCategory", item.category)}</p>
+      </div>
+      <Status of="equipmentStatus" value={item.status} strong={item.status === "MAINTENANCE"} />
+      <div className="gear-stock">
+        <p>{t("officeEquipment.left", { available, quantity })}</p>
+        <div className="meter" aria-hidden="true"><span style={{ width: `${share}%` }} /></div>
+        {item.occupancies?.length > 0 ? (
+          <ul className="gear-nights">
+            {item.occupancies.map((night) => (
+              <li key={`${night.eventId}-${night.startsAt}`}>
+                {t("officeEquipment.occupied", {
+                  name: night.eventName, quantity: night.quantity, from: moment(night.startsAt), to: moment(night.endsAt),
+                })}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="gear-nights">{t("officeEquipment.free")}</p>}
+      </div>
+      {children}
+    </li>
   );
 }

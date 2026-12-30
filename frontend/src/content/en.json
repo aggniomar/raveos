@@ -745,5 +745,40 @@
     "deleteConfirm": "Delete the booking for {night}? This cannot be undone.",
     "deleted": "The booking is deleted.",
     "deleteError": "The booking could not be deleted. Please try again."
+  },
+  "officeEquipment": {
+    "new": "Add equipment",
+    "edit": "Edit the equipment",
+    "owned": "Owned",
+    "ownedHelp": "All units together",
+    "available": "Available today",
+    "reserved": "In use or reserved",
+    "kinds": "Different items",
+    "searchExample": "Name or category",
+    "none": "No equipment matches this search.",
+    "left": "{available} of {quantity} available today",
+    "occupied": "{name}: {quantity}, from {from} to {to}",
+    "free": "Not reserved for any night",
+    "category": "Category",
+    "categoryError": "Write a category",
+    "quantity": "Quantity owned",
+    "quantityError": "Enter 1 or more",
+    "availableQuantity": "Quantity available",
+    "availableError": "Enter a number between 0 and the quantity owned",
+    "photo": "Photo",
+    "save": "Save the equipment",
+    "added": "The equipment is added.",
+    "saved": "The equipment is saved.",
+    "saveError": "The equipment could not be saved. Please try again.",
+    "deleteAction": "Delete the equipment",
+    "deleteConfirm": "Delete {name}? This cannot be undone.",
+    "deleted": "The equipment is deleted.",
+    "deleteError": "The equipment could not be deleted. Please try again.",
+    "seePhoto": "See the photo of {name}"
+  },
+  "equipmentStatus": {
+    "AVAILABLE": "Available",
+    "IN_USE": "In use",
+    "MAINTENANCE": "In repair"
   }
 }

@@ -745,5 +745,40 @@
     "deleteConfirm": "Supprimer la réservation pour {night} ? Cette action est irréversible.",
     "deleted": "La réservation est supprimée.",
     "deleteError": "La réservation n’a pas pu être supprimée. Veuillez réessayer."
+  },
+  "officeEquipment": {
+    "new": "Ajouter du matériel",
+    "edit": "Modifier le matériel",
+    "owned": "Total possédé",
+    "ownedHelp": "Toutes les unités ensemble",
+    "available": "Disponibles aujourd’hui",
+    "reserved": "Utilisés ou réservés",
+    "kinds": "Articles différents",
+    "searchExample": "Nom ou catégorie",
+    "none": "Aucun matériel ne correspond à cette recherche.",
+    "left": "{available} sur {quantity} disponibles aujourd’hui",
+    "occupied": "{name} : {quantity}, du {from} au {to}",
+    "free": "Réservé pour aucune soirée",
+    "category": "Catégorie",
+    "categoryError": "Écrivez une catégorie",
+    "quantity": "Quantité possédée",
+    "quantityError": "Entrez 1 ou plus",
+    "availableQuantity": "Quantité disponible",
+    "availableError": "Entrez un nombre entre 0 et la quantité possédée",
+    "photo": "Photo",
+    "save": "Enregistrer le matériel",
+    "added": "Le matériel est ajouté.",
+    "saved": "Le matériel est enregistré.",
+    "saveError": "Le matériel n’a pas pu être enregistré. Veuillez réessayer.",
+    "deleteAction": "Supprimer le matériel",
+    "deleteConfirm": "Supprimer {name} ? Cette action est irréversible.",
+    "deleted": "Le matériel est supprimé.",
+    "deleteError": "Le matériel n’a pas pu être supprimé. Veuillez réessayer.",
+    "seePhoto": "Voir la photo de {name}"
+  },
+  "equipmentStatus": {
+    "AVAILABLE": "Disponible",
+    "IN_USE": "Utilisé",
+    "MAINTENANCE": "En réparation"
   }
 }
