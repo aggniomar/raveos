@@ -24,6 +24,10 @@ export function updateMyProfile(payload) {
   return api.put("/me/profile", payload).then((res) => res.data);
 }
 
+export function changeMyPassword(payload) {
+  return api.post("/me/password", payload).then((res) => res.data);
+}
+
 export function exportMyData() {
   return api.get("/me/export").then((res) => res.data);
 }

@@ -5,6 +5,7 @@ import com.raveos.common.ApiException;
 import com.raveos.equipment.service.EquipmentService;
 import com.raveos.event.dto.EventRequest;
 import com.raveos.event.dto.EventResponse;
+import com.raveos.event.dto.PublicEventResponse;
 import com.raveos.event.entity.Event;
 import com.raveos.event.entity.EventEquipmentNeed;
 import com.raveos.event.entity.EventStatus;
@@ -165,21 +166,25 @@ public class EventService {
                 .toList();
     }
 
-    public List<EventResponse> publicUpcoming() {
+    public List<PublicEventResponse> publicUpcoming() {
         return upcoming().stream()
                 .filter(event -> event.getStatus() == EventStatus.PLANNED
                         || event.getStatus() == EventStatus.CONFIRMED)
                 .limit(12)
-                .map(this::toResponse)
+                .map(this::toPublicResponse)
                 .toList();
     }
 
-    public EventResponse publicById(String id) {
+    public PublicEventResponse publicById(String id) {
         Event event = getById(id);
         if (event.getStatus() == EventStatus.CANCELLED) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
         }
-        return toResponse(event);
+        return toPublicResponse(event);
+    }
+
+    private PublicEventResponse toPublicResponse(Event event) {
+        return PublicEventResponse.from(event, occupyingTicketCount(event.getId()));
     }
 
     public EventResponse syncEnrollment(String eventId) {

@@ -4,8 +4,6 @@ import com.raveos.config.CorsConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -20,10 +18,13 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CorsConfig corsConfig;
+    private final SecurityErrors securityErrors;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, CorsConfig corsConfig) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, CorsConfig corsConfig,
+                          SecurityErrors securityErrors) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.corsConfig = corsConfig;
+        this.securityErrors = securityErrors;
     }
 
     @Bean
@@ -32,23 +33,25 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfig.corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(securityErrors)
+                        .accessDeniedHandler(securityErrors))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/login",
-                                "/api/auth/register",
                                 "/api/auth/register/customer"
                         ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/uploads/**", "/api/events/public",
+                                "/api/events/public/**", "/api/artists/available").permitAll()
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/activities/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.GET, "/api/events/public", "/api/events/public/**", "/api/artists/available")
-                        .hasAnyRole("ADMIN", "MANAGER", "STAFF", "ARTIST", "USER")
                         .requestMatchers(HttpMethod.POST, "/api/tickets/public")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF", "ARTIST", "USER")
                         .requestMatchers("/api/artist-booking-requests/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF", "ARTIST", "USER")
+                        .requestMatchers(HttpMethod.POST, "/api/artist-applications").hasRole("USER")
                         .requestMatchers("/api/artist-applications/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF", "ARTIST", "USER")
                         .requestMatchers(HttpMethod.GET, "/api/artists/me")
@@ -75,10 +78,5 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
     }
 }

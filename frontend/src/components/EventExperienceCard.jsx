@@ -16,8 +16,6 @@ export default function EventExperienceCard({ event, onDetails }) {
     ? event.imageUrls
     : ["https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80"];
   const [index, setIndex] = useState(0);
-  const enrolled = Number(event.enrolled ?? event.actualAttendance ?? 0);
-  const capacity = Number(event.capacity || 0);
 
   useEffect(() => {
     if (images.length < 2) {
@@ -65,8 +63,7 @@ export default function EventExperienceCard({ event, onDetails }) {
           <span>{event.location}</span>
         </div>
         <div className="experience-stats">
-          <strong>{enrolled}/{capacity || "—"}</strong>
-          <small>people enrolled</small>
+          <strong>{event.soldOut ? "Sold out" : "Tickets available"}</strong>
           <span>From {formatMoney(event.earlyBirdPrice || event.standardPrice)}</span>
         </div>
         <button className="btn" type="button" onClick={() => onDetails(event)}>

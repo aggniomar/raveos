@@ -137,7 +137,7 @@ export default function UpcomingRavesSection({
 
             <div className="experience-detail-meta">
               <StatusBadge value={selected.status} />
-              <span>{selected.enrolled ?? selected.actualAttendance ?? 0}/{selected.capacity} enrolled</span>
+              <span>{selected.soldOut ? "Sold out" : "Tickets available"}</span>
             </div>
 
             {selected.description && <p className="experience-detail-blurb">{selected.description}</p>}
@@ -182,7 +182,7 @@ export default function UpcomingRavesSection({
 
             <div className="seat-picker">
               <h3>Book a ticket</h3>
-              <p className="subtitle">Tickets are issued to {user?.name} · {user?.email}</p>
+              {user && <p className="subtitle">Tickets are issued to {user.name} · {user.email}</p>}
               <div className="seat-options">
                 {seatTypes.map((seat) => (
                   <button

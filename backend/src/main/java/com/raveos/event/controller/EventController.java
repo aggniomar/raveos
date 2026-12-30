@@ -2,6 +2,7 @@ package com.raveos.event.controller;
 
 import com.raveos.event.dto.EventRequest;
 import com.raveos.event.dto.EventResponse;
+import com.raveos.event.dto.PublicEventResponse;
 import com.raveos.event.entity.EventStatus;
 import com.raveos.event.service.EventService;
 import jakarta.validation.Valid;
@@ -38,12 +39,12 @@ public class EventController {
     }
 
     @GetMapping("/public")
-    public List<EventResponse> publicEvents() {
+    public List<PublicEventResponse> publicEvents() {
         return eventService.publicUpcoming();
     }
 
     @GetMapping("/public/{id}")
-    public EventResponse publicEvent(@PathVariable String id) {
+    public PublicEventResponse publicEvent(@PathVariable String id) {
         return eventService.publicById(id);
     }
 

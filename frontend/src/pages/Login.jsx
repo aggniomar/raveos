@@ -14,7 +14,7 @@ export default function Login() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
 
   if (isAuthenticated) {
-    return <Navigate to={landingPath(null, role)} replace />;
+    return <Navigate to={landingPath(location.state?.from, role)} replace />;
   }
 
   async function onSubmit(values) {

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { SESSION_ENDED } from "../services/api.js";
 import { login as loginRequest, me, register as registerRequest } from "../services/authService.js";
 
 const AuthContext = createContext(null);
@@ -22,10 +23,15 @@ export function AuthProvider({ children }) {
         localStorage.setItem("raveos_user", JSON.stringify(current));
       })
       .catch(() => {
-        logout();
+        // An expired session is handled below. A network problem must not sign anyone out.
       })
       .finally(() => setLoading(false));
   }, [token]);
+
+  useEffect(() => {
+    window.addEventListener(SESSION_ENDED, logout);
+    return () => window.removeEventListener(SESSION_ENDED, logout);
+  }, []);
 
   function persist(auth) {
     setToken(auth.token);

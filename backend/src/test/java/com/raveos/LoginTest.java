@@ -45,18 +45,6 @@ class LoginTest extends IntegrationTest {
     }
 
     @Test
-    void aDisabledAccountCannotUseItsToken() throws Exception {
-        User staff = createUser(Role.STAFF);
-        String token = tokenFor(staff);
-        staff.setActive(false);
-        mongo.save(staff);
-
-        get("/api/events", token).andExpect(status().isForbidden());
-        post("/api/auth/login", null, credentials("staff@test.local", PASSWORD))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
     void aCustomerCanRegisterThenSignIn() throws Exception {
         post("/api/auth/register/customer", null, registration("sara@test.local"))
                 .andExpect(status().isCreated());

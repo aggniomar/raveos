@@ -1,6 +1,6 @@
 package com.raveos.security;
 
-import com.raveos.user.entity.Role;
+import com.raveos.user.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -11,9 +11,16 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Optional;
 
 @Service
 public class JwtService {
+
+    private static final String VERSION = "version";
+
+    /** The account a token belongs to, and the version of that account when the token was made. */
+    public record Session(String userId, int version) {
+    }
 
     private final JwtProperties properties;
 
@@ -21,41 +28,31 @@ public class JwtService {
         this.properties = properties;
     }
 
-    public String generateToken(String email, Role role) {
+    public String generateToken(User user) {
         Instant now = Instant.now();
-        Instant expiry = now.plusMillis(properties.getExpiration());
         return Jwts.builder()
-                .subject(email)
-                .claim("role", role.name())
+                .subject(user.getId())
+                .claim(VERSION, user.getTokenVersion())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(expiry))
+                .expiration(Date.from(now.plusMillis(properties.getExpiration())))
                 .signWith(signingKey())
                 .compact();
     }
 
-    public String extractEmail(String token) {
-        return parseClaims(token).getSubject();
-    }
-
-    public boolean isValid(String token) {
+    /** Empty when the token is expired, forged or unreadable. */
+    public Optional<Session> read(String token) {
         try {
-            Claims claims = parseClaims(token);
-            return claims.getExpiration().after(new Date());
+            Claims claims = Jwts.parser().verifyWith(signingKey()).build().parseSignedClaims(token).getPayload();
+            Integer version = claims.get(VERSION, Integer.class);
+            return claims.getSubject() == null || version == null
+                    ? Optional.empty()
+                    : Optional.of(new Session(claims.getSubject(), version));
         } catch (JwtException | IllegalArgumentException ex) {
-            return false;
+            return Optional.empty();
         }
     }
 
-    private Claims parseClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(signingKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-    }
-
     private SecretKey signingKey() {
-        byte[] bytes = properties.getSecret().getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(bytes);
+        return Keys.hmacShaKeyFor(properties.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 }

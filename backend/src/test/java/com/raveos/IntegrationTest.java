@@ -41,6 +41,7 @@ import java.time.ZoneOffset;
 public abstract class IntegrationTest {
 
     protected static final String PASSWORD = "test-password-1";
+    protected static final String SECRET = "only-for-tests-only-for-tests-only-for-tests";
 
     // Shared by every test class. Testcontainers removes it when the tests end.
     private static final GenericContainer<?> MONGO = new GenericContainer<>("mongo:8.0")
@@ -63,13 +64,15 @@ public abstract class IntegrationTest {
     private JwtService jwtService;
 
     private MockMvc mvc;
+    // Hashing is slow on purpose, so the tests do it once.
+    private static String passwordHash;
 
     @DynamicPropertySource
     static void settings(DynamicPropertyRegistry registry) {
         registry.add("spring.mongodb.uri",
                 () -> "mongodb://" + MONGO.getHost() + ":" + MONGO.getMappedPort(27017));
         registry.add("spring.mongodb.database", () -> "raveos_test");
-        registry.add("jwt.secret", () -> "only-for-tests-only-for-tests-only-for-tests");
+        registry.add("jwt.secret", () -> SECRET);
         registry.add("raveos.admin.email", () -> "first-admin@test.local");
         registry.add("raveos.admin.password", () -> PASSWORD);
     }
@@ -125,15 +128,22 @@ public abstract class IntegrationTest {
         return users.save(User.builder()
                 .name("Test " + role)
                 .email(email)
-                .password(passwordEncoder.encode(PASSWORD))
+                .password(passwordHash())
                 .role(role)
                 .active(true)
                 .createdAt(Instant.now())
                 .build());
     }
 
+    private String passwordHash() {
+        if (passwordHash == null) {
+            passwordHash = passwordEncoder.encode(PASSWORD);
+        }
+        return passwordHash;
+    }
+
     protected String tokenFor(User user) {
-        return jwtService.generateToken(user.getEmail(), user.getRole());
+        return jwtService.generateToken(user);
     }
 
     /** Sends a request. A null token means a visitor who is not signed in. */

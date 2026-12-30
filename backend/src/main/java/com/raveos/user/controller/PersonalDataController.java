@@ -1,6 +1,7 @@
 package com.raveos.user.controller;
 
 import com.raveos.security.UserPrincipal;
+import com.raveos.user.dto.PasswordChangeRequest;
 import com.raveos.user.dto.PersonalDataExportResponse;
 import com.raveos.user.dto.PersonalProfileRequest;
 import com.raveos.user.dto.ProfileUpdateResponse;
@@ -32,6 +33,14 @@ public class PersonalDataController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return personalDataService.updateProfile(principal.getId(), request);
+    }
+
+    @PostMapping("/password")
+    public ProfileUpdateResponse changePassword(
+            @Valid @RequestBody PasswordChangeRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return personalDataService.changePassword(principal.getId(), request);
     }
 
     @GetMapping("/export")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import ChangePasswordCard from "../components/ChangePasswordCard.jsx";
 import Modal from "../components/Modal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -199,6 +200,8 @@ export default function PrivacyAccount() {
             {isSubmitting ? "Saving..." : "Save corrections"}
           </button>
         </form>
+
+        <ChangePasswordCard />
 
         <div className="card settings-card">
           <div className="settings-card-head">
