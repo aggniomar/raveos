@@ -174,3 +174,14 @@ Add only. Never delete an older entry.
 - Still for Omar, before step 3.3: the three secrets in `REPLACE-SECRETS.md`. The admin account still has its old, exposed password.
 - Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/close-step-1.10?quick_pull=1&title=Close%20step%201.10&body=The%20live%20database%20is%20backed%20up%20outside%20Git%20and%20cleaned.%20Only%20the%20first%20administrator%20account%20is%20left.%20Only%20the%20docs%20change.)
 - Next: step 1.11, on a new branch started from `main`.
+
+## 2026-12-30 18:52 | Exposed secrets, two of three replaced
+- Omar asked for it. New random JWT secret and admin password, written in `.env` only. No value was shown or logged.
+- Checked: the new admin password matches the live account, the old one does not. Not checked: a real sign-in on the live database, since the application was not started on it.
+- Still open: the database password of `raveos_admin`. Omar generates it in Atlas, then `.env` is updated and the connection tested.
+- Seen in Atlas, not changed: the access list allows every address (`0.0.0.0/0`), and a second database user with full rights exists, `agomar044_db_user`. To review in Part 3.
+
+## 2026-12-30 18:56 | Exposed secrets, all three replaced
+- Omar generated the new database password in Atlas. It was moved into `.env` without being shown, and the connection works. The old password is refused.
+- All of `REPLACE-SECRETS.md` is done, except deleting the old zip files (`D:\S-complet.zip`, `D:\thiis.zip`). Their secrets no longer work.
+- Next: step 1.11.

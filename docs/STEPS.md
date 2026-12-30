@@ -21,7 +21,7 @@ Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = w
 - Stop early only for: a secret found in Git, anything that costs money, deleting live data, or a choice that changes what gets built.
 
 **Only Omar can do**
-- [ ] Replace the exposed database password, JWT secret and admin password (steps in `REPLACE-SECRETS.md`). Does not block Part 1, but must be done before 3.3.
+- [x] Replace the exposed database password, JWT secret and admin password (steps in `REPLACE-SECRETS.md`). Does not block Part 1, but must be done before 3.3.
 - [ ] Open and merge the pull requests.
 - [ ] Answer at each STOP, and give the WhatsApp number at step 3.7.
 
