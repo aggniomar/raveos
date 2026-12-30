@@ -1,3 +1,4 @@
+import { AxiosError } from "axios";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -19,6 +20,10 @@ beforeEach(() => {
   answers = {};
   api.defaults.adapter = vi.fn(async (config) => {
     const data = answers[`${config.method} ${config.url}`] ?? [];
+    if (data.status >= 400) {
+      const response = { data: { message: data.message }, status: data.status, headers: {}, config };
+      throw new AxiosError("Refused", undefined, config, {}, response);
+    }
     return { data, status: 200, statusText: "OK", headers: {}, config };
   });
 });
@@ -79,4 +84,68 @@ test("signing in saves the session and leaves the login page", async () => {
 
   await vi.waitFor(() => expect(localStorage.getItem("raveos_token")).toBe("new-token"));
   await vi.waitFor(() => expect(screen.queryByRole("heading", { name: "Welcome back" })).toBeNull());
+});
+
+test.each([
+  ["/", /become a raver/i],
+  ["/join-party", /join a party/i],
+  ["/book-artist", /book a dj/i],
+])("a visitor can open %s without an account", async (path, title) => {
+  open(path);
+
+  expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+  expect(api.defaults.adapter).not.toHaveBeenCalledWith(
+    expect.objectContaining({ url: "/artist-booking-requests/mine" })
+  );
+});
+
+test("a visitor who requests an artist signs in first, then comes back", async () => {
+  answers["get /artists/available"] = [{ id: "a1", stageName: "DJ Test", genre: "Techno", bookingPrice: 1000 }];
+  answers["post /auth/login"] = { token: "new-token", user: PEOPLE.USER };
+  answers["get /auth/me"] = PEOPLE.USER;
+  open("/book-artist");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Request booking" }));
+  await userEvent.type(await screen.findByLabelText("Email"), PEOPLE.USER.email);
+  await userEvent.type(screen.getByLabelText("Password"), "a-password");
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+  expect(await screen.findByRole("heading", { level: 1, name: /book a dj/i })).toBeInTheDocument();
+});
+
+test("an expired session signs out and asks to sign in again", async () => {
+  signIn(PEOPLE.STAFF);
+  answers["get /auth/me"] = { status: 401, message: "Please sign in again" };
+  answers["get /events"] = { status: 401, message: "Please sign in again" };
+  open("/events");
+
+  expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  expect(localStorage.getItem("raveos_token")).toBeNull();
+});
+
+test("a server problem does not sign anyone out", async () => {
+  signIn(PEOPLE.STAFF);
+  answers["get /auth/me"] = { status: 503 };
+  open("/events");
+
+  expect(await screen.findByRole("heading", { level: 1, name: /events/i })).toBeInTheDocument();
+  expect(localStorage.getItem("raveos_token")).toBe("token");
+});
+
+test("changing the password keeps this session with its new token", async () => {
+  signIn(PEOPLE.USER);
+  answers["post /me/password"] = { token: "new-token", user: PEOPLE.USER };
+  open("/privacy-account");
+
+  await userEvent.type(await screen.findByLabelText("Current password"), "old-password");
+  await userEvent.type(screen.getByLabelText("New password"), "new-password");
+  await userEvent.type(screen.getByLabelText("Repeat the new password"), "different");
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  expect(await screen.findByText("The two passwords are different")).toBeInTheDocument();
+
+  await userEvent.clear(screen.getByLabelText("Repeat the new password"));
+  await userEvent.type(screen.getByLabelText("Repeat the new password"), "new-password");
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  await vi.waitFor(() => expect(localStorage.getItem("raveos_token")).toBe("new-token"));
 });

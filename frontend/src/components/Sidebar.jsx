@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { canAccess, isCustomerRole } from "../routes/access.js";
+import { canAccess, isStaffRole } from "../routes/access.js";
 import { Icon } from "./icons.jsx";
 import BrandLogo from "./BrandLogo.jsx";
 
@@ -52,7 +52,7 @@ function NavGroup({ title, links, role }) {
 }
 
 export default function Sidebar() {
-  const { role, user } = useAuth();
+  const { role, user, isAuthenticated } = useAuth();
 
   return (
     <aside className="sidebar">
@@ -60,32 +60,36 @@ export default function Sidebar() {
       <nav>
         <NavGroup title="Explore" links={customerLinks} role={role} />
         {role === "ARTIST" && <NavGroup title="Artist desk" links={artistLinks} role={role} />}
-        {!isCustomerRole(role) && <NavGroup title="Main menu" links={mainLinks} role={role} />}
-        {!isCustomerRole(role) && <NavGroup title="Management" links={managementLinks} role={role} />}
+        {isStaffRole(role) && <NavGroup title="Main menu" links={mainLinks} role={role} />}
+        {isStaffRole(role) && <NavGroup title="Management" links={managementLinks} role={role} />}
       </nav>
-      <div className="sidebar-settings">
-        <div className="nav-section">Settings</div>
-        <div className="nav-links">
-          {!isCustomerRole(role) && (
-            <NavLink to="/settings" title="System settings" aria-label="System settings">
-              <Icon name="settings" />
-              <span>System settings</span>
-            </NavLink>
-          )}
-          <NavLink to="/privacy-account" title="Privacy & account" aria-label="Privacy and account">
-            <Icon name="privacy" />
-            <span>Privacy &amp; account</span>
-          </NavLink>
-        </div>
-      </div>
-      <div className="sidebar-footer">
-        <div className="sidebar-avatar">{(user?.name || "R").slice(0, 1).toUpperCase()}</div>
-        <div>
-          <strong>{user?.name}</strong>
-          <small>{role}</small>
-        </div>
-        <Icon name="chevron" />
-      </div>
+      {isAuthenticated && (
+        <>
+          <div className="sidebar-settings">
+            <div className="nav-section">Settings</div>
+            <div className="nav-links">
+              {isStaffRole(role) && (
+                <NavLink to="/settings" title="System settings" aria-label="System settings">
+                  <Icon name="settings" />
+                  <span>System settings</span>
+                </NavLink>
+              )}
+              <NavLink to="/privacy-account" title="Privacy & account" aria-label="Privacy and account">
+                <Icon name="privacy" />
+                <span>Privacy &amp; account</span>
+              </NavLink>
+            </div>
+          </div>
+          <div className="sidebar-footer">
+            <div className="sidebar-avatar">{(user?.name || "R").slice(0, 1).toUpperCase()}</div>
+            <div>
+              <strong>{user?.name}</strong>
+              <small>{role}</small>
+            </div>
+            <Icon name="chevron" />
+          </div>
+        </>
+      )}
     </aside>
   );
 }

@@ -29,16 +29,14 @@ export default function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<RoleLanding />} />
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<RoleLanding />} />
+        <Route path="/home" element={<CustomerHome />} />
+        <Route path="/book-artist" element={<BookArtist />} />
+        <Route path="/join-party" element={<JoinParty />} />
+        <Route element={<ProtectedRoute />}>
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/privacy-account" element={<PrivacyAccount />} />
-          <Route element={<ProtectedRoute roles={ROUTE_ROLES["/home"]} />}>
-            <Route path="/home" element={<CustomerHome />} />
-            <Route path="/book-artist" element={<BookArtist />} />
-            <Route path="/join-party" element={<JoinParty />} />
-          </Route>
           <Route element={<ProtectedRoute roles={ROUTE_ROLES["/dashboard"]} />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/events" element={<Events />} />

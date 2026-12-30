@@ -46,7 +46,7 @@ public class ActivityService {
                     .build();
             activityRepository.save(activity);
         } catch (Exception ex) {
-            log.warn("Could not record activity: {}", ex.getMessage());
+            log.warn("Could not record activity: {}", ex.getClass().getName());
         }
     }
 

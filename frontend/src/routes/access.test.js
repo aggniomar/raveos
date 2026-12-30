@@ -7,6 +7,8 @@ test.each([
   ["/activity", "STAFF", false],
   ["/dashboard", "USER", false],
   ["/home", "USER", true],
+  ["/home", undefined, true],
+  ["/dashboard", undefined, false],
   ["/login", "ADMIN", false],
   ["https://example.net", "ADMIN", false],
 ])("%s for %s: %s", (path, role, allowed) => {

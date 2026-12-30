@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import Loading from "../../components/Loading.jsx";
 import Modal from "../../components/Modal.jsx";
@@ -34,7 +34,8 @@ function formatDate(value) {
 }
 
 export default function BookArtist() {
-  const { user, role } = useAuth();
+  const { user, role, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const toast = useToast();
   const [artists, setArtists] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -65,7 +66,7 @@ export default function BookArtist() {
   async function refresh() {
     setLoading(true);
     try {
-      const tasks = [listAvailableArtists(), listMyArtistBookingRequests()];
+      const tasks = [listAvailableArtists(), isAuthenticated ? listMyArtistBookingRequests() : []];
       if (role === "ARTIST") {
         tasks.push(getMyArtistProfile().catch(() => null));
       }
@@ -95,9 +96,13 @@ export default function BookArtist() {
 
   useEffect(() => {
     refresh();
-  }, [role]);
+  }, [role, isAuthenticated]);
 
   function openRequest(artist) {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: "/book-artist" } });
+      return;
+    }
     if (role === "ARTIST" && myProfile && artist.id === myProfile.id) {
       toast.info("You cannot book yourself. Update your listing below instead.");
       return;
@@ -311,7 +316,6 @@ export default function BookArtist() {
                 <div className="club-card-body">
                   <span className="story-kicker">{artist.genre || "Performer"}</span>
                   <h3>{artistName(artist)}</h3>
-                  {artist.stageName && <small>{artist.name}</small>}
                   <p>{artist.description || "Professional performer available for private events."}</p>
                   <div className="booking-artist-meta">
                     <div>
@@ -333,32 +337,34 @@ export default function BookArtist() {
         )}
       </section>
 
-      <section className="club-section">
-        <div className="club-intro">
-          <span className="story-kicker">Your requests</span>
-          <h2>Track confirmation.</h2>
-          <p>Once a manager reviews your night, the status and reply appear here.</p>
-        </div>
-        {requests.length === 0 ? (
-          <div className="empty">You have not requested an artist yet.</div>
-        ) : (
-          <div className="booking-requests">
-            {requests.map((request) => (
-              <article key={request.id}>
-                <div className="club-card-body">
-                  <div className="booking-request-top">
-                    <span className="story-kicker">{request.eventType}</span>
-                    <StatusBadge value={request.status} />
-                  </div>
-                  <h3>{request.artistName}</h3>
-                  <p>{formatDate(request.eventDate)} · {formatMoney(request.quotedPrice)}</p>
-                  <small>{request.managerMessage || "Waiting for a reply from the team."}</small>
-                </div>
-              </article>
-            ))}
+      {isAuthenticated && (
+        <section className="club-section">
+          <div className="club-intro">
+            <span className="story-kicker">Your requests</span>
+            <h2>Track confirmation.</h2>
+            <p>Once a manager reviews your night, the status and reply appear here.</p>
           </div>
-        )}
-      </section>
+          {requests.length === 0 ? (
+            <div className="empty">You have not requested an artist yet.</div>
+          ) : (
+            <div className="booking-requests">
+              {requests.map((request) => (
+                <article key={request.id}>
+                  <div className="club-card-body">
+                    <div className="booking-request-top">
+                      <span className="story-kicker">{request.eventType}</span>
+                      <StatusBadge value={request.status} />
+                    </div>
+                    <h3>{request.artistName}</h3>
+                    <p>{formatDate(request.eventDate)} · {formatMoney(request.quotedPrice)}</p>
+                    <small>{request.managerMessage || "Waiting for a reply from the team."}</small>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <footer className="club-contact">
         <div>

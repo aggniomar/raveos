@@ -136,7 +136,11 @@ export default function Users() {
           <form className="form-grid" onSubmit={handleSubmit(onSubmit)}>
             <div className="field"><label>Name</label><input {...register("name", { required: true })} /></div>
             <div className="field"><label>Email</label><input type="email" {...register("email", { required: true })} /></div>
-            <div className="field"><label>Password</label><input type="password" {...register("password", { required: editing === "new" })} /></div>
+            <div className="field">
+              <label>{editing === "new" ? "Password" : "Reset password"}</label>
+              <input type="password" autoComplete="new-password" {...register("password", { required: editing === "new" })} />
+              {editing !== "new" && <small className="field-help">Leave empty to keep it. A new one signs the person out.</small>}
+            </div>
             <div className="field">
               <label>Role</label>
               <select {...register("role")}>

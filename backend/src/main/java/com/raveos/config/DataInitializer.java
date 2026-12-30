@@ -73,6 +73,6 @@ public class DataInitializer implements CommandLineRunner {
                 .pendingApproval(false)
                 .createdAt(Instant.now())
                 .build());
-        log.info("Initial {} user created for {}", role, email);
+        log.info("Initial {} user created", role);
     }
 }

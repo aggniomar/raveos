@@ -99,6 +99,7 @@ public class UserService {
         }
         if (request.password() != null && !request.password().isBlank()) {
             user.setPassword(passwordEncoder.encode(request.password()));
+            user.endSessions();
         }
         if (request.role() != null) {
             user.setRole(request.role());
@@ -106,6 +107,9 @@ public class UserService {
         if (request.active() != null) {
             if (!request.active() && id.equals(currentUserId)) {
                 throw new ApiException(HttpStatus.CONFLICT, "You cannot deactivate your own account");
+            }
+            if (!request.active()) {
+                user.endSessions();
             }
             user.setActive(request.active());
         }
@@ -172,33 +176,6 @@ public class UserService {
         }
         userRepository.delete(user);
         activityService.record("USER", "DELETED", "Rejected registration for \"" + user.getName() + "\"");
-    }
-
-    public UserResponse createStaff(
-            String name,
-            String email,
-            String password,
-            boolean privacyAcknowledged,
-            boolean marketingConsent
-    ) {
-        String normalized = normalizeEmail(email);
-        if (userRepository.existsByEmail(normalized)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Email is already registered");
-        }
-        User user = User.builder()
-                .name(name.trim())
-                .email(normalized)
-                .password(passwordEncoder.encode(password))
-                .role(Role.STAFF)
-                .active(false)
-                .pendingApproval(true)
-                .privacyAcceptedAt(privacyAcknowledged ? Instant.now() : null)
-                .marketingConsent(marketingConsent)
-                .createdAt(Instant.now())
-                .build();
-        User saved = userRepository.save(user);
-        activityService.record("USER", "CREATED", "Registration request from \"" + saved.getName() + "\"");
-        return UserResponse.from(saved);
     }
 
     public UserResponse createCustomer(

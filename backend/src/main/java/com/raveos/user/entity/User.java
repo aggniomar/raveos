@@ -27,6 +27,9 @@ public class User {
 
     private String password;
 
+    /** Goes up when every open session must end. Older tokens then stop working. */
+    private int tokenVersion;
+
     private Role role;
 
     private boolean active;
@@ -40,4 +43,8 @@ public class User {
     private Instant deletionRequestedAt;
 
     private Instant createdAt;
+
+    public void endSessions() {
+        tokenVersion++;
+    }
 }

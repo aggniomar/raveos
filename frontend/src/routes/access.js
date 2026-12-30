@@ -1,7 +1,7 @@
+// Open to everyone, signed in or not.
+const PUBLIC_PATHS = ["/home", "/book-artist", "/join-party"];
+
 export const ROUTE_ROLES = {
-  "/home": ["ADMIN", "MANAGER", "STAFF", "ARTIST", "USER"],
-  "/book-artist": ["ADMIN", "MANAGER", "STAFF", "ARTIST", "USER"],
-  "/join-party": ["ADMIN", "MANAGER", "STAFF", "ARTIST", "USER"],
   "/privacy-account": ["ADMIN", "MANAGER", "STAFF", "ARTIST", "USER"],
   "/dashboard": ["ADMIN", "MANAGER", "STAFF"],
   "/events": ["ADMIN", "MANAGER", "STAFF"],
@@ -27,6 +27,9 @@ export function canAccess(path, role) {
   if (AUTH_PATHS.includes(clean)) {
     return false;
   }
+  if (PUBLIC_PATHS.includes(clean)) {
+    return true;
+  }
   const required = ROUTE_ROLES[clean];
   return Boolean(required?.includes(role));
 }
@@ -35,9 +38,13 @@ export function isCustomerRole(role) {
   return CUSTOMER_ROLES.includes(role);
 }
 
+export function isStaffRole(role) {
+  return Boolean(role) && !isCustomerRole(role);
+}
+
 export function landingPath(from, role) {
   if (canAccess(from, role)) {
     return from;
   }
-  return isCustomerRole(role) ? "/home" : "/dashboard";
+  return isStaffRole(role) ? "/dashboard" : "/home";
 }

@@ -1,5 +1,7 @@
 import axios from "axios";
 
+export const SESSION_ENDED = "raveos:session-ended";
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
 });
@@ -15,12 +17,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("raveos_token");
-      localStorage.removeItem("raveos_user");
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.assign("/login");
-      }
+    // Only the session in use counts: a late answer to an older token must not end a new session.
+    const token = localStorage.getItem("raveos_token");
+    if (error.response?.status === 401 && token && error.config?.headers?.Authorization === `Bearer ${token}`) {
+      window.dispatchEvent(new Event(SESSION_ENDED));
     }
     return Promise.reject(error);
   }
