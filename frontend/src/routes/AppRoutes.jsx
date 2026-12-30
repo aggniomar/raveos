@@ -19,6 +19,9 @@ import Tickets from "../pages/tickets/Tickets.jsx";
 import CustomerHome from "../pages/customer/CustomerHome.jsx";
 import BookArtist from "../pages/customer/BookArtist.jsx";
 import JoinParty from "../pages/customer/JoinParty.jsx";
+import Reserve from "../pages/customer/Reserve.jsx";
+import ReservationSaved from "../pages/customer/ReservationSaved.jsx";
+import Reservations from "../pages/reservations/Reservations.jsx";
 import Settings from "../pages/Settings.jsx";
 import PrivacyPolicy from "../pages/PrivacyPolicy.jsx";
 import PrivacyAccount from "../pages/PrivacyAccount.jsx";
@@ -34,6 +37,8 @@ export default function AppRoutes() {
         <Route path="/home" element={<CustomerHome />} />
         <Route path="/book-artist" element={<BookArtist />} />
         <Route path="/join-party" element={<JoinParty />} />
+        <Route path="/reserve/:eventId" element={<Reserve />} />
+        <Route path="/reservation" element={<ReservationSaved />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/privacy-account" element={<PrivacyAccount />} />
@@ -44,6 +49,7 @@ export default function AppRoutes() {
             <Route path="/artists" element={<Artists />} />
             <Route path="/artist-applications" element={<ArtistApplications />} />
             <Route path="/equipment" element={<Equipment />} />
+            <Route path="/reservations" element={<Reservations />} />
             <Route path="/tickets" element={<Tickets />} />
             <Route path="/settings" element={<Settings />} />
           </Route>

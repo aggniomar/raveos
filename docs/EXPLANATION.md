@@ -112,3 +112,26 @@ Spring Boot 3.3 no longer received free security updates. Version 4.2 gets them 
 **Why a counter on the event.** Counting the tickets and then adding one leaves a small gap where two people both see a free seat. The database now checks and adds in one single operation, so that gap does not exist.
 
 **Seats taken and attendance are two numbers.** Seats taken come from the tickets. Attendance is what a manager types after the night. Before, one overwrote the other.
+
+## Reserving with WhatsApp (step 1.8)
+
+| Who | What they do |
+|---|---|
+| Visitor | Chooses a ticket, fills in name and phone, checks the summary, presses "Confirm on WhatsApp" |
+| Server | Calculates the price, holds the seats, gives a reference such as RC-7K4P2M |
+| WhatsApp | Opens with the message already written. The visitor presses Send |
+| Team | Finds the reference on the Reservations page, confirms or cancels, then lets people in at the door |
+
+**The reservation is saved before WhatsApp opens.** WhatsApp cannot tell us whether the visitor pressed Send. This way the booking is never lost, even if the window is blocked: the page keeps the reference and a button to open WhatsApp again.
+
+**Seats are held for 24 hours.** After that they are free again. No timer is needed: the application looks for finished holds each time someone reserves, opens a public event page, or opens the staff lists.
+
+**A late confirmation is possible** if the seats are still free. If someone else took them, it is refused.
+
+**A double click gives one reservation.** The page sends a random key with the order. The server recognises the same key and gives the same answer.
+
+**A group can arrive in parts.** Staff say how many people come in now. If another door has just let some of them in, the screen is refreshed first, so nobody is counted twice.
+
+**Why reservations are tickets with a reference.** The seat count, event cancellation, data export and five-year deletion already work on tickets, so they cover reservations too.
+
+**The number is a setting, `WHATSAPP_NUMBER`.** It is empty until step 3.7. Until then the page shows the reference without a WhatsApp button.

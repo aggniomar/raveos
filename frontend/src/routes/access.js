@@ -1,5 +1,6 @@
 // Open to everyone, signed in or not.
-const PUBLIC_PATHS = ["/home", "/book-artist", "/join-party"];
+const PUBLIC_PATHS = ["/home", "/book-artist", "/join-party", "/reservation"];
+const PUBLIC_PREFIX = "/reserve/";
 
 export const ROUTE_ROLES = {
   "/privacy-account": ["ADMIN", "MANAGER", "STAFF", "ARTIST", "USER"],
@@ -11,6 +12,7 @@ export const ROUTE_ROLES = {
   "/artist-applications": ["ADMIN", "MANAGER", "STAFF"],
   "/equipment": ["ADMIN", "MANAGER", "STAFF"],
   "/bookings": ["ADMIN", "MANAGER", "STAFF", "ARTIST"],
+  "/reservations": ["ADMIN", "MANAGER", "STAFF"],
   "/tickets": ["ADMIN", "MANAGER", "STAFF"],
   "/settings": ["ADMIN", "MANAGER", "STAFF"],
   "/users": ["ADMIN"],
@@ -27,7 +29,7 @@ export function canAccess(path, role) {
   if (AUTH_PATHS.includes(clean)) {
     return false;
   }
-  if (PUBLIC_PATHS.includes(clean)) {
+  if (PUBLIC_PATHS.includes(clean) || clean.startsWith(PUBLIC_PREFIX)) {
     return true;
   }
   const required = ROUTE_ROLES[clean];

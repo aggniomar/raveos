@@ -201,7 +201,7 @@ export default function Events() {
   }
 
   async function onCancel(event) {
-    const confirmed = await toast.confirm(`Cancel ${event.name}? Its valid tickets will be cancelled too.`, { danger: true });
+    const confirmed = await toast.confirm(`Cancel ${event.name}? Its tickets and reservations will be cancelled too.`, { danger: true });
     if (!confirmed) {
       return;
     }

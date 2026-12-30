@@ -25,6 +25,7 @@ export default function PrivacyPolicy() {
             <li>Account information: name, email address, encrypted password, role and account status.</li>
             <li>Booking information: artist requests, event description, date, location, guest count and messages.</li>
             <li>Ticket information: customer name, email, ticket type, price and status.</li>
+            <li>Reservation information, with or without an account: name, phone number, event, tickets, total and reference.</li>
             <li>Artist information, if you apply: stage name, phone, description, price and picture.</li>
             <li>Operational records: account and management actions recorded in the activity history.</li>
             <li>Consent records: when the policy was acknowledged and whether optional marketing was accepted.</li>
@@ -36,6 +37,7 @@ export default function PrivacyPolicy() {
           <ul>
             <li>To create and secure your account.</li>
             <li>To manage events, tickets and artist-booking requests.</li>
+            <li>To confirm your reservation, contact you about it and let you in at the door.</li>
             <li>To communicate decisions and operational updates.</li>
             <li>To maintain accountability, prevent misuse and diagnose service problems.</li>
             <li>To send optional event announcements only when you have chosen to receive them.</li>
@@ -51,7 +53,7 @@ export default function PrivacyPolicy() {
               application, listing and its picture are deleted with it.
             </li>
             <li>
-              Your tickets and artist requests then stay without your name, email or messages. All tickets
+              Your tickets and artist requests then stay without your name, email, phone or messages. All tickets
               and artist requests are erased five years after they were created.
             </li>
             <li>The activity history is erased after twelve months. Your name is removed from it when your account is deleted.</li>
@@ -67,7 +69,7 @@ export default function PrivacyPolicy() {
           <p>
             Authenticated users can open <strong>Privacy &amp; account</strong> to download a machine-readable
             copy of their data, correct their name, change optional marketing consent, or submit and
-            cancel an account-deletion request. To correct your email, or for a ticket that our staff added
+            cancel an account-deletion request. To correct your email, or for a ticket or reservation made
             without your account, contact us. You may also request restriction or raise a privacy concern.
           </p>
         </section>
@@ -77,7 +79,9 @@ export default function PrivacyPolicy() {
           <p>
             Data is available only to authorized RaveOS roles where required for their work. Passwords are
             hashed and access is protected by authenticated, role-based API controls. RaveOS does not sell
-            personal data. Production deployments should use HTTPS and restricted database access.
+            personal data. To confirm a reservation, WhatsApp opens with a message that holds your name, your
+            reference and your order. You choose whether to send it, and WhatsApp then handles it under its own
+            privacy policy. Production deployments should use HTTPS and restricted database access.
           </p>
         </section>
 

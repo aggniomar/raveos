@@ -17,6 +17,8 @@ const titles = {
   "/artist-applications": "Artist applications",
   "/equipment": "Equipment",
   "/bookings": "Bookings",
+  "/reservations": "Reservations",
+  "/reservation": "Your reservation",
   "/tickets": "Tickets",
   "/users": "Users",
   "/settings": "System settings",
@@ -29,7 +31,7 @@ export default function Navbar() {
   const location = useLocation();
   const title = location.pathname === "/bookings" && role === "ARTIST"
     ? "My booking requests"
-    : titles[location.pathname] || "RaveOS";
+    : titles[location.pathname] || (location.pathname.startsWith("/reserve/") ? "Reserve" : "RaveOS");
   const initials = (user?.name || "R").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   return (

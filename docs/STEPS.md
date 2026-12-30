@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.8.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.9.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -158,7 +158,7 @@ Branch `fix/capacity-and-data`
   - Dirhams: one `frontend/src/utils/money.js`. The euro sign is in about 12 screens: search for it.
   - Pages for tickets (search on the server), users, artist requests and activity.
 
-### 1.8 WhatsApp booking `[ ]`
+### 1.8 WhatsApp booking `[x]`
 Branches `feat/reservation-api`, `feat/reservation-pages`
 - Working pages with simple styling. Part 2 makes them beautiful (#1).
 - Server: price calculated by the server, random reference, 6 tickets maximum, request limit, unknown ticket type refused (N8), refused for past, cancelled or full events.

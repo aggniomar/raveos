@@ -8,7 +8,7 @@ The club used to run its nights through spreadsheets, messages and manual follow
 
 **Public portal (raver / artist)**
 - **Discover:** the club identity, upcoming raves and news.
-- **Join a party:** browse open events and register for a ticket.
+- **Join a party:** browse open events, reserve up to 6 seats without an account, and confirm on WhatsApp.
 - **Book an artist:** send a booking request to a DJ or artist.
 - **Become an artist:** apply for an artist profile, which staff then approve or reject.
 - **Privacy & account:** consent, personal data export and update, and account deletion requests.
@@ -17,6 +17,7 @@ The club used to run its nights through spreadsheets, messages and manual follow
 - **Events:** CRUD, calendar view, equipment needs per event and capacity tracking.
 - **Artists:** profiles, pricing, booking requests and artist applications.
 - **Equipment:** inventory with availability by date.
+- **Reservations:** confirm, cancel, and admit people at the door.
 - **Bookings and tickets:** status workflows.
 - **Dashboard:** KPIs and charts (Chart.js).
 - **Users, roles and activity log.**

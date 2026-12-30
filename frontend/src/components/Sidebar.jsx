@@ -18,6 +18,7 @@ const mainLinks = [
   { to: "/artist-applications", label: "Artist applications", icon: "users" },
   { to: "/equipment", label: "Equipment", icon: "equipment" },
   { to: "/bookings", label: "Bookings", icon: "bookings" },
+  { to: "/reservations", label: "Reservations", icon: "tickets" },
   { to: "/tickets", label: "Tickets", icon: "tickets" },
 ];
 
