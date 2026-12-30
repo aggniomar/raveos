@@ -105,8 +105,7 @@ public class UserService {
     public UserResponse update(String id, UserUpdateRequest request, String currentUserId) {
         User user = getById(id);
         if (user.getRole() == Role.ADMIN && request.role() != null && request.role() != Role.ADMIN) {
-            long adminCount = userRepository.countByRole(Role.ADMIN);
-            if (adminCount <= 1) {
+            if (!userRepository.existsByRoleAndActiveTrueAndPendingApprovalFalseAndIdNot(Role.ADMIN, id)) {
                 throw new ApiException(HttpStatus.CONFLICT, "Cannot remove the last administrator");
             }
         }

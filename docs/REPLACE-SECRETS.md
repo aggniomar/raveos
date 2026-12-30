@@ -33,6 +33,6 @@ Since step 1.10, starting the application no longer writes demo data. Do this on
 
 ## Checked when
 
-- [ ] Database password replaced
-- [ ] JWT secret replaced
-- [ ] Admin password replaced (after 1.10, before 3.3)
+- [x] Database password replaced (30 December 2026)
+- [x] JWT secret replaced (30 December 2026)
+- [x] Admin password replaced (30 December 2026, the new one is in `.env`)

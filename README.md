@@ -78,7 +78,7 @@ To empty the local database: `docker compose down -v`.
 
 ## Limitations and next steps
 
-Online payment, QR-code check-in, automatic emails and automated tests were out of scope for the internship. They are the planned next steps, and none of them requires changing the architecture.
+Online payment, QR-code check-in and automatic emails were out of scope for the internship. They are possible next steps, and none of them requires changing the architecture.
 
 ## Author
 

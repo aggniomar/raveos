@@ -89,6 +89,39 @@ class NightEventsTest extends IntegrationTest {
         bookArtist(nextNight, artist, "2027-03-13").andExpect(status().isCreated());
     }
 
+    private ResultActions change(String eventId, String date, String start, String end, String state) throws Exception {
+        return send(HttpMethod.PUT, "/api/events/" + eventId, manager, """
+                {"name": "Changed", "location": "Kenitra", "date": "%s", "startTime": "%s", "endTime": "%s",
+                 "status": "%s", "capacity": 200}""".formatted(date, start, end, state));
+    }
+
+    @Test
+    void anEventCannotMoveToANightWhenItsArtistPlaysElsewhere() throws Exception {
+        String artist = createArtist();
+        String night = createEvent("Night", "2027-03-12", "22:00", "05:00");
+        String other = createEvent("Other", "2027-03-19", "22:00", "05:00");
+        bookArtist(night, artist, "2027-03-12").andExpect(status().isCreated());
+        bookArtist(other, artist, "2027-03-19").andExpect(status().isCreated());
+
+        change(other, "2027-03-13", "03:00", "08:00", "CONFIRMED").andExpect(status().isConflict());
+        get("/api/events/" + other, manager).andExpect(jsonPath("$.date").value("2027-03-19"));
+        change(other, "2027-03-13", "22:00", "05:00", "CONFIRMED").andExpect(status().isOk());
+        change(night, "2027-03-12", "21:00", "04:00", "CONFIRMED").andExpect(status().isOk());
+    }
+
+    @Test
+    void aCancelledEventCannotReopenWhenItsArtistNowPlaysElsewhere() throws Exception {
+        String artist = createArtist();
+        String cancelled = createEvent("Cancelled", "2027-03-12", "22:00", "05:00");
+        bookArtist(cancelled, artist, "2027-03-12").andExpect(status().isCreated());
+        post("/api/events/" + cancelled + "/cancel", manager, null).andExpect(status().isOk());
+        String night = createEvent("Night", "2027-03-12", "22:00", "05:00");
+        bookArtist(night, artist, "2027-03-12").andExpect(status().isCreated());
+
+        change(cancelled, "2027-03-12", "22:00", "05:00", "CONFIRMED").andExpect(status().isConflict());
+        change(cancelled, "2027-03-12", "22:00", "05:00", "CANCELLED").andExpect(status().isOk());
+    }
+
     @Test
     void equipmentUsedUntilFiveIsNotFreeAtThree() throws Exception {
         String speaker = createSpeakers(2);

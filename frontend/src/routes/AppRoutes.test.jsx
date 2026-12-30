@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import api from "../services/api.js";
-import { PEOPLE, answers, lastParams, open, pageOf, signIn } from "../test/app.jsx";
+import { PEOPLE, answers, lastParams, open, pageOf, signIn, sent } from "../test/app.jsx";
 
 test("a visitor who opens the back office is sent to the login page", async () => {
   open("/events");
@@ -217,4 +217,20 @@ test("an event without prices cannot be booked", async () => {
 
   expect(await screen.findByRole("heading", { name: "Book a ticket" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /^Reserve/ })).toBeNull();
+});
+
+test("cancelling a night from its form asks first", async () => {
+  signIn(PEOPLE.ADMIN);
+  answers["get /events"] = [NIGHT];
+  answers["put /events/e1"] = { ...NIGHT, status: "CANCELLED" };
+  open("/events");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  await userEvent.selectOptions(document.querySelector("select[name=status]"), "CANCELLED");
+  await userEvent.click(screen.getByRole("button", { name: "Save event" }));
+
+  expect(await screen.findByText(/its tickets and reservations will be cancelled too/i)).toBeInTheDocument();
+  expect(sent("put /events/e1")).toHaveLength(0);
+  await userEvent.click(screen.getByRole("button", { name: "Cancel the event" }));
+  await vi.waitFor(() => expect(sent("put /events/e1")).toHaveLength(1));
 });

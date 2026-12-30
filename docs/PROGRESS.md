@@ -174,3 +174,24 @@ Add only. Never delete an older entry.
 - Still for Omar, before step 3.3: the three secrets in `REPLACE-SECRETS.md`. The admin account still has its old, exposed password.
 - Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...docs/close-step-1.10?quick_pull=1&title=Close%20step%201.10&body=The%20live%20database%20is%20backed%20up%20outside%20Git%20and%20cleaned.%20Only%20the%20first%20administrator%20account%20is%20left.%20Only%20the%20docs%20change.)
 - Next: step 1.11, on a new branch started from `main`.
+
+## 2026-12-30 18:52 | Exposed secrets, two of three replaced
+- Omar asked for it. New random JWT secret and admin password, written in `.env` only. No value was shown or logged.
+- Checked: the new admin password matches the live account, the old one does not. Not checked: a real sign-in on the live database, since the application was not started on it.
+- Still open: the database password of `raveos_admin`. Omar generates it in Atlas, then `.env` is updated and the connection tested.
+- Seen in Atlas, not changed: the access list allows every address (`0.0.0.0/0`), and a second database user with full rights exists, `agomar044_db_user`. To review in Part 3.
+
+## 2026-12-30 18:56 | Exposed secrets, all three replaced
+- Omar generated the new database password in Atlas. It was moved into `.env` without being shown, and the connection works. The old password is refused.
+- All of `REPLACE-SECRETS.md` is done, except deleting the old zip files (`D:\S-complet.zip`, `D:\thiis.zip`). Their secrets no longer work.
+- Next: step 1.11.
+
+## 2026-12-30 19:27 | Part 1, step 1.11 review done, waiting for Omar
+- Pull request #13 is merged, but without the last commit of its branch, "Record the replaced secrets". It is now in `fix/part-1-review`, which starts from `main`.
+- Reviewed: the backend services and rules, and the main pages. Five problems found and fixed, each with a test that failed first. The list is in `EXPLANATION.md`.
+- Tests: 288 backend, 75 frontend and the start script guard, all pass. Lint has no error and the same 15 warnings. The build works. `npm audit` finds nothing.
+- Checked in a browser on the local database: reservation of 4 on a phone size with a double click (one saved), confirm, let in 3 then 1, and the new cancel question. The check data was removed.
+- Not checked: the live database, and WhatsApp itself (no number until 3.7).
+- Added to later steps: Atlas access (3.5) and the email of the privacy policy (3.7). The `raveclub.ma` links (D4) are still in the pages and change with the content in Part 2.
+- Pull request: [create it, already filled in](https://github.com/aggniomar/raveos/compare/main...fix/part-1-review?quick_pull=1&title=Close%20Part%201%3A%20final%20review&body=The%20final%20review%20of%20Part%201%20found%20five%20problems.%20Each%20has%20a%20test%20that%20failed%20before%20the%20fix.%0A%0A-%20An%20event%20can%20no%20longer%20move%20to%20a%20night%20when%20its%20artist%20plays%20elsewhere.%0A-%20The%20last%20active%20administrator%20keeps%20the%20role.%0A-%20A%20refused%20reservation%20no%20longer%20counts%20towards%20the%20limit%20of%20a%20phone.%0A-%20Cancelling%20an%20event%20from%20its%20form%20asks%20first.%0A-%20A%20password%20that%20is%20too%20long%20gives%20a%20clear%20message.%0A%0AAlso%20adds%20the%20note%20about%20the%20replaced%20secrets%2C%20which%20missed%20pull%20request%2013%2C%20and%20updates%20the%20docs.%0A%0ATested%3A%20288%20backend%20and%2075%20frontend%20tests%2C%20and%20the%20reservation%20path%20in%20a%20browser.)
+- **STOP:** Omar tries the application locally and approves Part 1. Then step 2.1.

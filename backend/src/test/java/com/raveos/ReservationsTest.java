@@ -186,6 +186,18 @@ class ReservationsTest extends IntegrationTest {
         assertThat(taken(full)).isZero();
     }
 
+    @Test
+    void aRefusedReservationDoesNotUseUpTheLimitOfThePhone() throws Exception {
+        String id = event(1);
+        for (int i = 0; i < 5; i++) {
+            reserve("10.0.0.1", null, body(id, 2, "0612345678", "key-0000-0000-000" + i))
+                    .andExpect(status().isConflict());
+        }
+
+        reserve("10.0.0.1", null, body(id, 1, "0612345678", "key-0000-0000-0009")).andExpect(status().isCreated());
+        assertThat(taken(id)).isEqualTo(1);
+    }
+
     @RepeatedTest(3)
     void aDoubleClickGivesOneReservation() throws Exception {
         String id = event(2);

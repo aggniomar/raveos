@@ -1,9 +1,11 @@
 package com.raveos.security;
 
+import com.raveos.common.ApiException;
 import com.raveos.config.CorsConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -11,6 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.nio.charset.StandardCharsets;
 
 @Configuration
 @EnableMethodSecurity
@@ -77,6 +81,15 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder() {
+            @Override
+            protected String encodeNonNullPassword(String password) {
+                // BCrypt stops at 72 bytes, and an accented letter takes two.
+                if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "This password is too long");
+                }
+                return super.encodeNonNullPassword(password);
+            }
+        };
     }
 }
