@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.4.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.5.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -110,7 +110,7 @@ Branches `chore/spring-boot`, `chore/frontend-deps`
 - If the Spring upgrade drags on: stay on the last version that passes, write it in `PROGRESS.md`, and continue.
 - **Check:** tests green, `npm audit` shows no critical or high alert.
 
-### 1.4 Nights after midnight and Morocco time `[ ]`
+### 1.4 Nights after midnight and Morocco time `[x]`
 Branch `fix/night-events`
 - An end time earlier than the start time means the next day (#2). Equal times are refused.
 - One shared "when does it start and end" rule, used by events, artist clashes, equipment, calendar and dashboard.

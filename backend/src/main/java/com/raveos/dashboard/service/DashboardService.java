@@ -13,12 +13,13 @@ import com.raveos.equipment.repository.EquipmentRepository;
 import com.raveos.event.entity.Event;
 import com.raveos.event.entity.EventStatus;
 import com.raveos.event.repository.EventRepository;
+import com.raveos.event.service.EventService;
 import com.raveos.user.entity.Role;
 import com.raveos.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Clock;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -39,19 +40,25 @@ public class DashboardService {
     private final ArtistRepository artistRepository;
     private final EquipmentRepository equipmentRepository;
     private final BookingRepository bookingRepository;
+    private final EventService eventService;
+    private final Clock clock;
 
     public DashboardService(
             UserRepository userRepository,
             EventRepository eventRepository,
             ArtistRepository artistRepository,
             EquipmentRepository equipmentRepository,
-            BookingRepository bookingRepository
+            BookingRepository bookingRepository,
+            EventService eventService,
+            Clock clock
     ) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.artistRepository = artistRepository;
         this.equipmentRepository = equipmentRepository;
         this.bookingRepository = bookingRepository;
+        this.eventService = eventService;
+        this.clock = clock;
     }
 
     public DashboardStatsResponse build(Role role) {
@@ -59,8 +66,7 @@ public class DashboardService {
         List<Booking> bookings = bookingRepository.findAll();
 
         long totalUsers = role == Role.STAFF ? 0 : userRepository.count();
-        long upcomingEvents = eventRepository.countByDateGreaterThanEqualAndStatusNot(
-                LocalDate.now(), EventStatus.CANCELLED);
+        long upcomingEvents = eventService.upcoming().size();
         BigDecimal revenue = bookings.stream()
                 .filter(booking -> booking.getStatus() == BookingStatus.CONFIRMED
                         || booking.getStatus() == BookingStatus.COMPLETED)
@@ -95,7 +101,7 @@ public class DashboardService {
 
     private List<NamedCount> eventsPerMonth(List<Event> events) {
         Map<YearMonth, Long> counts = new LinkedHashMap<>();
-        YearMonth current = YearMonth.now().minusMonths(5);
+        YearMonth current = YearMonth.now(clock).minusMonths(5);
         for (int i = 0; i < 6; i++) {
             counts.put(current, 0L);
             current = current.plusMonths(1);
@@ -115,7 +121,7 @@ public class DashboardService {
 
     private List<NamedAmount> revenuePerMonth(List<Booking> bookings) {
         Map<YearMonth, BigDecimal> amounts = new LinkedHashMap<>();
-        YearMonth current = YearMonth.now().minusMonths(5);
+        YearMonth current = YearMonth.now(clock).minusMonths(5);
         for (int i = 0; i < 6; i++) {
             amounts.put(current, BigDecimal.ZERO);
             current = current.plusMonths(1);

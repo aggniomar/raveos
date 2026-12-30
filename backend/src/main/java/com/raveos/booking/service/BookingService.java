@@ -137,7 +137,7 @@ public class BookingService {
             if (otherEvent.getStatus() == EventStatus.CANCELLED) {
                 continue;
             }
-            if (overlaps(event, otherEvent)) {
+            if (event.overlaps(otherEvent)) {
                 throw new ApiException(
                         HttpStatus.CONFLICT,
                         "This artist is already booked on \"" + otherEvent.getName()
@@ -145,18 +145,6 @@ public class BookingService {
                 );
             }
         }
-    }
-
-    private boolean overlaps(Event first, Event second) {
-        if (first.getDate() == null || second.getDate() == null || !first.getDate().equals(second.getDate())) {
-            return false;
-        }
-        if (first.getStartTime() == null || first.getEndTime() == null
-                || second.getStartTime() == null || second.getEndTime() == null) {
-            return true;
-        }
-        return first.getStartTime().isBefore(second.getEndTime())
-                && second.getStartTime().isBefore(first.getEndTime());
     }
 
     private Booking getById(String id) {

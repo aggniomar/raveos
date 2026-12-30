@@ -9,6 +9,10 @@ import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -25,10 +29,15 @@ import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 /** Runs the whole application on a real, empty MongoDB in Docker. */
 @SpringBootTest
+@Import(IntegrationTest.TestClock.class)
 public abstract class IntegrationTest {
 
     protected static final String PASSWORD = "test-password-1";
@@ -65,8 +74,42 @@ public abstract class IntegrationTest {
         registry.add("raveos.admin.password", () -> PASSWORD);
     }
 
+    /** The application's clock. Tests can move it. */
+    @TestConfiguration
+    static class TestClock {
+
+        static volatile Instant fixed;
+
+        @Bean
+        @Primary
+        Clock testClock() {
+            return new Clock() {
+                @Override
+                public ZoneId getZone() {
+                    return ZoneOffset.UTC;
+                }
+
+                @Override
+                public Clock withZone(ZoneId zone) {
+                    return Clock.fixed(instant(), zone);
+                }
+
+                @Override
+                public Instant instant() {
+                    return fixed == null ? Instant.now() : fixed;
+                }
+            };
+        }
+    }
+
+    /** Morocco is on GMT all year since 20 September 2026. */
+    protected void itIsNow(String moroccoTime) {
+        TestClock.fixed = LocalDateTime.parse(moroccoTime).toInstant(ZoneOffset.UTC);
+    }
+
     @BeforeEach
     void startEmpty() {
+        TestClock.fixed = null;
         // Remove the data but keep the indexes.
         mongo.getCollectionNames().forEach(name -> mongo.getCollection(name).deleteMany(new Document()));
         mvc = MockMvcBuilders.webAppContextSetup(context)

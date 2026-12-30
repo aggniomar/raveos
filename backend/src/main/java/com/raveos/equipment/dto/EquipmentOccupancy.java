@@ -1,12 +1,12 @@
 package com.raveos.equipment.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record EquipmentOccupancy(
         String eventId,
         String eventName,
-        LocalDate occupiedFrom,
-        LocalDate occupiedTo,
+        LocalDateTime startsAt,
+        LocalDateTime endsAt,
         Integer quantity,
         String eventStatus
 ) {

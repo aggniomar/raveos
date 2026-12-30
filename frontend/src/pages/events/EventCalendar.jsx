@@ -5,9 +5,14 @@ import Loading from "../../components/Loading.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { listEvents } from "../../services/eventService.js";
 import { getErrorMessage } from "../../services/api.js";
+import { clubToday } from "../../utils/clubTime.js";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const VISIBLE_STATUSES = new Set(["PLANNED", "CONFIRMED"]);
+
+function today() {
+  return new Date(`${clubToday()}T00:00`);
+}
 
 function startOfMonth(date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -44,7 +49,7 @@ function sameDay(eventDate, cellDate) {
 
 export default function EventCalendar() {
   const toast = useToast();
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const [month, setMonth] = useState(() => startOfMonth(today()));
   const [events, setEvents] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -58,7 +63,6 @@ export default function EventCalendar() {
 
   const cells = useMemo(() => monthCells(month), [month]);
   const label = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  const today = new Date();
 
   return (
     <div>
@@ -69,7 +73,7 @@ export default function EventCalendar() {
         </div>
         <div className="row-actions">
           <button className="btn secondary" type="button" onClick={() => setMonth(addMonths(month, -1))}>Previous</button>
-          <button className="btn secondary" type="button" onClick={() => setMonth(startOfMonth(new Date()))}>Today</button>
+          <button className="btn secondary" type="button" onClick={() => setMonth(startOfMonth(today()))}>Today</button>
           <button className="btn secondary" type="button" onClick={() => setMonth(addMonths(month, 1))}>Next</button>
         </div>
       </div>
@@ -88,10 +92,7 @@ export default function EventCalendar() {
               const dayEvents = cell
                 ? events.filter((event) => event.date && sameDay(event.date, cell))
                 : [];
-              const isToday = cell
-                && cell.getDate() === today.getDate()
-                && cell.getMonth() === today.getMonth()
-                && cell.getFullYear() === today.getFullYear();
+              const isToday = cell && sameDay(clubToday(), cell);
               return (
                 <div key={index} className={`calendar-cell ${cell ? "" : "empty-day"} ${isToday ? "today" : ""}`}>
                   {cell && <div className="calendar-day">{cell.getDate()}</div>}

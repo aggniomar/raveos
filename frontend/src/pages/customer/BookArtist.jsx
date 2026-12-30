@@ -17,6 +17,7 @@ import { getErrorMessage } from "../../services/api.js";
 import { club } from "../../data/raveClub.js";
 import { artistCover } from "../../data/artistPortraits.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
+import { clubToday } from "../../utils/clubTime.js";
 
 function artistName(artist) {
   return artist.stageName || artist.name;
@@ -387,7 +388,7 @@ export default function BookArtist() {
             </div>
             <div className="field">
               <label>Event date</label>
-              <input type="date" min={new Date().toISOString().slice(0, 10)} {...register("eventDate", { required: "Date is required" })} />
+              <input type="date" min={clubToday()} {...register("eventDate", { required: "Date is required" })} />
             </div>
             <div className="field">
               <label>Location</label>
