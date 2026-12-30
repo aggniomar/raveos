@@ -27,7 +27,7 @@ The club used to run its nights through spreadsheets, messages and manual follow
 
 | Layer    | Technology |
 |----------|------------|
-| Frontend | React 18, Vite 5, React Router 6, Axios, React Hook Form, Chart.js |
+| Frontend | React 18, Vite 8, React Router 7, Axios, React Hook Form, Chart.js |
 | Backend  | Spring Boot 4.2, Java 17, Spring Security, JWT (jjwt), Bean Validation, Lombok |
 | Database | MongoDB (Atlas or local) with Spring Data MongoDB |
 | Design   | UML (PlantUML): use cases, sequences, classes, data model |

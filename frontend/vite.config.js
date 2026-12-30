@@ -7,8 +7,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.js"],
     restoreMocks: true,
-    // Recent Node versions have their own localStorage, which hides the one of the test browser.
-    poolOptions: { forks: { execArgv: ["--no-experimental-webstorage"] } },
   },
   server: {
     host: "0.0.0.0",

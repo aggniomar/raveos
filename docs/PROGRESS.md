@@ -51,3 +51,11 @@ Add only. Never delete an older entry.
 - Pull request 3, after number 2: https://github.com/aggniomar/raveos/compare/main...chore/spring-boot
   - Title: Upgrade to Spring Boot 4.2
   - Text: Spring Boot 3.3 no longer gets free updates. Adds tests for login, roles and events first, then upgrades to 4.2.1. Adjusts the renamed database settings and keeps optional yes/no fields optional. Tested: 31 tests, and a real start with login and upload.
+
+## 2026-12-30 16:12 | Part 1, step 1.3 Frontend packages, step 1.3 done
+- Vite 5 to 8, React Router 6 to 7, Vitest 5, and the small updates of the other packages. React stays on 18: nothing requires 19.
+- `npm audit`: 8 alerts before, 0 now. 13 tests, lint and build pass.
+- Pull request 4, after number 3: https://github.com/aggniomar/raveos/compare/main...chore/frontend-deps
+  - Title: Upgrade the frontend packages
+  - Text: Moves to Vite 8 and React Router 7 and clears every npm security alert. The security check now blocks high and critical alerts. Tested: 13 tests, lint, build and npm audit.
+- Next: step 1.4.

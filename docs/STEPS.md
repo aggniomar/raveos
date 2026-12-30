@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.3.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.4.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -103,7 +103,7 @@ Branch `chore/ci`
 - Read-only check that the Azure subscription allows Container Apps, and in which region.
 - **Check:** a deliberately broken test turns the pull request red.
 
-### 1.3 Upgrades `[~]`
+### 1.3 Upgrades `[x]`
 Branches `chore/spring-boot`, `chore/frontend-deps`
 - First write tests for login, roles and events as they work today, so the upgrade cannot break them unseen.
 - Spring Boot 3.3 to 3.5, then 4.1, then 4.2 (#19, D8). Vite and React Router (#20).
