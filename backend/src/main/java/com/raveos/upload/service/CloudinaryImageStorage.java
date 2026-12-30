@@ -22,6 +22,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Free hosts erase their disk, so online the pictures are kept by Cloudinary. */
 @Component
@@ -31,6 +33,7 @@ public class CloudinaryImageStorage implements ImageStorage {
     private static final String FOLDER = "raveos";
 
     private final RestClient client;
+    private final Pattern ours;
     private final String cloudName;
     private final String apiKey;
     private final String apiSecret;
@@ -52,6 +55,8 @@ public class CloudinaryImageStorage implements ImageStorage {
         requests.setConnectTimeout(Duration.ofSeconds(10));
         requests.setReadTimeout(Duration.ofSeconds(30));
         this.client = RestClient.builder().baseUrl(address).requestFactory(requests).build();
+        this.ours = Pattern.compile("https://res\\.cloudinary\\.com/" + Pattern.quote(cloudName)
+                + "/image/upload/(?:v\\d+/)?(" + FOLDER + "/[\\w-]+)\\.\\w+");
         this.cloudName = cloudName;
         this.apiKey = apiKey;
         this.apiSecret = apiSecret;
@@ -85,6 +90,37 @@ public class CloudinaryImageStorage implements ImageStorage {
             // Same answer as an empty reply.
         }
         throw new ApiException(HttpStatus.BAD_GATEWAY, "Could not save the image. Please try again.");
+    }
+
+    @Override
+    public void delete(String url) {
+        Matcher address = ours.matcher(url);
+        if (!address.matches()) {
+            return;
+        }
+        String picture = address.group(1);
+        String timestamp = String.valueOf(Instant.now().getEpochSecond());
+        MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
+        form.add("public_id", picture);
+        // Also removes the copies kept by Cloudinary's delivery network.
+        form.add("invalidate", "true");
+        form.add("timestamp", timestamp);
+        form.add("api_key", apiKey);
+        form.add("signature", sign("invalidate=true&public_id=" + picture + "&timestamp=" + timestamp));
+        try {
+            Map<?, ?> answer = client.post()
+                    .uri("/{cloud}/image/destroy", cloudName)
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(form)
+                    .retrieve()
+                    .body(Map.class);
+            if (answer != null && ("ok".equals(answer.get("result")) || "not found".equals(answer.get("result")))) {
+                return;
+            }
+        } catch (RestClientException ex) {
+            // Same answer as a refusal.
+        }
+        throw new ApiException(HttpStatus.BAD_GATEWAY, "Could not delete the image. Please try again.");
     }
 
     /** Cloudinary's rule: SHA-1 of the settings in alphabetical order, followed by the secret. */

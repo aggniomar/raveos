@@ -24,7 +24,16 @@ public record ArtistApplicationResponse(
         Instant createdAt,
         Instant decidedAt
 ) {
+    /** For the applicant, without the email of the colleague who decided. */
+    public static ArtistApplicationResponse forApplicant(ArtistApplication application) {
+        return build(application, null);
+    }
+
     public static ArtistApplicationResponse from(ArtistApplication application) {
+        return build(application, application.getDecidedBy());
+    }
+
+    private static ArtistApplicationResponse build(ArtistApplication application, String decidedBy) {
         return new ArtistApplicationResponse(
                 application.getId(),
                 application.getUserId(),
@@ -39,7 +48,7 @@ public record ArtistApplicationResponse(
                 application.isAcceptedRules(),
                 application.getStatus(),
                 application.getManagerMessage(),
-                application.getDecidedBy(),
+                decidedBy,
                 application.getCreatedAt(),
                 application.getDecidedAt()
         );

@@ -72,14 +72,14 @@ public class ArtistApplicationService {
         activityService.record(
                 "ARTIST_APPLICATION",
                 "CREATED",
-                "Artist application from \"" + saved.getUserName() + "\" (" + saved.getStageName() + ")"
+                "New artist application"
         );
         return ArtistApplicationResponse.from(saved);
     }
 
     public List<ArtistApplicationResponse> findMine(String userId) {
         return applicationRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(ArtistApplicationResponse::from)
+                .map(ArtistApplicationResponse::forApplicant)
                 .toList();
     }
 
@@ -144,7 +144,7 @@ public class ArtistApplicationService {
         activityService.record(
                 "ARTIST_APPLICATION",
                 "DECLINED",
-                "Declined artist application from \"" + saved.getUserName() + "\""
+                "Declined an artist application"
         );
         return ArtistApplicationResponse.from(saved);
     }

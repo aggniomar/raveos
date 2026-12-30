@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Next step: 1.6.**
+Status: **APPROVED by Omar on 30 December 2026. Next step: 1.7.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -127,7 +127,7 @@ Branches `fix/auth`, `fix/uploads`
 - Uploads: staff, and artists for their own profile, only. Check the real file content, limit the number (#6). Storage behind one interface: disk for development, Cloudinary for production.
 - **Check:** one test per role and per route: who may enter, who may not.
 
-### 1.6 Personal data `[ ]`
+### 1.6 Personal data `[x]`
 Branch `fix/personal-data`
 - Link tickets to the account, not the email. Block email changes for now (#4).
 - Make the privacy policy and the application agree: either do what it promises or change the text (N7).

@@ -1,9 +1,7 @@
 package com.raveos.user.service;
 
 import com.raveos.activity.service.ActivityService;
-import com.raveos.artistrequest.repository.ArtistBookingRequestRepository;
 import com.raveos.common.ApiException;
-import com.raveos.ticket.repository.TicketRepository;
 import com.raveos.user.dto.UserCreateRequest;
 import com.raveos.user.dto.UserResponse;
 import com.raveos.user.dto.UserUpdateRequest;
@@ -23,21 +21,18 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ActivityService activityService;
-    private final ArtistBookingRequestRepository artistRequestRepository;
-    private final TicketRepository ticketRepository;
+    private final PersonalDataService personalDataService;
 
     public UserService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             ActivityService activityService,
-            ArtistBookingRequestRepository artistRequestRepository,
-            TicketRepository ticketRepository
+            PersonalDataService personalDataService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.activityService = activityService;
-        this.artistRequestRepository = artistRequestRepository;
-        this.ticketRepository = ticketRepository;
+        this.personalDataService = personalDataService;
     }
 
     public List<UserResponse> findAll(String query) {
@@ -75,7 +70,7 @@ public class UserService {
                 .createdAt(Instant.now())
                 .build();
         User saved = userRepository.save(user);
-        activityService.record("USER", "CREATED", "Created user \"" + saved.getName() + "\"");
+        activityService.record("USER", "CREATED", "Created " + describe(saved));
         return UserResponse.from(saved);
     }
 
@@ -114,7 +109,7 @@ public class UserService {
             user.setActive(request.active());
         }
         User saved = userRepository.save(user);
-        activityService.record("USER", "UPDATED", "Updated user \"" + saved.getName() + "\"");
+        activityService.record("USER", "UPDATED", "Updated " + describe(saved));
         return UserResponse.from(saved);
     }
 
@@ -126,25 +121,9 @@ public class UserService {
         if (user.getRole() == Role.ADMIN && userRepository.countByRole(Role.ADMIN) <= 1) {
             throw new ApiException(HttpStatus.CONFLICT, "Cannot delete the last administrator");
         }
-        var artistRequests = artistRequestRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
-        artistRequests.forEach(request -> {
-            request.setUserId(null);
-            request.setCustomerName("Deleted user");
-            request.setContactEmail(null);
-            request.setLocation("Removed");
-            request.setDescription("[Removed at the user's request]");
-        });
-        artistRequestRepository.saveAll(artistRequests);
-
-        var tickets = ticketRepository.findByCustomerEmailIgnoreCase(user.getEmail());
-        tickets.forEach(ticket -> {
-            ticket.setCustomerName("Deleted customer");
-            ticket.setCustomerEmail(null);
-        });
-        ticketRepository.saveAll(tickets);
-
+        personalDataService.erase(user);
         userRepository.delete(user);
-        activityService.record("USER", "DELETED", "Deleted user \"" + user.getName() + "\"");
+        activityService.record("USER", "DELETED", "Deleted " + anAccount(user));
     }
 
     public List<UserResponse> findPendingApprovals() {
@@ -162,7 +141,7 @@ public class UserService {
         user.setPendingApproval(false);
         user.setActive(true);
         User saved = userRepository.save(user);
-        activityService.record("USER", "UPDATED", "Approved registration for \"" + saved.getName() + "\"");
+        activityService.record("USER", "UPDATED", "Approved the registration of " + describe(saved));
         return UserResponse.from(saved);
     }
 
@@ -175,7 +154,7 @@ public class UserService {
             throw new ApiException(HttpStatus.CONFLICT, "You cannot reject your own account");
         }
         userRepository.delete(user);
-        activityService.record("USER", "DELETED", "Rejected registration for \"" + user.getName() + "\"");
+        activityService.record("USER", "DELETED", "Rejected the registration of " + anAccount(user));
     }
 
     public UserResponse createCustomer(
@@ -201,8 +180,24 @@ public class UserService {
                 .createdAt(Instant.now())
                 .build();
         User saved = userRepository.save(user);
-        activityService.record("USER", "CREATED", "Customer account registered for \"" + saved.getName() + "\"");
+        activityService.record("USER", "CREATED", "A customer signed up");
         return UserResponse.from(saved);
+    }
+
+    /** For the activity list: colleagues are named, customers and artists never. */
+    private String describe(User user) {
+        boolean colleague = user.getRole() != Role.USER && user.getRole() != Role.ARTIST;
+        return anAccount(user) + (colleague ? " \"" + user.getName() + "\"" : "");
+    }
+
+    private String anAccount(User user) {
+        return switch (user.getRole()) {
+            case ADMIN -> "an administrator account";
+            case MANAGER -> "a manager account";
+            case STAFF -> "a staff account";
+            case ARTIST -> "an artist account";
+            case USER -> "a customer account";
+        };
     }
 
     private String normalizeEmail(String email) {

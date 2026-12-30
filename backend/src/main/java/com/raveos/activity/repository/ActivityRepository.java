@@ -9,4 +9,6 @@ import java.util.List;
 public interface ActivityRepository extends MongoRepository<Activity, String> {
 
     List<Activity> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    List<Activity> findByActorIdOrTypeIn(String actorId, List<String> types);
 }

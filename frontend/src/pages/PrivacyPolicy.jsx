@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
           This policy explains what RaveOS collects, why it is used, how long it is retained,
           and the controls available to you.
         </p>
-        <p className="privacy-date">Last updated: 7 September 2026</p>
+        <p className="privacy-date">Last updated: 30 December 2026</p>
 
         <section>
           <h2>1. Data we collect</h2>
@@ -25,6 +25,7 @@ export default function PrivacyPolicy() {
             <li>Account information: name, email address, encrypted password, role and account status.</li>
             <li>Booking information: artist requests, event description, date, location, guest count and messages.</li>
             <li>Ticket information: customer name, email, ticket type, price and status.</li>
+            <li>Artist information, if you apply: stage name, phone, description, price and picture.</li>
             <li>Operational records: account and management actions recorded in the activity history.</li>
             <li>Consent records: when the policy was acknowledged and whether optional marketing was accepted.</li>
           </ul>
@@ -43,20 +44,31 @@ export default function PrivacyPolicy() {
 
         <section>
           <h2>3. Retention</h2>
-          <p>
-            Account data is retained while the account is active. Deletion requests are reviewed within
-            30 days. Data is then deleted or anonymized unless it must be kept for security, dispute,
-            accounting or legal obligations. Ticket and financial booking records may be retained for up
-            to five years. Operational activity records are normally retained for twelve months.
-          </p>
+          <ul>
+            <li>Your account, artist application and artist listing are kept until your account is deleted.</li>
+            <li>
+              When you ask for deletion, an administrator deletes your account within 30 days. Your artist
+              application, listing and its picture are deleted with it.
+            </li>
+            <li>
+              Your tickets and artist requests then stay without your name, email or messages. All tickets
+              and artist requests are erased five years after they were created.
+            </li>
+            <li>The activity history is erased after twelve months. Your name is removed from it when your account is deleted.</li>
+            <li>
+              If you were listed as an artist, your stage name stays in the requests other customers made
+              for you, until those are erased.
+            </li>
+          </ul>
         </section>
 
         <section>
           <h2>4. Your rights and controls</h2>
           <p>
             Authenticated users can open <strong>Privacy &amp; account</strong> to download a machine-readable
-            copy of their data, correct their profile, change optional marketing consent, or submit and
-            cancel an account-deletion request. You may also request restriction or raise a privacy concern.
+            copy of their data, correct their name, change optional marketing consent, or submit and
+            cancel an account-deletion request. To correct your email, or for a ticket that our staff added
+            without your account, contact us. You may also request restriction or raise a privacy concern.
           </p>
         </section>
 

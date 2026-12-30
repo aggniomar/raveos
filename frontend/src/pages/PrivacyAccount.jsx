@@ -36,7 +36,6 @@ export default function PrivacyAccount() {
   const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm({
     defaultValues: {
       name: user?.name || "",
-      email: user?.email || "",
       marketingConsent: Boolean(user?.marketingConsent),
     },
   });
@@ -59,7 +58,6 @@ export default function PrivacyAccount() {
   useEffect(() => {
     reset({
       name: user?.name || "",
-      email: user?.email || "",
       marketingConsent: Boolean(user?.marketingConsent),
     });
   }, [user, reset]);
@@ -107,7 +105,7 @@ export default function PrivacyAccount() {
     const cancelling = Boolean(user?.deletionRequestedAt);
     const prompt = cancelling
       ? "Cancel your account-deletion request?"
-      : "Request account deletion? An administrator will review it before any data is removed.";
+      : "Request account deletion? An administrator will delete your account and personal data within 30 days.";
     const confirmed = await toast.confirm(prompt, cancelling ? undefined : { danger: true });
     if (!confirmed) {
       return;
@@ -117,7 +115,7 @@ export default function PrivacyAccount() {
       updateSession({ token, user: updated });
       toast.success(cancelling
         ? "Your deletion request was cancelled."
-        : "Your deletion request was submitted for administrator review.");
+        : "Your deletion request was sent. Your account will be deleted within 30 days.");
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not update the deletion request"));
     }
@@ -184,8 +182,9 @@ export default function PrivacyAccount() {
             <input {...register("name", { required: true, minLength: 2 })} />
           </div>
           <div className="field privacy-field">
-            <label>Email</label>
-            <input type="email" {...register("email", { required: true })} />
+            <label htmlFor="account-email">Email</label>
+            <input id="account-email" type="email" value={user?.email || ""} readOnly />
+            <small className="field-help">Only an administrator can change it.</small>
           </div>
           <label className="consent-row optional">
             <input type="checkbox" {...register("marketingConsent")} />
@@ -201,7 +200,7 @@ export default function PrivacyAccount() {
         <div className="card settings-card">
           <div className="settings-card-head">
             <h2>Download your data</h2>
-            <p>Export your account, ticket records and artist-booking requests as JSON.</p>
+            <p>Your account, tickets, artist-booking requests, artist application and artist listing, as a JSON file.</p>
           </div>
           <div className="privacy-action-block">
             <strong>Machine-readable export</strong>
@@ -260,7 +259,7 @@ export default function PrivacyAccount() {
         <div className="card settings-card danger-zone">
           <div className="settings-card-head">
             <h2>Account deletion</h2>
-            <p>Submit a request for administrator review. You can cancel it while it is pending.</p>
+            <p>An administrator deletes your account within 30 days of your request. You can cancel it until then.</p>
           </div>
           {user?.deletionRequestedAt && (
             <div className="deletion-status">

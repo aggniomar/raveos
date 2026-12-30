@@ -9,10 +9,14 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 @ConditionalOnProperty(name = "raveos.uploads.storage", havingValue = "disk", matchIfMissing = true)
 public class DiskImageStorage implements ImageStorage {
+
+    private static final Pattern OURS = Pattern.compile("/api/uploads/([0-9a-f-]{36}\\.[a-z]+)");
 
     private final Path root;
 
@@ -30,5 +34,18 @@ public class DiskImageStorage implements ImageStorage {
             throw new UncheckedIOException(ex);
         }
         return "/api/uploads/" + filename;
+    }
+
+    @Override
+    public void delete(String url) {
+        Matcher address = OURS.matcher(url);
+        if (!address.matches()) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(root.resolve(address.group(1)));
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
     }
 }
