@@ -52,6 +52,7 @@
   padding: var(--space-5);
   border: 0;
   border-radius: var(--radius);
+  overflow-wrap: anywhere;
 }
 
 .question::backdrop {

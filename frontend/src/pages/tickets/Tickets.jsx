@@ -143,7 +143,7 @@ export default function Tickets() {
                   <strong>{ticket.customerName}</strong>
                   <small>{ticket.customerEmail || ticket.customerPhone}</small>
                 </td>
-                <td data-label={t("office.night")}>{nightOf(ticket)}</td>
+                <td className="row-long" data-label={t("office.night")}>{nightOf(ticket)}</td>
                 <td data-label={t("office.type")}>
                   {ticket.quantity > 1 && `${ticket.quantity} x `}{ticketTypeName(ticket.ticketType, t)}
                 </td>

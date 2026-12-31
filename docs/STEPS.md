@@ -289,7 +289,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.18 Reservations and door `[x]`
 - `/reservations`
 
-### 2.19 Tickets `[ ]`
+### 2.19 Tickets `[x]`
 - `/tickets`
 
 ### 2.20 Events `[ ]`

@@ -156,6 +156,13 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - Card: 16 px inside, 24 px from 860 px. From there, the buttons are on the right in 180 px, in the middle of the height. Cards 16 px apart.
 - Lowest contrast: 7 to 1 on the page, in the menu, and 13.17 to 1 in the window.
 
+**Tickets** (step 2.19, `styles/office.css`)
+- Only shared parts: figures, search, table, windows. The page has no style of its own.
+- Search with two lists: from 640 to 1199 px, the search has its own line, then the two lists and the button. From 1200 px, everything is on one line.
+- Column of the night (`row-long`): 7em at least. A very long name goes to the next line.
+- The question before cancelling breaks a very long name too.
+- Lowest contrast: 5.39 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

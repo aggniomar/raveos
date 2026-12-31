@@ -236,6 +236,18 @@
   }
 }
 
+/* With two lists: the search has its own line, so that no text is cut and the button is not alone. */
+@media (min-width: 640px) and (max-width: 1199px) {
+  .filters:has(.form-field:nth-child(3)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .filters:has(.form-field:nth-child(3)) > .filters-search {
+    grid-column: 1 / -1;
+  }
+}
+
 /* A list with columns. On a small screen, each row becomes a block with the name of each value. */
 .rows {
   width: 100%;
@@ -266,9 +278,14 @@
 }
 
 /* Only a name or an email may break in the middle of a word. */
-.rows .row-title {
+.rows .row-title,
+.rows .row-long {
   min-width: 9em;
   overflow-wrap: anywhere;
+}
+
+.rows .row-long {
+  min-width: 7em;
 }
 
 .rows small {

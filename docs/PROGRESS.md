@@ -530,3 +530,14 @@ Add only. Never delete an older entry.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.19, tickets (`/tickets`), on the same branch `feat/new-look-office`.
+
+## 2026-12-31 16:57 | Step 2.19, tickets in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- `/tickets` already had most of the new look from the shared parts of step 2.17. Corrected: the search with two lists between 640 and 1199 px, where the button was alone on a line, and very long names, which made the table and the question before cancelling wider than their place.
+- Changed: `styles/office.css`, `styles/messages.css`, and one class name in `Tickets.jsx`. No function, text, role rule or link was touched. Artist bookings also has two lists and gets the same search.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager and staff; every status; ticket of a reservation and of the team; a night that is not found; no figures, loading, error, no ticket, nothing found, several pages; the windows new, edit and view; form with errors, refused and busy; the question before cancelling and a cancel that fails; very long names and large amounts; keyboard; less motion. Nothing past the edge, touch areas of 44 px at least. Lowest text contrast: 5.39 to 1.
+- Real run on the local database: one ticket made, edited, viewed and cancelled. The test records were removed and the database is the same as before.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.20, events (`/events`), on the same branch.
