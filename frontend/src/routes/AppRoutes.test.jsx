@@ -18,6 +18,15 @@ test("a visitor can read the privacy policy", async () => {
   expect(screen.getByText(/kept by Cloudinary/)).toBeInTheDocument();
 });
 
+test("an address with a part of the privacy policy opens at that part", async () => {
+  const shown = vi.fn();
+  Element.prototype.scrollIntoView = function scrollIntoView() { shown(this.id); };
+  open("/privacy#rights");
+
+  await vi.waitFor(() => expect(shown).toHaveBeenCalledWith("rights"));
+  delete Element.prototype.scrollIntoView;
+});
+
 test("a customer cannot open the back office", async () => {
   signIn(PEOPLE.USER);
   open("/events");

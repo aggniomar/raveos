@@ -14,7 +14,6 @@
 
 .photo-card > img {
   aspect-ratio: 4 / 3;
-  border-bottom: 1px solid var(--glass-line);
 }
 
 .photo-card-portrait > img {

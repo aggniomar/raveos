@@ -3,6 +3,136 @@
 Omar approved this style on 30 December 2026: "We're keeping it that way." It applies to every page of Part 2.
 The 22 mockups are in `D:\RAVE LIVE\mockups` (outside Git). Start with `overview-public.jpg` and `overview-back-office.jpg`.
 
+## The new look (31 December 2026)
+
+Omar confirmed this look on 31 December 2026, for the whole site. **This part wins over everything below where they differ.** What it does not mention stays as it is below.
+Mockup to follow: `D:\RAVE LIVE\mockups\new-style\B2-home-soft-panel.png`. `nights.png`, `reserve.png` and `home-phone.png` in the same folder give the layout only: their shiny glass edges were refused.
+
+What Omar said: the old sizes were far too large, the grey boxes too heavy, the bar at the top must have no border, and the first new examples were "too glassy".
+
+| Part | Rule |
+|---|---|
+| Background | Black, `#050505`, with fine grey particles that fall slowly like snow. Different sizes, a few larger and out of focus. Discreet: they never make a text harder to read |
+| Panels | Flat, lighter grey, see-through, soft blur of what is behind. No bright edge, no reflection, no bevel, no outline. Corners about 16 px |
+| Header | No box, no border, no line: small words directly on the page. A soft black fade behind them keeps them readable when the page moves under them |
+| Sizes | Everything smaller, with more empty space. Starting values: name of the club 32 to 56 px, title of a part 24 to 36 px, small titles 17 to 20 px, text 15 px, labels 13 px, buttons 40 px high |
+| Smallest sizes | On a phone, touch areas stay 44 px and the text in a form field stays 16 px |
+| First screen | Small centred name and slogan, one flat panel with the next night in one row, the club's own crowd photo rising from the bottom into black |
+| Photos | Black and white, strong contrast, deep blacks, a little haze |
+| Main button | Still one small white pill for each page |
+| Movement | Each part fades in once when it comes on screen: opacity only, no sliding, about 600 ms. In the back office, tables and forms appear at once |
+| Less motion | Particles stand still and nothing fades. Without JavaScript, everything is visible |
+| Particles | One canvas for the whole site, behind the content, hidden from screen readers and from clicks. Fewer on a phone, stopped when the tab is hidden |
+| Contrast | Still at least 4.5 to 1. The panel of the mockup is too light for white text: make it darker until the text passes |
+
+### The new look, exact values
+
+Step 2.8, 31 December 2026. They are in `frontend/src/styles`, mostly in `tokens.css`. They replace the old values of the same name further down.
+
+**Colours and panel**
+
+| Name | Value | Use |
+|---|---|---|
+| `--glass` | White at 24% | The grey of a panel. Flat: no border, no shine |
+| `--glass-filter` | `blur(18px) brightness(0.25)` | Softens and darkens what is behind a panel |
+| `--on-glass` | `#f5f5f5` | Text on a panel. Titles are white |
+| `--solid` | `#2a2a2a` | Windows, messages, and panels when there is no blur |
+| `--photo` | `grayscale(1) brightness(0.8) contrast(1.5)` | Every photo |
+| `--radius`, `--radius-s` | 16 px, 10 px | Panels; photos and fields |
+
+Black, white, `--muted`, `--line`, `--control-line` and `--field` stay as they were. `--glass-line`, `--glass-tint` and `--glass-dark` are gone.
+
+Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and an example text in a field 4.54 to 1. If one value changes, calculate again.
+
+**Sizes**
+
+| Name | Value | Use |
+|---|---|---|
+| `--t-hero` | 32 to 56 px (3.3vw), weight 700 | Name of the club |
+| `--t-title` | 24 to 36 px (2.8vw), weight 600 | Title of a page, a part or a panel |
+| `--t-sub` | 17 to 20 px (1.4vw), weight 600 | Small titles, the night |
+| `--t-lead` | 16 to 18 px (1.2vw) | Slogan, introductions |
+| `--t-body` | 15 px | Text, buttons, links |
+| `--t-small` | 13 px | Labels, help |
+| `--control` | 40 px, and 44 px on a phone or a touch screen | Height of a button or a link |
+| Form field | 44 px high, 16 px text | |
+| `--section` | 72 to 144 px (10vw) | Above and below a part |
+| `--max` | 1120 px | Width of the content |
+| Panel, inside | 24 px, 32 px from 800 px | `glass-box` |
+
+**Header:** 64 px high, on the page itself. Logo 96 px on the left, the pages in the middle, language and session on the right. Behind it, black at 96% that disappears over the last 40 px, 32 px below the header.
+
+**Falling particles:** `components/Snow.jsx`, once for the whole site, in `App.jsx`. One for each 6000 square pixels, 220 at most: about 50 on a phone. Nine of ten are sharp (radius 0.5 to 1.3 px, 8 to 20 px per second), one of ten is out of focus (3 to 6 px, 16 to 30 px per second). 30 pictures per second at most. A page must not have a black background of its own, or it hides them.
+
+**Parts that fade in:** `components/FadeIn.jsx`. Put it in place of the element: `<FadeIn as="section" className="...">`. It starts when 15% of the part is on screen, lasts 600 ms, and happens once. Not for one part taller than six screens.
+
+**Front page**
+- First screen: name, slogan and night in the middle, 24% of the height empty below them. The photo takes the lower 56% of the screen, 62% from 800 px, and a mask makes it disappear into the black at the top and at the bottom.
+- Night panel: 960 px at most. One row from 1000 px, two rows from 800 px, one column on a phone. Below 375 px the two actions go on two lines when they do not fit. A very long name goes to the next line. "See all nights" is a word beside Reserve, and an outlined button when nothing can be reserved.
+- "Planning your own night?": the photo also comes out of the black and goes back into it. Panel of 440 px.
+- Rows of the questions: 56 px high.
+
+**Measured** on the real page, in both languages, with a night, empty, loading and error, at every scroll position: the lowest contrast is 7.63 to 1.
+
+**Nights** (step 2.9, `styles/nights.css`)
+- Cards of 300 px at least: one column on a phone, three on a desktop, 16 px between them, 24 px from 800 px.
+- Card: photo 4:3 that disappears into the panel over its last 35%, then date, name, artist and place, three lines of text at most, price and button. 24 px inside.
+- One night alone, from 800 px: one wide panel, 360 px high at least, the photo on the left (55%) and the text beside it.
+- Without a photo: the logo, whole, without the fade.
+- Empty, loading and error: one panel of 960 px at most, like the front page.
+- Lowest contrast: 9.81 to 1.
+
+**Reserve a night** (step 2.10, second half of `styles/nights.css`)
+- From 960 px, two equal panels, 24 px apart: the night on the left, the form on the right. Below that, one column, 16 px apart, the form first.
+- Panel of the night: photo 4:3 that disappears into the panel over its last 35%, then the text, 24 px inside, 32 px from 800 px. Without a photo: the logo, whole.
+- Other photos: two on a line. A last one alone takes the whole line, 8:3.
+- Titles inside the panels: `--t-sub`. The white button is a small pill from 800 px, and takes the full width on a phone.
+- Loading, not found, error, sold out, not on sale and over: the same panel as on the Nights page.
+- A link inside the sentence of a tick box stays on one line on a phone, and its touch area is 45 px high (`forms.css`, for every form).
+- Lowest contrast: 9.81 to 1.
+
+**Reservation saved** (step 2.11, `styles/ticket.css`)
+- One ticket in two halves that touch: the reference, then the details. From 960 px they are side by side and equal, below that one under the other. 24 px inside, 32 px from 800 px.
+- Between them, a dashed line and two round holes of 12 px. The holes are cut out of the panels with a mask, so the particles show through.
+- Reference: 56 px at most, weight 700, 12.5% of the width of its half. It is the largest text of the page, and the widest possible reference stays on one line from 320 px. The panel of a saved artist request has the same one.
+- No reservation in this window: the same panel as on the Nights page.
+- Lowest contrast: 9.81 to 1.
+
+**Book an artist** (step 2.12, `styles/artists.css`)
+- Cover photo: half of the screen high, 440 px at most. It comes out of the black and goes back into it. From 800 px its left edge fades too. The title starts 48 px above the end of the photo, where it is almost gone, however long the text is.
+- Cards: the same as on the Nights page, with a photo 4:5. One artist alone: the same wide panel as one night. The description is shown whole, because an artist has no page of their own.
+- Request panel: beside the cards from 960 px, above them below that. It stays on screen and scrolls inside when it is longer than the screen. It does not fade in: its title takes the focus.
+- Titles inside panels: `--t-sub`. A title that takes the focus has an outline with corners of 4 px.
+- One artist alone beside the open panel: photo 4:3.
+- "Your requests": one panel for each request, 300 px wide at least.
+- Form of the artist profile: 960 px at most. Its button is outlined while a request is open, so one button is white.
+- Artist application: short fields two by two from 560 px.
+- Lowest contrast: 9.66 to 1.
+
+**Login and Register** (steps 2.13 and 2.14, `styles/auth.css`)
+- The photo fills the screen. It comes out of the black over its first 25% and goes back into it over its last 25%, like "Planning your own night?".
+- One panel of 440 px at most: on the right for Login, on the left for Register (class `auth-left`), the whole width on a phone.
+- Title: `--t-sub`, 8 px above its sentence. The white button is a small pill from 800 px, and takes the full width on a phone.
+- The link under the form has a touch area of 45 px on a phone.
+- Register, account created: a message and "Sign in" as the white button take the place of the form.
+- Lowest contrast: 5.43 to 1 for Login, over the lights of the stage on a phone. 5.04 to 1 for Register, over the light beams.
+
+**Account** (step 2.15, `styles/account.css`)
+- Panels 16 px apart, in two equal columns from 960 px, 24 px apart. A very long name goes to the next line and never makes a panel wider.
+- Titles of the panels: `--t-sub`, 8 px above their sentence.
+- "Save" and "Change the password": small pills from 800 px, the full width on a phone.
+- "Save" is the white button. It is outlined while the artist application is open: there, "Send my application" is white.
+- `/unauthorized`: title, sentence and one white button, without a panel.
+- Lowest contrast: 9.81 to 1.
+
+**Privacy policy** (step 2.16, `styles/policy.css`)
+- One panel of 820 px at most, on the right from 960 px. The list of the parts is on the left and stays in place. Below 960 px it is above the panel.
+- Titles of the parts: `--t-sub`, 8 px above their text. 32 px between two parts.
+- A part opens 112 px from the top of the screen: 80 px for every page (`base.css`) and 32 px here.
+- The panel does not fade in: on a small phone it is more than seven screens high. Only the title does.
+- "Open Instagram" stays outlined: it is a way to ask a question, not the main action of the page. The page has no white button.
+- Lowest contrast: 9.81 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
@@ -197,7 +327,7 @@ Step 2.5, 30 December 2026. Everything above stays true. These parts are new, in
 |---|---|---|
 | Every page | `pages.css` | Title, short introduction, then the content. Empty, loading and error states: one sentence between two lines (`notice`), with a button when there is something to do |
 | Nights, one night | `nights.css` | One link on each card. The page of a night has its photos in a grid, no carousel, beside the form |
-| Reservation saved | `ticket.css` | One glass ticket. The reference is the largest text and stays on one line |
+| Reservation saved | `ticket.css` | One ticket in two halves. The reference is the largest text and stays on one line |
 | Artists | `artists.css` | Photo at the top that fades into black. The request form opens beside the portraits, and above them on a phone |
 | Login, register | `auth.css` | Full photo, one glass panel of 520 px at most: on the right for login, on the left for register |
 | Account | `account.css` | Panels in two columns from 960 px |

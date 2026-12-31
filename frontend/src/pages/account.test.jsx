@@ -10,7 +10,10 @@ test("a customer sends an artist application, without a phone, and sees it under
   answers["post /artist-applications"] = APPLICATION;
   open("/privacy-account");
 
+  const save = await screen.findByRole("button", { name: "Save" });
+  expect(save).toHaveClass("button-main");
   await userEvent.click(await screen.findByRole("button", { name: "Apply" }));
+  expect(save).not.toHaveClass("button-main");
   await userEvent.click(screen.getByRole("button", { name: "Send my application" }));
   expect(await screen.findByText("Enter your stage name")).toBeInTheDocument();
   expect(screen.getByText("Accept the rules to continue")).toBeInTheDocument();
@@ -25,6 +28,7 @@ test("a customer sends an artist application, without a phone, and sees it under
   await userEvent.click(screen.getByRole("button", { name: "Send my application" }));
 
   expect(await screen.findByText("Your application is being reviewed.")).toBeInTheDocument();
+  expect(save).toHaveClass("button-main");
   expect(sent("post /artist-applications")).toEqual([{
     stageName: "DJ Test",
     genre: "Techno",

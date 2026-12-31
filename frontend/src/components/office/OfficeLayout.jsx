@@ -58,7 +58,7 @@ export default function OfficeLayout() {
         <Logo />
         {links}
       </aside>
-      <header className="site-header office-bar glass">
+      <header className="site-header office-bar">
         <Logo />
         <button type="button" className="text-link" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>
           {t("common.menu")}

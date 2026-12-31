@@ -1,9 +1,4 @@
-/* A saved reservation: a ticket with a very large reference. */
-.ticket {
-  position: relative;
-  overflow: hidden;
-}
-
+/* A saved reservation: a ticket in two halves, with a large reference. */
 .ticket-main,
 .ticket-facts {
   padding: var(--space-5);
@@ -11,87 +6,80 @@
 
 .ticket-main {
   display: grid;
+  align-content: center;
   gap: var(--space-5);
+  border-radius: var(--radius) var(--radius) 0 0;
+  --cut:
+    radial-gradient(circle at 0 100%, transparent 12px, #000 12.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 12px, #000 12.5px) right / 51% 100% no-repeat;
 }
 
 .ticket-facts {
-  position: relative;
   border-top: 1px dashed var(--control-line);
+  border-radius: 0 0 var(--radius) var(--radius);
+  --cut:
+    radial-gradient(circle at 0 0, transparent 12px, #000 12.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, transparent 12px, #000 12.5px) right / 51% 100% no-repeat;
 }
 
 .ticket-facts > div:first-child {
   border-top: 0;
 }
 
-/* The two notches, on the line where a ticket is torn. */
-.ticket-facts::before,
-.ticket-facts::after {
-  content: "";
-  position: absolute;
-  top: -14px;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--glass-line);
-  border-radius: 50%;
-  background: var(--black);
-}
-
-.ticket-facts::before {
-  left: -14px;
-}
-
-.ticket-facts::after {
-  right: -14px;
+/* Two round holes where a ticket is torn: they are cut out, so the page shows through. */
+.ticket > * {
+  min-width: 0;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
 }
 
 .saved {
   container-type: inline-size;
   display: grid;
   justify-items: start;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .saved-reference {
   color: var(--white);
-  font-size: min(18cqi, 8.5rem);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
+  font-size: min(12.5cqi, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.saved > .button {
+  margin-top: var(--space-3);
 }
 
 @media (min-width: 800px) {
   .ticket-main,
   .ticket-facts {
-    padding: var(--space-7);
+    padding: var(--space-6);
   }
 }
 
 /* Wide enough: the ticket lies flat, and is torn from top to bottom. */
-@media (min-width: 1100px) {
+@media (min-width: 960px) {
   .ticket {
     display: grid;
-    grid-template-columns: 1fr 440px;
+    grid-template-columns: 1fr 1fr;
   }
 
   .ticket-main {
-    align-content: center;
+    border-radius: var(--radius) 0 0 var(--radius);
+    --cut:
+      radial-gradient(circle at 100% 0, transparent 12px, #000 12.5px) top / 100% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 12px, #000 12.5px) bottom / 100% 51% no-repeat;
   }
 
   .ticket-facts {
-    padding: var(--space-6);
     border-top: 0;
     border-left: 1px dashed var(--control-line);
-  }
-
-  .ticket-facts::before,
-  .ticket-facts::after {
-    left: -14px;
-    right: auto;
-  }
-
-  .ticket-facts::after {
-    top: auto;
-    bottom: -14px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    --cut:
+      radial-gradient(circle at 0 0, transparent 12px, #000 12.5px) top / 100% 51% no-repeat,
+      radial-gradient(circle at 0 100%, transparent 12px, #000 12.5px) bottom / 100% 51% no-repeat;
   }
 }

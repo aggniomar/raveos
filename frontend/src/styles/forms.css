@@ -21,12 +21,13 @@
 
 .form-field :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   width: 100%;
-  min-height: 48px;
-  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
+  padding: 10px var(--space-4);
   border: 1px solid var(--control-line);
   border-radius: var(--radius-s);
   background-color: var(--field);
   color: var(--white);
+  /* A smaller text makes a phone zoom in. */
   font: 400 1rem/1.4 Inter, "Segoe UI", system-ui, sans-serif;
   transition: border-color var(--fade);
 }
@@ -179,6 +180,15 @@
 
   .choice input::before {
     display: none;
+  }
+}
+
+/* A link in the sentence is one block, high enough for a finger. The lines stay close. */
+@media (pointer: coarse), (max-width: 799px) {
+  .choice a {
+    display: inline-block;
+    margin-block: -11px;
+    padding-block: 11px;
   }
 }
 

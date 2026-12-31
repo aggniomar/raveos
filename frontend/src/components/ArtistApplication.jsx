@@ -5,6 +5,7 @@ import { useLanguage } from "../context/LanguageContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { listMyArtistApplications, submitArtistApplication } from "../services/artistApplicationService.js";
 import { me } from "../services/authService.js";
+import FadeIn from "./FadeIn.jsx";
 import { Choice, Field } from "./Field.jsx";
 
 const RULES = [
@@ -15,14 +16,13 @@ const RULES = [
   "artistProfile.rule5",
 ];
 
-/** A customer applies to become an artist, then follows the answer here. */
-export default function ArtistApplication() {
+/** A customer applies to become an artist, then follows the answer here. The page knows when the form is open. */
+export default function ArtistApplication({ writing, onWriting }) {
   const { token, updateSession } = useAuth();
   const { t, serverError } = useLanguage();
   const toast = useToast();
   const [state, setState] = useState("loading");
   const [latest, setLatest] = useState(null);
-  const [writing, setWriting] = useState(false);
 
   const load = useCallback(() => listMyArtistApplications()
     .then((applications) => {
@@ -53,13 +53,13 @@ export default function ArtistApplication() {
   }
 
   async function sent() {
-    setWriting(false);
+    onWriting(false);
     toast.success(t("artistProfile.sent"));
     await load();
   }
 
   return (
-    <section className="account-panel glass glass-box">
+    <FadeIn as="section" className="account-panel application glass glass-box">
       <h2>{t("account.artistTitle")}</h2>
       {state === "loading" && <p role="status">{t("common.loading")}</p>}
       {state === "error" && (
@@ -79,13 +79,13 @@ export default function ArtistApplication() {
         <>
           <p>{t(latest?.status === "DECLINED" ? "artistProfile.declined" : "account.artistText")}</p>
           {latest?.status === "DECLINED" && latest.managerMessage && <p>{latest.managerMessage}</p>}
-          <button className="button" type="button" onClick={() => setWriting(true)}>{t("account.artistAction")}</button>
+          <button className="button" type="button" onClick={() => onWriting(true)}>{t("account.artistAction")}</button>
         </>
       )}
       {state === "ready" && latest?.status !== "PENDING" && writing && (
-        <ApplicationForm onSent={sent} onCancel={() => setWriting(false)} />
+        <ApplicationForm onSent={sent} onCancel={() => onWriting(false)} />
       )}
-    </section>
+    </FadeIn>
   );
 }
 
@@ -113,38 +113,42 @@ function ApplicationForm({ onSent, onCancel }) {
       <h3 ref={heading} tabIndex={-1}>{t("artistProfile.rulesTitle")}</h3>
       <ol className="rules">{RULES.map((rule) => <li key={rule}>{t(rule)}</li>)}</ol>
       <form className="form" noValidate onSubmit={handleSubmit(send)}>
-        <Field
-          id="application-name"
-          label={t("artistProfile.stageName")}
-          maxLength={80}
-          error={errors.stageName && t("artistProfile.stageNameError")}
-          {...register("stageName", { validate: (value) => value.trim().length >= 2 })}
-        />
-        <Field
-          id="application-genre"
-          label={t("artistProfile.genre")}
-          placeholder={t("artistProfile.genreExample")}
-          maxLength={60}
-          error={errors.genre && t("artistProfile.genreError")}
-          {...register("genre", { validate: (value) => value.trim() !== "" })}
-        />
-        <Field
-          id="application-phone"
-          label={t("artistProfile.phone")}
-          type="tel"
-          autoComplete="tel"
-          maxLength={30}
-          {...register("phone")}
-        />
-        <Field
-          id="application-price"
-          label={t("artistProfile.price")}
-          type="number"
-          min="0"
-          step="0.01"
-          error={errors.bookingPrice && t("artistProfile.priceError")}
-          {...register("bookingPrice", { required: true, min: 0 })}
-        />
+        <div className="form-row">
+          <Field
+            id="application-name"
+            label={t("artistProfile.stageName")}
+            maxLength={80}
+            error={errors.stageName && t("artistProfile.stageNameError")}
+            {...register("stageName", { validate: (value) => value.trim().length >= 2 })}
+          />
+          <Field
+            id="application-genre"
+            label={t("artistProfile.genre")}
+            placeholder={t("artistProfile.genreExample")}
+            maxLength={60}
+            error={errors.genre && t("artistProfile.genreError")}
+            {...register("genre", { validate: (value) => value.trim() !== "" })}
+          />
+        </div>
+        <div className="form-row">
+          <Field
+            id="application-phone"
+            label={t("artistProfile.phone")}
+            type="tel"
+            autoComplete="tel"
+            maxLength={30}
+            {...register("phone")}
+          />
+          <Field
+            id="application-price"
+            label={t("artistProfile.price")}
+            type="number"
+            min="0"
+            step="0.01"
+            error={errors.bookingPrice && t("artistProfile.priceError")}
+            {...register("bookingPrice", { required: true, min: 0 })}
+          />
+        </div>
         <Field
           id="application-description"
           as="textarea"

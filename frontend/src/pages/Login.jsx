@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { Field } from "../components/Field.jsx";
+import FadeIn from "../components/FadeIn.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { landingPath } from "../routes/access.js";
@@ -30,7 +31,7 @@ export default function Login() {
   }
 
   return (
-    <section className="auth">
+    <FadeIn as="section" className="auth">
       <img
         className="auth-photo"
         src="/club/about-photo-3.webp"
@@ -59,12 +60,12 @@ export default function Login() {
             {...register("password", { required: true })}
           />
           {problem && <p className="form-message" role="alert">{problem}</p>}
-          <button className="button button-main button-wide" type="submit" disabled={isSubmitting}>
+          <button className="button button-main" type="submit" disabled={isSubmitting}>
             {t(isSubmitting ? "login.submitting" : "login.submit")}
           </button>
         </form>
         <p className="auth-other">{t("login.noAccount")} <Link to="/register">{t("login.createAccount")}</Link></p>
       </div>
-    </section>
+    </FadeIn>
   );
 }

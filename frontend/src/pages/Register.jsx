@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { Choice, Field } from "../components/Field.jsx";
+import FadeIn from "../components/FadeIn.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { register as registerRequest } from "../services/authService.js";
@@ -32,7 +33,7 @@ export default function Register() {
   const [beforeLink, afterLink] = t("register.acceptPrivacy").split("{link}");
 
   return (
-    <section className="auth auth-left">
+    <FadeIn as="section" className="auth auth-left">
       <img
         className="auth-photo"
         src="/club/gallery-1.webp"
@@ -46,7 +47,7 @@ export default function Register() {
         {created ? (
           <>
             <p className="form-message" role="status">{t("register.done")}</p>
-            <Link className="button button-main button-wide" to="/login">{t("register.signIn")}</Link>
+            <Link className="button button-main" to="/login">{t("register.signIn")}</Link>
           </>
         ) : (
           <form className="form" noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -84,13 +85,13 @@ export default function Register() {
             </Choice>
             <Choice id="marketing" {...register("marketingConsent")}>{t("register.marketing")}</Choice>
             {problem && <p className="form-message" role="alert">{problem}</p>}
-            <button className="button button-main button-wide" type="submit" disabled={isSubmitting}>
+            <button className="button button-main" type="submit" disabled={isSubmitting}>
               {t(isSubmitting ? "register.submitting" : "register.submit")}
             </button>
           </form>
         )}
         {!created && <p className="auth-other">{t("register.haveAccount")} <Link to="/login">{t("register.signIn")}</Link></p>}
       </div>
-    </section>
+    </FadeIn>
   );
 }

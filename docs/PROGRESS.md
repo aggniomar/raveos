@@ -344,3 +344,159 @@ Add only. Never delete an older entry.
 - Nothing is left running: the backend, the frontend and the local database container are stopped.
 - This entry is on the branch `docs/part-2-closed`. It can be merged with the first pull request of Part 3: start that branch from this one.
 - Next: Part 3, step 3.1. It waits for Omar.
+
+## 2026-12-31 12:18 | New look, first examples
+- Omar wants to change the look: smaller sizes, clearer and lighter glass, grey particles falling like snow on black, more contrast, parts that fade in on scroll.
+- Five mockups for this are in `D:\RAVE LIVE\mockups\new-style`, outside Git: two front pages (A and B), front page on a phone, nights, reservation.
+- The site and `DESIGN.md` are not changed. Next: Omar chooses a direction.
+
+## 2026-12-31 12:36 | New look, second example
+- Omar prefers front page B, without a border around the top bar and with less shiny glass.
+- Corrected mockup: `D:\RAVE LIVE\mockups\new-style\B2-home-soft-panel.png`. It waits for his confirmation. The site is not changed.
+
+## 2026-12-31 12:42 | New look, confirmed and planned
+- Omar confirmed the mockup `B2-home-soft-panel.png` for the whole site, one page per chat.
+- Rules: `DESIGN.md`, "The new look". Order: `STEPS.md`, steps 2.8 to 2.29, before Part 3.
+- Branch for the public pages: `feat/new-look`, started from `main`. The code of the site is not changed yet.
+- Next: step 2.8, shared look and front page. It stops for Omar's approval.
+
+## 2026-12-31 12:52 | Step 2.8, shared new look and front page
+- The new look is in the real site, on `feat/new-look`: smaller sizes, flat grey panels without border, header without a box, grey particles that fall behind every page, parts that fade in once.
+- The front page is rebuilt like the mockup `B2-home-soft-panel.png`, with the club's own crowd photo. Every text, link and state is kept. "See all nights" is now a word beside Reserve instead of a second button.
+- New components: `Snow.jsx` and `FadeIn.jsx`. Exact values: `DESIGN.md`, "The new look, exact values".
+- Checked in Chrome from 360 to 1920 px, in English and French: a night, sold out, empty, loading, error, long names, phone menu, keyboard, less motion. Lowest text contrast: 7.63 to 1. The 20 other pages open with the new values: nothing wider than the screen, lowest contrast 5.35 to 1.
+- The other pages are not restyled yet: some titles in the back office are still large.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass, 5 of them new. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The night on them is a sample.
+- Next: **STOP**. Omar looks at the screenshots. After his yes: step 2.9, Nights.
+
+## 2026-12-31 13:07 | Step 2.8 approved
+- Omar approved the front page: it is the model for every other page.
+- Steps 2.9 to 2.29 go on without waiting, one page per chat.
+- Next: step 2.9, Nights (`/join-party`), on `feat/new-look`.
+
+## 2026-12-31 13:12 | Step 2.9, Nights in the new look
+- `/join-party` has the new look: flat grey cards, photos that disappear into the panel, parts that fade in once. One night alone gets one wide panel. Every text, link and state is kept, and only the first Reserve is white.
+- Empty, loading and error are now panels, like on the front page. Values: `DESIGN.md`, "Nights".
+- Files: `Nights.jsx` and `nights.css`. The page of one night uses other rules of `nights.css`, which did not change.
+- Checked in Chrome from 360 to 1920 px, in English and French: one, two and five nights, sold out, not on sale, long names, no photo, empty, loading, error, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen. `/reserve/:id` still opens correctly.
+- To look at in step 2.10: on a phone in French, the link to the privacy policy in the form is 42 px high, on two lines.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The nights on them are samples.
+- Next: step 2.10, Reserve a night (`/reserve/:eventId`), on `feat/new-look`.
+
+## 2026-12-31 13:18 | Step 2.10, Reserve a night in the new look
+- `/reserve/:eventId` has the new look: from 960 px the night is on the left and the form on the right. On a phone the form comes first. Every text, link, check and state is kept. Prices, seats and the sending of the form are not changed.
+- Loading, not found, error, sold out, not on sale and over are now panels. A cancelled night is "not found", as before. Values: `DESIGN.md`, "Reserve a night".
+- Corrected: on a phone in French, the link to the privacy policy was 42 px high on two lines. It is now on one line, 45 px high. The rule is in `forms.css`, so the artist forms have it too.
+- Files: `Reserve.jsx`, `nights.css`, `forms.css`.
+- Checked in Chrome from 360 to 1920 px, in English and French: every state above, form errors, summary, going back to change, sending, sending refused, a double click (one request), long names, no photo, two and four photos, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen.
+- The sending was checked with sample answers: no reservation was saved. Not tested: a real reservation in the browser, Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The nights on them are samples.
+- Next: step 2.11, Reservation saved (`/reservation`), on `feat/new-look`.
+
+## 2026-12-31 13:22 | Step 2.11, Reservation saved in the new look
+- `/reservation` has the new look: one flat grey ticket in two halves, the reference and the details, side by side from 960 px. The two round holes are really cut out: before, they were painted black over the particles. Every text, link and state is kept.
+- The reference is smaller (56 px at most, before 136 px) but is still the largest text. Without a reservation, the page shows a panel like on Nights. Values: `DESIGN.md`, "Reservation saved".
+- Files: `ReservationSaved.jsx` and `ticket.css`. The saved request on `/book-artist` uses the same reference: checked too.
+- Checked in Chrome from 320 to 1920 px, in English and French: with and without a WhatsApp link, WhatsApp blocked, with and without an end time, no reservation, long names, a long reference, the widest possible reference, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen.
+- One real reservation was made in the browser on the local database, from `/reserve/:eventId` to `/reservation`: 2 tickets, right total, seats taken, reference shown. This also closes the open point of step 2.10. The test records were removed, and the database is the same as before.
+- Not tested: a real WhatsApp message (the club has no number yet), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The reservations on them are samples.
+- Next: step 2.12, Book an artist (`/book-artist`), on `feat/new-look`.
+
+## 2026-12-31 13:37 | Step 2.12, Book an artist in the new look
+- `/book-artist` has the new look: the cover photo comes out of the black and goes back into it, the artists have flat grey cards like the nights, and the request opens in a panel beside them. "Your requests" is now one panel for each request. Every text, link, check and state is kept.
+- The artist profile and the artist application have the new look too. The application is on `/privacy-account`: only its form changed, the page itself is step 2.15.
+- Corrected: an artist who opened a request saw two white buttons, now one. On a very small phone the title was on a bright part of the photo (3.21 to 1), now it is on black. Values: `DESIGN.md`, "Book an artist".
+- Files: `BookArtist.jsx`, `ArtistProfileForm.jsx`, `ArtistApplication.jsx`, `artists.css`, and the rule for one night alone in `nights.css`, checked again on the Nights page.
+- Checked in Chrome from 320 to 1920 px, in English and French: visitor, customer, artist with and without a profile, loading, error, empty, one, three and eight artists, no photo, long names, panel open and closed, form errors, sending, refused, saved with and without WhatsApp, requests in every status, the application in every state, less motion, keyboard. Lowest text contrast: 9.66 to 1. Nothing is wider than the screen.
+- One real test on the local database, in the browser: an application was sent and approved, the artist published a profile, and a customer requested that artist. The test records were removed, and the database is the same as before.
+- Not tested: a photo really uploaded in the new look, a real WhatsApp message (the club has no number yet), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The artists on them are samples.
+- Next: step 2.13, Login (`/login`), on `feat/new-look`.
+
+## 2026-12-31 13:42 | Step 2.13, Login in the new look
+- `/login` has the new look: the photo comes out of the black and goes back into it, the particles show, and the panel is smaller, with a small title and a small white button. Every text, link, check, message and redirection is kept: the sign-in code is not changed. Values: `DESIGN.md`, "Login".
+- Files: `Login.jsx` and `auth.css`. The new rules only apply with the class `auth-soft`, so `/register` looks the same as before: checked on phone and desktop.
+- Checked in Chrome from 320 to 1920 px, in English and French: empty, field errors, wrong password, server error, too many attempts, sending, a very long email, less motion, keyboard. Lowest text contrast: 5.43 to 1. Nothing is wider than the screen.
+- Redirections, with sample answers: each of the five roles lands on its page, a visitor goes back to the page they came from, a page that is not allowed leads to the front page, and someone already signed in does not see the form.
+- One real sign-in on the local database, in the browser: a wrong password was refused, then the right one opened the account page the visitor had asked for. The test records were removed, and the database is the same as before.
+- Not tested: too many real attempts (sample answer only), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.14, Register (`/register`), on `feat/new-look`.
+
+## 2026-12-31 13:47 | Step 2.14, Register in the new look
+- `/register` has the same look as `/login`: the photo comes out of the black and goes back into it, the panel is 440 px wide (before 520 px), the title is small and the white button is a small pill. Every text, link, check, tick box and message is kept: the sign-up code is not changed.
+- The class `auth-soft` is gone: its values are now the normal ones of `auth.css`. `/login` has exactly the same positions, sizes and fonts as before, measured on six screen sizes in both languages. Values: `DESIGN.md`, "Login and Register".
+- Files: `Register.jsx`, `Login.jsx` (one class name) and `auth.css`.
+- Checked in Chrome from 320 to 1920 px, in English and French: empty, field errors, privacy policy not ticked, email already used, server error, too many attempts, sending, account created, a very long name and email, less motion, keyboard. Someone already signed in does not see the form: each of the five roles lands on its page. Lowest text contrast: 5.04 to 1. Nothing is wider than the screen.
+- One real sign-up on the local database, in the browser: the account was created with the customer role, the privacy date saved and no marketing consent, then it signed in. The same email a second time was refused. The test records were removed, and the database is the same as before.
+- Not tested: too many real attempts (sample answer only), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.15, Account (`/privacy-account`, and `/unauthorized`), on `feat/new-look`.
+
+## 2026-12-31 13:54 | Step 2.15, Account in the new look
+- `/privacy-account` and `/unauthorized` have the new look: small panel titles, smaller buttons, and each panel fades in. Every text, link, check and message is kept: the code that saves, changes the password, exports and asks for deletion is not changed.
+- Corrected: with the artist application open, the page had two white buttons. "Save" is now outlined until the form is sent or closed. A test checks it.
+- Corrected: a very long artist name pushed the panels past the edge of a phone, and made the columns unequal on a desktop. It now goes to the next line. Values: `DESIGN.md`, "Account".
+- Files: `PrivacyAccount.jsx`, `Unauthorized.jsx`, `ChangePasswordForm.jsx`, `ArtistApplication.jsx`, `account.css`, `account.test.jsx`.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: customer, artist, administrator; profile, password, export and deletion with their errors, waiting and success; the confirmation window; the application in every state; very long texts, less motion, keyboard. A visitor goes to `/login`. Lowest text contrast: 9.81 to 1. Nothing goes past the edge of the screen.
+- One real test on the local database, in the browser, with an invented account: name and news choice saved, wrong password refused, password changed (the old one no longer signs in), data exported without any password in it, deletion asked then cancelled. The test records were removed, and the database is the same as before.
+- Not tested: an administrator really deleting an account, an artist application really sent (tested in step 2.12), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.16, Privacy policy (`/privacy`), on `feat/new-look`, then the first pull request.
+
+## 2026-12-31 14:02 | Step 2.16, Privacy policy in the new look, end of the public pages
+- `/privacy` has the new look: small titles, less space between the parts, and the panel lines up with the header and the footer. No word, date or link is changed. Values: `DESIGN.md`, "Privacy policy".
+- Corrected: an address that names one part, like `/privacy#rights`, stayed at the top of the page. It now opens at that part. A new test checks it. From the list, a part now stops closer to the header.
+- All the public pages were compared together, on phone and desktop, in English and French: titles, places, panels, space and buttons are the same, and no page has more than one white button.
+- Corrected in that comparison: on the front page, "Voir toutes les soirées" was cut on a 320 px phone, and a very long name of a night went past the panel. On Reserve, a very long place went past the edge of a 320 px phone. On other screens and with normal names, the front page has the same sizes as before.
+- Files: `PrivacyPolicy.jsx`, `policy.css`, `front-page.css`, `pages.css`, `AppRoutes.test.jsx`.
+- Checked in Chrome from 320 to 1920 px, in English and French: every link of the list, addresses with a part, very long names, less motion, keyboard. Lowest text contrast on `/privacy`: 9.81 to 1. Nothing goes past the edge of the screen. The database is the same as before.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Pull request, the first of two: [New look for the public pages](https://github.com/aggniomar/raveos/compare/main...feat/new-look?quick_pull=1&title=New%20look%20for%20the%20public%20pages&body=Steps%202.8%20to%202.16.%20Every%20public%20page%20has%20the%20new%20look%3A%20black%20with%20fine%20grey%20particles%20that%20fall%20like%20snow%2C%20flat%20grey%20panels%2C%20small%20titles%2C%20small%20buttons%2C%20and%20parts%20that%20fade%20in%20once.%20Only%20the%20look%20changes%3A%20every%20text%2C%20rule%20and%20function%20stays.%20The%20back%20office%20pages%20come%20in%20a%20second%20pull%20request.%20They%20already%20use%20the%20new%20shared%20colours%2C%20sizes%20and%20panels.%0A%0A%2A%2APage%20by%20page%2A%2A%0A-%20Front%20page%3A%20small%20name%20and%20slogan%2C%20the%20next%20night%20in%20one%20flat%20panel%2C%20the%20crowd%20photo%20rising%20from%20the%20bottom.%0A-%20Nights%3A%20smaller%20cards%2C%20and%20one%20wide%20panel%20when%20there%20is%20only%20one%20night.%0A-%20Reserve%20a%20night%3A%20the%20night%20and%20the%20form%20in%20two%20equal%20panels.%0A-%20Reservation%20saved%3A%20one%20ticket%20in%20two%20halves%2C%20with%20a%20smaller%20reference.%0A-%20Book%20an%20artist%3A%20cards%20like%20the%20nights%2C%20the%20request%20beside%20them%2C%20one%20panel%20for%20each%20past%20request.%0A-%20Login%20and%20Register%3A%20a%20full%20photo%20with%20one%20small%20panel.%0A-%20Account%3A%20small%20panels%20in%20two%20columns.%0A-%20Privacy%20policy%3A%20one%20panel%2C%20with%20the%20list%20of%20its%20parts%20beside%20it.%20No%20word%20is%20changed.%0A%0A%2A%2ACorrected%20on%20the%20way%2A%2A%0A-%20Book%20an%20artist%3A%20an%20artist%20who%20opened%20a%20request%20saw%20two%20white%20buttons.%20Now%20there%20is%20one.%0A-%20Account%3A%20the%20same%20with%20the%20artist%20application%20open.%0A-%20Account%3A%20a%20very%20long%20artist%20name%20pushed%20the%20panels%20past%20the%20edge%20of%20a%20phone.%0A-%20Front%20page%3A%20on%20the%20smallest%20phones%2C%20%22See%20all%20nights%22%20was%20cut%20in%20French.%20A%20very%20long%20name%20of%20a%20night%20went%20past%20the%20panel.%0A-%20Reserve%20a%20night%3A%20a%20very%20long%20place%20went%20past%20the%20edge%20of%20a%20phone.%0A-%20Privacy%20policy%3A%20an%20address%20that%20names%20one%20part%2C%20like%20%2Fprivacy%23rights%2C%20now%20opens%20at%20that%20part.%0A%0A%2A%2AChecked%2A%2A%0A-%20Chrome%20from%20320%20to%201920%20px%2C%20in%20English%20and%20French%3A%20normal%2C%20empty%2C%20loading%20and%20error%20states%2C%20very%20long%20texts%2C%20keyboard%2C%20reduced%20motion.%0A-%20Text%20contrast%20is%20at%20least%204.5%20to%201%20on%20every%20page.%0A-%20Real%20reservation%2C%20artist%20request%2C%20sign-up%2C%20sign-in%20and%20account%20changes%20on%20the%20local%20database.%20The%20test%20records%20were%20removed.%0A-%20160%20frontend%20tests%2C%20lint%20and%20build%20pass.%20The%20backend%20is%20not%20changed.%0A%0A%2A%2ANot%20tested%2A%2A%0A-%20Safari%2C%20Firefox%20and%20a%20real%20phone.%0A-%20A%20real%20WhatsApp%20message%3A%20the%20club%20has%20no%20number%20yet.%0A-%20A%20photo%20really%20uploaded%20in%20the%20new%20look.)
+- Its title: "New look for the public pages". Its text:
+
+  > Steps 2.8 to 2.16. Every public page has the new look: black with fine grey particles that fall like snow, flat grey panels, small titles, small buttons, and parts that fade in once. Only the look changes: every text, rule and function stays. The back office pages come in a second pull request. They already use the new shared colours, sizes and panels.
+  >
+  > **Page by page**
+  > - Front page: small name and slogan, the next night in one flat panel, the crowd photo rising from the bottom.
+  > - Nights: smaller cards, and one wide panel when there is only one night.
+  > - Reserve a night: the night and the form in two equal panels.
+  > - Reservation saved: one ticket in two halves, with a smaller reference.
+  > - Book an artist: cards like the nights, the request beside them, one panel for each past request.
+  > - Login and Register: a full photo with one small panel.
+  > - Account: small panels in two columns.
+  > - Privacy policy: one panel, with the list of its parts beside it. No word is changed.
+  >
+  > **Corrected on the way**
+  > - Book an artist: an artist who opened a request saw two white buttons. Now there is one.
+  > - Account: the same with the artist application open.
+  > - Account: a very long artist name pushed the panels past the edge of a phone.
+  > - Front page: on the smallest phones, "See all nights" was cut in French. A very long name of a night went past the panel.
+  > - Reserve a night: a very long place went past the edge of a phone.
+  > - Privacy policy: an address that names one part, like /privacy#rights, now opens at that part.
+  >
+  > **Checked**
+  > - Chrome from 320 to 1920 px, in English and French: normal, empty, loading and error states, very long texts, keyboard, reduced motion.
+  > - Text contrast is at least 4.5 to 1 on every page.
+  > - Real reservation, artist request, sign-up, sign-in and account changes on the local database. The test records were removed.
+  > - 160 frontend tests, lint and build pass. The backend is not changed.
+  >
+  > **Not tested**
+  > - Safari, Firefox and a real phone.
+  > - A real WhatsApp message: the club has no number yet.
+  > - A photo really uploaded in the new look.
+
+- Next: step 2.17, back office menu and dashboard (`/dashboard`), on the new branch `feat/new-look-office`, started from the end of `feat/new-look`.

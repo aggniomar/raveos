@@ -58,6 +58,7 @@ export default function NextNight() {
 
 function Night({ night }) {
   const { t, formatNight, fromPrice } = useLanguage();
+  const open = canReserve(night);
 
   return (
     <div className="night-state night-ready">
@@ -71,8 +72,8 @@ function Night({ night }) {
       </div>
       <p className="night-price">{night.soldOut ? t("nights.soldOut") : fromPrice(night)}</p>
       <div className="night-actions">
-        {canReserve(night) && <Link className="button button-main" to={`/reserve/${night.id}`}>{t("home.reserve")}</Link>}
-        <Link className="button" to="/join-party">{t("home.allNights")}</Link>
+        {open && <Link className="button button-main" to={`/reserve/${night.id}`}>{t("home.reserve")}</Link>}
+        <Link className={open ? "text-link" : "button"} to="/join-party">{t("home.allNights")}</Link>
       </div>
     </div>
   );

@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import FadeIn from "../components/FadeIn.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { INSTAGRAM } from "../data/club.js";
 
@@ -43,13 +46,19 @@ const PARTS = [
 
 export default function PrivacyPolicy() {
   const { t, formatDay } = useLanguage();
+  const { hash } = useLocation();
+
+  // The page loads after the browser has looked for the part named in the address.
+  useEffect(() => {
+    document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   return (
     <section className="page">
-      <header className="page-head">
+      <FadeIn as="header" className="page-head">
         <h1>{t("privacy.title")}</h1>
         <p className="lead">{t("privacy.intro")}</p>
-      </header>
+      </FadeIn>
       <div className="policy">
         <nav className="policy-contents" aria-label={t("privacy.contents")}>
           <ul>

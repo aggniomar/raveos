@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import FadeIn from "../components/FadeIn.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { isCustomerRole } from "../routes/access.js";
@@ -9,13 +10,13 @@ export default function Unauthorized() {
 
   return (
     <div className="page">
-      <header className="page-head">
+      <FadeIn as="header" className="page-head">
         <h1>{t("noAccess.title")}</h1>
         <p className="lead">{t("noAccess.text")}</p>
-      </header>
-      <Link className="button button-main" to={isCustomerRole(role) ? "/home" : "/dashboard"}>
-        {t("noAccess.back")}
-      </Link>
+        <Link className="button button-main" to={isCustomerRole(role) ? "/home" : "/dashboard"}>
+          {t("noAccess.back")}
+        </Link>
+      </FadeIn>
     </div>
   );
 }

@@ -19,8 +19,8 @@ function valuesOf(profile) {
   return Object.fromEntries(Object.entries(EMPTY).map(([name, empty]) => [name, profile?.[name] ?? empty]));
 }
 
-/** An artist publishes, changes or deletes the profile that visitors see. onProfile receives it each time, or null. */
-export default function ArtistProfileForm({ onProfile }) {
+/** An artist publishes, changes or deletes the profile that visitors see. onProfile receives it each time, or null. quiet leaves the white button to another form. */
+export default function ArtistProfileForm({ onProfile, quiet = false }) {
   const { t, serverError } = useLanguage();
   const toast = useToast();
   const [state, setState] = useState("loading");
@@ -84,11 +84,11 @@ export default function ArtistProfileForm({ onProfile }) {
   }
 
   if (state === "loading") {
-    return <p className="notice" role="status">{t("common.loading")}</p>;
+    return <div className="nights-state glass glass-box" role="status"><p>{t("common.loading")}</p></div>;
   }
   if (state === "error") {
     return (
-      <div className="notice" role="alert">
+      <div className="nights-state glass glass-box" role="alert">
         <p>{t("artistProfile.loadError")}</p>
         <button type="button" className="button" onClick={load}>{t("common.tryAgain")}</button>
       </div>
@@ -152,7 +152,7 @@ export default function ArtistProfileForm({ onProfile }) {
       />
       {error && <p className="form-message" role="alert">{error}</p>}
       <div className="actions">
-        <button className="button button-main" type="submit" disabled={busy}>
+        <button className={quiet ? "button" : "button button-main"} type="submit" disabled={busy}>
           {t(isSubmitting ? "artistProfile.saving" : profile ? "artistProfile.update" : "artistProfile.publish")}
         </button>
         {profile && (
