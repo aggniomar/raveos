@@ -563,3 +563,9 @@ Add only. Never delete an older entry.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Not tested: these eight pages were not opened in a browser. No screenshots, contrast, keyboard, phone or French check, and no real run.
 - Next: step 2.29. Look at every page, then the second pull request.
+
+## 2026-12-31 18:43 | Step 2.29, the new look is closed
+- Omar merged both pull requests into `main`: number 33 (public pages), then number 34 (back office). Checked: `main` has every commit and the same files as `feat/new-look-office`.
+- Omar closed Part 2. The pages of 2.21 to 2.28 have no recorded browser check here (contrast, keyboard, phone, French): anything found later is a small fix.
+- This entry is on `feat/new-look-office`, after the merge. Start the next branch from it, so it goes along with the next pull request.
+- Next: Part 3, step 3.1 (host and cost). It waits for Omar.
