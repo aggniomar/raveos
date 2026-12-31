@@ -557,7 +557,7 @@ Add only. Never delete an older entry.
 
 ## 2026-12-31 17:15 | Steps 2.21 to 2.28, the last back office pages in the new look
 - Branch `feat/new-look-office`. The first pull request still waits for Omar.
-- Omar asked for all the remaining pages in one go, and does the checks in the browser himself later.
+- Omar asked for all the remaining pages in one go, and will do the checks in the browser later.
 - Calendar, equipment, artists, applications, artist bookings, users, activity and settings. Exact values in `DESIGN.md`. Most of these pages already had the shared parts of 2.17 to 2.20.
 - Changed: `styles/office.css`, and class names in `Settings.jsx`, `Bookings.jsx`, `ArtistRequests.jsx` and `Activity.jsx`. No function, text, role rule or link was touched. Three card styles that no page uses were removed from `cards.css`.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
