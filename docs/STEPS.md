@@ -292,7 +292,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.19 Tickets `[x]`
 - `/tickets`
 
-### 2.20 Events `[ ]`
+### 2.20 Events `[x]`
 - `/events`, with details and form
 
 ### 2.21 Calendar `[ ]`

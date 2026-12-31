@@ -64,7 +64,7 @@ export default function EventForm({ event, busy, error, onSave, onDelete, onClos
           <Field label={t("office.place")} maxLength={160} {...field("location", { required: true })} />
           <Field type="date" label={t("office.date")} {...field("date", { required: true })} />
         </div>
-        <div className="form-row">
+        <div className="form-row form-row-short">
           <Field type="time" label={t("officeEvents.start")} {...field("startTime", { required: true })} />
           <Field
             type="time"

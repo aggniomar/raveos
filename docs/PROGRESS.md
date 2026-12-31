@@ -541,3 +541,16 @@ Add only. Never delete an older entry.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.20, events (`/events`), on the same branch.
+
+## 2026-12-31 17:02 | Step 2.20, events in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- `/events`, with the windows view, new and edit: calmer and lower rows, and a shorter form on a phone. Exact values in `DESIGN.md`.
+- Changed: `styles/office.css`, and one class name in `EventForm.jsx`. No function, text, role rule or link was touched.
+- Corrected on the way: a very long place or equipment name went past the edge of its panel.
+- Smaller boxes for long texts and the place of "Remove the photo" are shared: the forms of artists, equipment and artist bookings have them too. These pages, users and calendar were opened on phone and desktop: nothing past the edge.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager and staff (staff only see "View", as before); every status; empty and full nights; loading, error, no night, nothing found; form with errors, refused and busy; equipment loading, failed, none, in repair and not free; the questions before cancelling and deleting; very long names and large numbers; keyboard; less motion. Touch areas of 44 px at least. Lowest text contrast: 7 to 1.
+- Real run on the local database: one night made, edited, viewed, cancelled and deleted. The test records were removed and the database is the same as before.
+- Not tested: Safari, Firefox, a real phone, sending a real photo.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.21, calendar (`/calendar`), on the same branch.

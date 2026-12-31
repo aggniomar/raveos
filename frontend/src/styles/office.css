@@ -820,11 +820,30 @@ body[data-density="comfortable"] .rows td {
   font-weight: 600;
 }
 
+.form-group section {
+  display: grid;
+  gap: var(--space-2);
+}
+
 .gear-pick {
   display: grid;
-  grid-template-columns: 1fr 96px;
+  grid-template-columns: minmax(0, 1fr) 80px;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
+}
+
+.gear-pick .choice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gear-pick .choice:only-child {
+  grid-column: 1 / -1;
+}
+
+.gear-pick .form-field select {
+  padding-inline: var(--space-3) var(--space-6);
+  background-position: right var(--space-3) center;
 }
 
 .gear-pick .choice:has(:disabled) {
@@ -845,10 +864,38 @@ body[data-density="comfortable"] .rows td {
   object-fit: cover;
 }
 
-@media (min-width: 560px) {
-  .form-row.form-row-3 {
-    grid-template-columns: repeat(3, 1fr);
+.photos .text-link {
+  margin-left: calc(var(--space-3) * -1);
+}
+
+.form-group > :is(.notice, .loading) {
+  padding: 0;
+  border: 0;
+}
+
+.form-row-short > .form-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.form-row-short > .form-field input {
+  padding-inline: var(--space-3);
+}
+
+/* Hours and prices are short: side by side on a phone too. */
+@media (min-width: 360px) {
+  .form-row.form-row-short {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .form-row.form-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+/* The window of the team is long: smaller boxes for long texts. They can be pulled larger. */
+.dialog .form-field textarea {
+  min-height: 96px;
 }
 
 /* Nights */
@@ -874,6 +921,11 @@ body[data-density="comfortable"] .rows td {
 
 .night-row h2 {
   font-size: var(--t-sub);
+  overflow-wrap: anywhere;
+}
+
+.night-row-text {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -908,22 +960,22 @@ body[data-density="comfortable"] .rows td {
 
 @media (min-width: 860px) {
   .night-row {
-    grid-template-columns: 160px minmax(0, 1fr) 300px;
+    grid-template-columns: 128px minmax(0, 1fr) 320px;
     align-items: center;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-1) var(--space-5);
   }
 
-  .night-row > img {
+  .night-row > img,
+  .night-row > .night-row-text {
     grid-row: 1 / span 2;
-    height: 120px;
   }
 
-  .night-row-seats {
+  .night-row-seats,
+  .night-row > .row-actions {
     grid-column: 3;
   }
 
   .night-row > .row-actions {
-    grid-column: 2 / -1;
     justify-self: end;
     margin-block: 0;
   }

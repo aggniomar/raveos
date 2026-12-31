@@ -163,6 +163,13 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - The question before cancelling breaks a very long name too.
 - Lowest contrast: 5.39 to 1.
 
+**Events** (step 2.20, `styles/office.css`)
+- Night in the list, from 860 px: photo of 128 x 96 px, name, date and place in the middle of the height, then 320 px with the status, the seats and the actions. About 128 px high. On a phone: photo of 96 px beside the text, the rest below.
+- Form: the hours (`form-row-short`) and the three prices are side by side from 360 px, also on a phone. Long texts start at 96 px high in every window, and can be pulled larger.
+- Equipment: the quantity is 80 px wide. 8 px between two items. Loading and error have no lines around them inside a form.
+- "Remove the photo" starts under the edge of the photo.
+- Lowest contrast: 7 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
