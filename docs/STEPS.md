@@ -286,7 +286,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.17 Back office menu and dashboard `[x]`
 - `/dashboard`, and the parts every back office page shares: menu, search, title, table, window
 
-### 2.18 Reservations and door `[ ]`
+### 2.18 Reservations and door `[x]`
 - `/reservations`
 
 ### 2.19 Tickets `[ ]`

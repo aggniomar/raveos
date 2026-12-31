@@ -146,6 +146,16 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - Dashboard: panels 16 px apart, 16 px inside, 24 px from 860 px. Chart of the months 240 px high with bars of 40 px, lines of 4 px. No line above the first item of a short list. No white button: the quick actions are equal.
 - Lowest contrast: 5.39 to 1, in the phone menu over the white bars of the chart.
 
+**Reservations and door** (step 2.18, `styles/office.css`)
+- The door is used on a phone, in the dark, in a hurry. Admit and the number of people are the exception to the small sizes.
+- Large button (`button-large`), and the list "People coming in now": 64 px high on a phone and on a touch screen, text 20 px in the button and 24 px in the list, weight 600. With a mouse, from 860 px: 48 px high, 16 px text.
+- Number of tickets, and how many are inside (`door-count`): 20 px, weight 600, on the card and in the window.
+- Reference: 24 px, weight 600, on one line.
+- Admit is white on every reservation that can enter. This is the exception to "one white button": the finger must find it at once, and the list opens on the reservations to confirm, where no button is white. Confirm is outlined.
+- Cancel is 12 px below the large button.
+- Card: 16 px inside, 24 px from 860 px. From there, the buttons are on the right in 180 px, in the middle of the height. Cards 16 px apart.
+- Lowest contrast: 7 to 1 on the page, in the menu, and 13.17 to 1 in the window.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

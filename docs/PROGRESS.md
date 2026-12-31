@@ -517,3 +517,16 @@ Add only. Never delete an older entry.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.18, reservations and door (`/reservations`), on the same branch `feat/new-look-office`.
+
+## 2026-12-31 15:20 | Step 2.18, reservations and door in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- `/reservations` and the window "Admit": smaller reference and calmer cards, but Admit, the list of people and the number of people stay large for a phone in the dark. Exact values in `DESIGN.md`.
+- Changed: `styles/office.css`, and four class names in `Reservations.jsx`. No function, text, role rule or link was touched.
+- Decided: Admit stays white on every reservation that can enter. Confirm is outlined.
+- Corrected on the way: a very long name of a night went past the edge of the window "Admit". On a finished reservation, an empty line under the text is gone.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager and staff; every status; nobody, a part and everyone inside; one and many people; loading, error, nothing waiting, nothing found, several pages; a refusal, a busy button, the question before cancelling; very long names and large amounts; keyboard; less motion. Nothing past the edge, touch areas of 44 px at least. Lowest text contrast: 7 to 1.
+- Real run on the local database: two reservations made, one confirmed and admitted in two parts (1, then 2), one cancelled. The seat count of the night was right. The test records were removed and the database is the same as before.
+- Not tested: Safari, Firefox, a real phone, a touch tablet wider than 860 px.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.19, tickets (`/tickets`), on the same branch `feat/new-look-office`.
