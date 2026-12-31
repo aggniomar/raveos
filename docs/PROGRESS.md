@@ -338,3 +338,9 @@ Add only. Never delete an older entry.
 - The local database was put back as it was before the test. Screenshots: `D:\RAVE LIVE\mockups\full-path-test`, outside Git.
 - Pull request, the only one to merge: [Full path test, with seven small fixes](https://github.com/aggniomar/raveos/compare/main...fix/full-path-test?quick_pull=1&title=Full%20path%20test%2C%20with%20seven%20small%20fixes&body=Step%202.7%3A%20the%20whole%20site%20was%20tested%20in%20Chrome%20with%20the%20real%20server%20and%20the%20local%20database%2C%20for%20every%20role%2C%20on%20phone%20and%20desktop%2C%20in%20English%20and%20French.%0A%0AFixed%3A%0A-%20Searching%20a%20night%20by%20its%20place%20now%20finds%20it.%0A-%20An%20artist%20without%20a%20published%20profile%20is%20told%20to%20publish%20one%2C%20instead%20of%20an%20error.%0A-%20%22My%20artist%20profile%22%20opens%20at%20the%20profile%20form.%0A-%20%22Less%20movement%22%20also%20counts%20on%20the%20public%20pages%20after%20a%20reload.%0A-%20The%20activity%20list%20says%20%22The%20site%22%20for%20a%20sign-up%2C%20not%20%22SYSTEM%22.%0A-%20The%20dashboard%20no%20longer%20says%20%22no%20revenue%20yet%22%20when%20there%20is%20some%20in%20later%20months.%0A-%20A%20technical%20warning%20on%20the%20front%20page%20is%20gone.%0A%0ATests%3A%20289%20backend%20and%20154%20frontend%20tests%20pass.)
 - Next: Part 3, step 3.1. It waits for Omar.
+
+## 2026-12-31 01:04 | Part 2 closed
+- Omar merged `fix/full-path-test` (pull request 31). Checked: `main` is at `b1ee242` and holds every branch of Part 2.
+- Nothing is left running: the backend, the frontend and the local database container are stopped.
+- This entry is on the branch `docs/part-2-closed`. It can be merged with the first pull request of Part 3: start that branch from this one.
+- Next: Part 3, step 3.1. It waits for Omar.
