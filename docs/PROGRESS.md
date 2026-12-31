@@ -500,3 +500,20 @@ Add only. Never delete an older entry.
   > - A photo really uploaded in the new look.
 
 - Next: step 2.17, back office menu and dashboard (`/dashboard`), on the new branch `feat/new-look-office`, started from the end of `feat/new-look`.
+
+## 2026-12-31 14:12 | Step 2.17, back office menu and dashboard in the new look
+- Branch `feat/new-look-office`, started from the end of `feat/new-look`. The first pull request still waits for Omar.
+- Shared parts: menu, search, page title, figures, table, status, window, and the loading, error and empty states. Smaller sizes, flat panels. A table now lies on one panel. Exact values in `DESIGN.md`.
+- Dashboard: smaller numbers and charts, thinner lines. Nothing fades in.
+- Only `styles/office.css` changed. No component, text, role rule, link or CSV export was touched.
+- Corrected on the way: a very long name of a night or an artist pushed the short lists and the search results past their panel, and made a phone zoom out. On a touch screen from 1100 px, the lines of the menu now have their 44 px: the old rule was never used.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager, staff and artist; normal, empty, loading and error; very long names and very large numbers; search closed, open, loading, error, empty and with results; phone menu with Escape; keyboard; less motion. Staff see no revenue, no users, no activity page and two quick actions, as before.
+- Every other back office page opened on phone and desktop, with its first window, and at 860, 1100 and 1280 px in French: nothing past the edge with normal names. Lowest text contrast: 5.39 to 1. The database is the same as before.
+- Seen, not changed:
+  - Artist bookings: a name of more than 100 letters without a space makes the table wider than the screen. It was so before: step 2.25.
+  - Search with Ctrl K: the focus lands on "Close" and not in the field, so the first letters typed are lost. It was so before, and it is a function, not the look.
+  - Dashboard at 320 px: amounts above one billion DH touch the title of the chart.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.18, reservations and door (`/reservations`), on the same branch `feat/new-look-office`.

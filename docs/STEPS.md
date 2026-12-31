@@ -283,7 +283,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 - `/privacy`
 - Then the first pull request: the public pages.
 
-### 2.17 Back office menu and dashboard `[ ]`
+### 2.17 Back office menu and dashboard `[x]`
 - `/dashboard`, and the parts every back office page shares: menu, search, title, table, window
 
 ### 2.18 Reservations and door `[ ]`

@@ -133,6 +133,19 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - "Open Instagram" stays outlined: it is a way to ask a question, not the main action of the page. The page has no white button.
 - Lowest contrast: 9.81 to 1.
 
+**Back office, shared parts and dashboard** (step 2.17, `styles/office.css`)
+- Nothing fades in here, on any page: the team needs the numbers, the lists and the forms at once.
+- Page: 1120 px at most, like the public pages. Title `--t-title`, its sentence 8 px below, then 24 px. Every smaller title is `--t-sub`.
+- Menu from 1100 px: a flat panel of 240 px. Lines of 36 px, 44 px on a touch screen, 12 px between the groups, so it fits on a screen 768 px high. The page that is open has white at 14%. The search looks like a field.
+- Below 1100 px: the logo and "Menu" directly on the page, like the public header. In the window, lines have the height `--control`.
+- Figures: label 13 px, number 20 to 28 px (2vw), weight 600, help 13 px. 16 px inside.
+- Table: one flat panel around the whole list, 8 px and 24 px inside. Under 860 px, 16 px inside, and each row is a block.
+- Loading, error and nothing to show: one flat panel, 24 px inside.
+- Status: 13 px, 2 px and 10 px inside.
+- Window: title `--t-sub`, on the same line as "Close". A very long name goes to the next line.
+- Dashboard: panels 16 px apart, 16 px inside, 24 px from 860 px. Chart of the months 240 px high with bars of 40 px, lines of 4 px. No line above the first item of a short list. No white button: the quick actions are equal.
+- Lowest contrast: 5.39 to 1, in the phone menu over the white bars of the chart.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
@@ -341,8 +354,8 @@ Step 2.6, 30 December 2026. The same black, glass, white and Inter. These parts 
 | Part | Class | What to know |
 |---|---|---|
 | Page | `office-page`, `office-head` | One title, and one white button at most |
-| Menu | `office-side` | Glass, 240 px wide from 1100 px. Below that, a bar and a window with rows of 48 px |
-| Figures | `figures` | Label, number in `--t-sub` or larger, one line of help |
+| Menu | `office-side` | 240 px wide from 1100 px. Below that, a bar and a window. Sizes: "The new look" |
+| Figures | `figures` | Label, number, one line of help. Sizes: "The new look" |
 | Table | `rows` | Under 860 px each row becomes a block, with the name of each value on the left. Actions are underlined words |
 | Status | `status`, `status-strong` | Outlined. White only when someone must do something |
 | Window | `dialog` | `--solid`, 640 px at most. Closed with Escape, Close, or a click beside it |
