@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Part 2 is done (steps 2.1 to 2.7). Next step: 3.1, which waits for Omar.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Part 2 is done (steps 2.1 to 2.7). On 31 December 2026 Omar asked for a new look: steps 2.8 to 2.29, before Part 3. Next step: the first one of these that is not ticked.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -243,6 +243,85 @@ Branch `fix/full-path-test`. Result: last entry of `PROGRESS.md`
 - Full path tested in a browser at phone and desktop sizes. Approved in advance if every check passes. Give Omar the result and the list of pull requests to merge. Part 3 waits for him.
 
 ---
+
+### New look, one page per chat (steps 2.8 to 2.29)
+
+Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". Only the look changes: every function, text and rule of the site stays.
+
+- One page per chat, in this order. All steps are commits on the same branch, `feat/new-look`, so `main` never has two looks at once.
+- Two pull requests only: one after 2.16 (public pages), one after 2.29 (back office). For the second one, continue on `feat/new-look-office`, started from the end of the first.
+- Each page: phone and desktop, English and French, empty, loading and error states, keyboard, contrast of 4.5 to 1, tests and lint pass. Screenshots go in `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+
+### 2.8 Shared look and front page `[ ]` **STOP**
+- Shared parts in `frontend/src/styles` and `frontend/src/components`: values, panel, buttons, header without a box, falling particles, parts that fade in.
+- The front page, `/home`.
+- Write the final values in `DESIGN.md`.
+- **STOP:** Omar looks at the screenshots and approves before 2.9, because every other page copies this one.
+
+### 2.9 Nights `[ ]`
+- `/join-party`
+
+### 2.10 Reserve a night `[ ]`
+- `/reserve/:eventId`
+
+### 2.11 Reservation saved `[ ]`
+- `/reservation`
+
+### 2.12 Book an artist `[ ]`
+- `/book-artist`, with the artist application and profile forms
+
+### 2.13 Login `[ ]`
+- `/login`
+
+### 2.14 Register `[ ]`
+- `/register`
+
+### 2.15 Account `[ ]`
+- `/privacy-account`, and `/unauthorized`
+
+### 2.16 Privacy policy `[ ]`
+- `/privacy`
+- Then the first pull request: the public pages.
+
+### 2.17 Back office menu and dashboard `[ ]`
+- `/dashboard`, and the parts every back office page shares: menu, search, title, table, window
+
+### 2.18 Reservations and door `[ ]`
+- `/reservations`
+
+### 2.19 Tickets `[ ]`
+- `/tickets`
+
+### 2.20 Events `[ ]`
+- `/events`, with details and form
+
+### 2.21 Calendar `[ ]`
+- `/calendar`
+
+### 2.22 Equipment `[ ]`
+- `/equipment`
+
+### 2.23 Artists `[ ]`
+- `/artists`
+
+### 2.24 Artist applications `[ ]`
+- `/artist-applications`
+
+### 2.25 Artist bookings `[ ]`
+- `/bookings`, for the team and for an artist
+
+### 2.26 Users `[ ]`
+- `/users`
+
+### 2.27 Activity `[ ]`
+- `/activity`
+
+### 2.28 Settings `[ ]`
+- `/settings`
+
+### 2.29 Close the new look `[ ]`
+- Every page once more, from 360 to 1440 px, in both languages: same sizes, same panels, nothing left of the old look. Remove unused styles.
+- Then the second pull request: the back office. Part 3 waits for Omar.
 
 ## PART 3. Deployment
 

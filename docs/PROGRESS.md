@@ -344,3 +344,18 @@ Add only. Never delete an older entry.
 - Nothing is left running: the backend, the frontend and the local database container are stopped.
 - This entry is on the branch `docs/part-2-closed`. It can be merged with the first pull request of Part 3: start that branch from this one.
 - Next: Part 3, step 3.1. It waits for Omar.
+
+## 2026-12-31 12:18 | New look, first examples
+- Omar wants to change the look: smaller sizes, clearer and lighter glass, grey particles falling like snow on black, more contrast, parts that fade in on scroll.
+- Five mockups for this are in `D:\RAVE LIVE\mockups\new-style`, outside Git: two front pages (A and B), front page on a phone, nights, reservation.
+- The site and `DESIGN.md` are not changed. Next: Omar chooses a direction.
+
+## 2026-12-31 12:36 | New look, second example
+- Omar prefers front page B, without a border around the top bar and with less shiny glass.
+- Corrected mockup: `D:\RAVE LIVE\mockups\new-style\B2-home-soft-panel.png`. It waits for his confirmation. The site is not changed.
+
+## 2026-12-31 12:42 | New look, confirmed and planned
+- Omar confirmed the mockup `B2-home-soft-panel.png` for the whole site, one page per chat.
+- Rules: `DESIGN.md`, "The new look". Order: `STEPS.md`, steps 2.8 to 2.29, before Part 3.
+- Branch for the public pages: `feat/new-look`, started from `main`. The code of the site is not changed yet.
+- Next: step 2.8, shared look and front page. It stops for Omar's approval.

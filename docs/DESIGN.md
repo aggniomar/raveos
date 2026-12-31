@@ -3,6 +3,30 @@
 Omar approved this style on 30 December 2026: "We're keeping it that way." It applies to every page of Part 2.
 The 22 mockups are in `D:\RAVE LIVE\mockups` (outside Git). Start with `overview-public.jpg` and `overview-back-office.jpg`.
 
+## The new look (31 December 2026)
+
+Omar confirmed this look on 31 December 2026, for the whole site. **This part wins over everything below where they differ.** What it does not mention stays as it is below.
+Mockup to follow: `D:\RAVE LIVE\mockups\new-style\B2-home-soft-panel.png`. `nights.png`, `reserve.png` and `home-phone.png` in the same folder give the layout only: their shiny glass edges were refused.
+
+What Omar said: the old sizes were far too large, the grey boxes too heavy, the bar at the top must have no border, and the first new examples were "too glassy".
+
+| Part | Rule |
+|---|---|
+| Background | Black, `#050505`, with fine grey particles that fall slowly like snow. Different sizes, a few larger and out of focus. Discreet: they never make a text harder to read |
+| Panels | Flat, lighter grey, see-through, soft blur of what is behind. No bright edge, no reflection, no bevel, no outline. Corners about 16 px |
+| Header | No box, no border, no line: small words directly on the page. A soft black fade behind them keeps them readable when the page moves under them |
+| Sizes | Everything smaller, with more empty space. Starting values: name of the club 32 to 56 px, title of a part 24 to 36 px, small titles 17 to 20 px, text 15 px, labels 13 px, buttons 40 px high |
+| Smallest sizes | On a phone, touch areas stay 44 px and the text in a form field stays 16 px |
+| First screen | Small centred name and slogan, one flat panel with the next night in one row, the club's own crowd photo rising from the bottom into black |
+| Photos | Black and white, strong contrast, deep blacks, a little haze |
+| Main button | Still one small white pill for each page |
+| Movement | Each part fades in once when it comes on screen: opacity only, no sliding, about 600 ms. In the back office, tables and forms appear at once |
+| Less motion | Particles stand still and nothing fades. Without JavaScript, everything is visible |
+| Particles | One canvas for the whole site, behind the content, hidden from screen readers and from clicks. Fewer on a phone, stopped when the tab is hidden |
+| Contrast | Still at least 4.5 to 1. The panel of the mockup is too light for white text: make it darker until the text passes |
+
+The exact values are written here at the end of step 2.8.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
