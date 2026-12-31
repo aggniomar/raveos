@@ -554,3 +554,12 @@ Add only. Never delete an older entry.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.21, calendar (`/calendar`), on the same branch.
+
+## 2026-12-31 17:15 | Steps 2.21 to 2.28, the last back office pages in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- Omar asked for all the remaining pages in one go, and does the checks in the browser himself later.
+- Calendar, equipment, artists, applications, artist bookings, users, activity and settings. Exact values in `DESIGN.md`. Most of these pages already had the shared parts of 2.17 to 2.20.
+- Changed: `styles/office.css`, and class names in `Settings.jsx`, `Bookings.jsx`, `ArtistRequests.jsx` and `Activity.jsx`. No function, text, role rule or link was touched. Three card styles that no page uses were removed from `cards.css`.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Not tested: these eight pages were not opened in a browser. No screenshots, contrast, keyboard, phone or French check, and no real run.
+- Next: step 2.29. Look at every page, then the second pull request.

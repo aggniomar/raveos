@@ -170,6 +170,16 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - "Remove the photo" starts under the edge of the photo.
 - Lowest contrast: 7 to 1.
 
+**Calendar, equipment, artists, applications, artist bookings, users, activity and settings** (steps 2.21 to 2.28, `styles/office.css`)
+- Calendar: one flat panel. From 860 px, days at least 96 px high with thin lines between them, and today has a white outline with round corners. A night is 28 px high with a mouse, `--control` on a touch screen. Below 860 px it is a list of the days, and there is no empty panel in a month without a night.
+- Equipment and applications: photo of 56 px, lines 12 px apart, 16 px inside. On a phone, the status and the button of an application are under the name.
+- Artists: cards of 220 px at least, photo of 96 px beside the text on a phone.
+- Photo in a window: 48% of the height of the screen at most.
+- Artist bookings and activity: the columns of the artist, the event and the person (`row-long`) break a very long name.
+- Settings: two equal columns from 960 px, the display on the left, the language and the account on the right.
+- Users and activity: only shared parts.
+- Contrast not measured yet on these pages.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

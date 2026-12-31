@@ -984,8 +984,26 @@ body[data-density="comfortable"] .rows td {
 /* Calendar. On a phone it is a list of the days that have a night. */
 .calendar {
   width: 100%;
-  border-collapse: collapse;
+  padding: 0 var(--space-4);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  color: var(--on-glass);
   table-layout: fixed;
+}
+
+/* No line above the first day, and no empty panel under "no night this month". */
+.calendar tbody {
+  overflow: hidden;
+}
+
+@media (max-width: 859px) {
+  .notice + .calendar {
+    display: none;
+  }
 }
 
 .calendar thead {
@@ -1007,8 +1025,9 @@ body[data-density="comfortable"] .rows td {
 }
 
 .calendar .has-nights {
-  padding-block: var(--space-4);
+  padding-block: var(--space-3);
   border-top: 1px solid var(--line);
+  margin-top: -1px;
 }
 
 .calendar time {
@@ -1028,9 +1047,9 @@ body[data-density="comfortable"] .rows td {
 .calendar-night {
   display: block;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control);
   margin-top: var(--space-2);
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--control-line);
   border-radius: var(--radius-s);
   background: none;
@@ -1056,6 +1075,10 @@ body[data-density="comfortable"] .rows td {
 }
 
 @media (min-width: 860px) {
+  .calendar {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+
   .calendar thead {
     position: static;
     display: table-header-group;
@@ -1071,7 +1094,7 @@ body[data-density="comfortable"] .rows td {
   }
 
   .calendar th {
-    padding: var(--space-3);
+    padding: var(--space-2);
     color: var(--muted);
     font-size: var(--t-small);
     font-weight: 400;
@@ -1081,10 +1104,19 @@ body[data-density="comfortable"] .rows td {
   .calendar td,
   .calendar .has-nights {
     display: table-cell;
-    height: 112px;
+    height: 96px;
     padding: var(--space-2);
-    border: 1px solid var(--line);
+    border: 0 solid var(--line);
+    border-width: 1px 0 0 1px;
     vertical-align: top;
+  }
+
+  .calendar td:first-child {
+    border-left-width: 0;
+  }
+
+  .calendar-night {
+    padding: var(--space-1) var(--space-2);
   }
 
   .calendar time {
@@ -1098,6 +1130,7 @@ body[data-density="comfortable"] .rows td {
 
   .calendar [aria-current] {
     box-shadow: inset 0 0 0 2px var(--white);
+    border-radius: var(--radius-s);
   }
 
   .calendar [aria-current] time {
@@ -1106,14 +1139,20 @@ body[data-density="comfortable"] .rows td {
   }
 }
 
+@media (min-width: 860px) and (pointer: fine) {
+  .calendar-night {
+    min-height: 28px;
+  }
+}
+
 /* Artists: smaller cards than on the public page, because the team looks for one of many. */
 .cards.office-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: var(--space-4);
 }
 
 .office-cards .photo-card-text {
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
 }
 
 .office-cards .status {
@@ -1129,7 +1168,7 @@ body[data-density="comfortable"] .rows td {
 @media (max-width: 559px) {
   .office-cards .photo-card {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
   }
 
   .office-cards .photo-card > img {
@@ -1142,20 +1181,20 @@ body[data-density="comfortable"] .rows td {
 /* People to answer */
 .people-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .person-row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-4);
   padding: var(--space-4);
 }
 
 .person-row > img {
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -1167,21 +1206,27 @@ body[data-density="comfortable"] .rows td {
 
 .person-row > .status {
   justify-self: start;
+  grid-column: 2;
 }
 
 .person-row > .button {
-  justify-self: end;
+  justify-self: start;
+  grid-column: 2;
 }
 
 @media (min-width: 640px) {
   .person-row {
-    grid-template-columns: 72px minmax(0, 1fr) auto auto;
+    grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  }
+
+  .person-row > :is(.status, .button) {
+    grid-column: auto;
   }
 }
 
 .photo-full {
   width: 100%;
-  max-height: 60dvh;
+  max-height: 48dvh;
   margin-bottom: var(--space-5);
   border-radius: var(--radius-s);
   object-fit: contain;
@@ -1194,20 +1239,20 @@ body[data-density="comfortable"] .rows td {
 /* Equipment: one wide line for each item. On a phone its parts go under each other. */
 .gear-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .gear-card {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-4);
   padding: var(--space-4);
 }
 
 .gear-photo {
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1261,7 +1306,7 @@ body[data-density="comfortable"] .rows td {
 
 @media (min-width: 860px) {
   .gear-card {
-    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.6fr) 104px;
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.6fr) 104px;
   }
 
   .gear-stock {
@@ -1289,6 +1334,18 @@ body[data-density="comfortable"] .rows td {
 }
 
 /* Settings */
+@media (min-width: 960px) {
+  .settings-panels {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .settings-panels > :first-child {
+    grid-row: 1 / span 2;
+  }
+}
+
 .panel.form {
   align-content: start;
 }

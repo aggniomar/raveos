@@ -295,31 +295,32 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.20 Events `[x]`
 - `/events`, with details and form
 
-### 2.21 Calendar `[ ]`
+### 2.21 Calendar `[x]`
 - `/calendar`
 
-### 2.22 Equipment `[ ]`
+### 2.22 Equipment `[x]`
 - `/equipment`
 
-### 2.23 Artists `[ ]`
+### 2.23 Artists `[x]`
 - `/artists`
 
-### 2.24 Artist applications `[ ]`
+### 2.24 Artist applications `[x]`
 - `/artist-applications`
 
-### 2.25 Artist bookings `[ ]`
+### 2.25 Artist bookings `[x]`
 - `/bookings`, for the team and for an artist
 
-### 2.26 Users `[ ]`
+### 2.26 Users `[x]`
 - `/users`
 
-### 2.27 Activity `[ ]`
+### 2.27 Activity `[x]`
 - `/activity`
 
-### 2.28 Settings `[ ]`
+### 2.28 Settings `[x]`
 - `/settings`
 
 ### 2.29 Close the new look `[ ]`
+- Steps 2.21 to 2.28 are built, but not yet looked at in a browser: that check is part of this step.
 - Every page once more, from 360 to 1440 px, in both languages: same sizes, same panels, nothing left of the old look. Remove unused styles.
 - Then the second pull request: the back office. Part 3 waits for Omar.
 
