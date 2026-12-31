@@ -386,3 +386,14 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The nights on them are samples.
 - Next: step 2.10, Reserve a night (`/reserve/:eventId`), on `feat/new-look`.
+
+## 2026-12-31 13:18 | Step 2.10, Reserve a night in the new look
+- `/reserve/:eventId` has the new look: from 960 px the night is on the left and the form on the right. On a phone the form comes first. Every text, link, check and state is kept. Prices, seats and the sending of the form are not changed.
+- Loading, not found, error, sold out, not on sale and over are now panels. A cancelled night is "not found", as before. Values: `DESIGN.md`, "Reserve a night".
+- Corrected: on a phone in French, the link to the privacy policy was 42 px high on two lines. It is now on one line, 45 px high. The rule is in `forms.css`, so the artist forms have it too.
+- Files: `Reserve.jsx`, `nights.css`, `forms.css`.
+- Checked in Chrome from 360 to 1920 px, in English and French: every state above, form errors, summary, going back to change, sending, sending refused, a double click (one request), long names, no photo, two and four photos, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen.
+- The sending was checked with sample answers: no reservation was saved. Not tested: a real reservation in the browser, Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The nights on them are samples.
+- Next: step 2.11, Reservation saved (`/reservation`), on `feat/new-look`.

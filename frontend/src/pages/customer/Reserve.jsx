@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
+import FadeIn from "../../components/FadeIn.jsx";
 import { Choice, Field } from "../../components/Field.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
@@ -44,7 +45,7 @@ export default function Reserve() {
       <section className="page">
         <header className="page-head"><h1>{t("reserve.title")}</h1></header>
         {problem ? (
-          <div className="notice" role="alert">
+          <div className="nights-state glass glass-box" role="alert">
             <p>{serverError(problem, t("reserve.loadError"))}</p>
             <div className="actions">
               {problem.response?.status !== 404 && (
@@ -53,7 +54,7 @@ export default function Reserve() {
               <Link className="button" to="/join-party">{t("reserve.seeNights")}</Link>
             </div>
           </div>
-        ) : <p className="notice" role="status">{t("reserve.loading")}</p>}
+        ) : <div className="nights-state glass glass-box" role="status"><p>{t("reserve.loading")}</p></div>}
       </section>
     );
   }
@@ -67,13 +68,13 @@ export default function Reserve() {
           <time dateTime={eventSlot(event).startsAt}>{formatNight(event)}</time>, {event.location}
         </p>
       </header>
-      <div className="split">
+      <div className="reserve">
         {closed ? (
           <>
-            <div className="glass glass-box closed">
+            <FadeIn className="nights-state glass glass-box">
               <h2>{t(closed)}</h2>
               <Link className="button" to="/join-party">{t("reserve.seeNights")}</Link>
-            </div>
+            </FadeIn>
             <NightPanel event={event} />
           </>
         ) : <Order event={event} />}
@@ -91,7 +92,7 @@ function NightPanel({ event, children }) {
   const [first, ...others] = eventPhotos(event);
 
   return (
-    <aside className="night-panel glass" aria-label={t("reserve.night")}>
+    <FadeIn as="aside" className="night-panel glass" aria-label={t("reserve.night")}>
       <img src={first} alt={t("photos.night", { name: event.name })} />
       <div className="night-panel-text">
         {event.description && <p className="own-lines">{event.description}</p>}
@@ -116,7 +117,7 @@ function NightPanel({ event, children }) {
           </div>
         )}
       </div>
-    </aside>
+    </FadeIn>
   );
 }
 
@@ -150,8 +151,10 @@ function Order({ event }) {
   return (
     <>
       {/* The summary stays in the page, hidden, so an order sent twice keeps its key. */}
-      <Summary event={event} order={order} tickets={tickets} total={total} onChange={() => setOrder(null)} />
-      {!order && <OrderForm event={event} types={types} form={form} onSubmit={showSummary} />}
+      <FadeIn className="order">
+        <Summary event={event} order={order} tickets={tickets} total={total} onChange={() => setOrder(null)} />
+        {!order && <OrderForm event={event} types={types} form={form} onSubmit={showSummary} />}
+      </FadeIn>
       <NightPanel event={event}>
         <div><dt>{t("reserve.tickets")}</dt><dd>{tickets}</dd></div>
         <div className="facts-total" aria-live="polite"><dt>{t("reserve.total")}</dt><dd>{total}</dd></div>
@@ -206,7 +209,7 @@ function OrderForm({ event, types, form, onSubmit }) {
         >
           {beforeLink}<Link to="/privacy" target="_blank">{t("reserve.privacyLink")}</Link>{afterLink}
         </Choice>
-        <button className="button button-main button-wide" type="submit">{t("reserve.toSummary")}</button>
+        <button className="button button-main" type="submit">{t("reserve.toSummary")}</button>
       </form>
     </div>
   );
@@ -279,7 +282,7 @@ function Summary({ event, order, tickets, total, onChange }) {
       </dl>
       <div className="form">
         {event.rules && (
-          <div>
+          <div className="night-rules">
             <h3>{t("nights.rules")}</h3>
             <p className="own-lines">{event.rules}</p>
           </div>

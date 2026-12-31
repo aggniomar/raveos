@@ -183,6 +183,15 @@
   }
 }
 
+/* A link in the sentence is one block, high enough for a finger. The lines stay close. */
+@media (pointer: coarse), (max-width: 799px) {
+  .choice a {
+    display: inline-block;
+    margin-block: -11px;
+    padding-block: 11px;
+  }
+}
+
 /* Two short fields side by side, when there is room. */
 .form-row {
   display: grid;

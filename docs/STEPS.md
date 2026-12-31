@@ -261,7 +261,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.9 Nights `[x]`
 - `/join-party`
 
-### 2.10 Reserve a night `[ ]`
+### 2.10 Reserve a night `[x]`
 - `/reserve/:eventId`
 
 ### 2.11 Reservation saved `[ ]`

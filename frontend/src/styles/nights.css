@@ -111,19 +111,42 @@
   }
 }
 
-/* The page of one night. */
+/* The page of one night: the photo on the left, the form on the right. On a phone, the form comes first. */
+.reserve {
+  display: grid;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.reserve > * {
+  min-width: 0;
+}
+
+.order h2 {
+  font-size: var(--t-sub);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
 .night-panel {
   overflow: hidden;
 }
 
 .night-panel > img {
   aspect-ratio: 4 / 3;
+  -webkit-mask-image: linear-gradient(#000 65%, transparent);
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+.site .night-panel > img[src="/logo-white.webp"] {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .night-panel-text {
   display: grid;
   gap: var(--space-5);
-  padding: var(--space-5);
+  padding: 0 var(--space-5) var(--space-5);
 }
 
 .night-photos {
@@ -137,18 +160,33 @@
   border-radius: var(--radius-s);
 }
 
+/* A last photo alone on its line takes the whole line. */
+.night-photos img:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  aspect-ratio: 8 / 3;
+}
+
 .night-rules p {
   margin-top: var(--space-2);
 }
 
-.closed {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-5);
-}
-
 @media (min-width: 800px) {
   .night-panel-text {
-    padding: var(--space-6) var(--space-7) var(--space-7);
+    padding: 0 var(--space-6) var(--space-6);
+  }
+
+  .order .form > .button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 960px) {
+  .reserve {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+
+  .night-panel {
+    order: -1;
   }
 }

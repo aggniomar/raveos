@@ -82,6 +82,15 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - Empty, loading and error: one panel of 960 px at most, like the front page.
 - Lowest contrast: 9.81 to 1.
 
+**Reserve a night** (step 2.10, second half of `styles/nights.css`)
+- From 960 px, two equal panels, 24 px apart: the night on the left, the form on the right. Below that, one column, 16 px apart, the form first.
+- Panel of the night: photo 4:3 that disappears into the panel over its last 35%, then the text, 24 px inside, 32 px from 800 px. Without a photo: the logo, whole.
+- Other photos: two on a line. A last one alone takes the whole line, 8:3.
+- Titles inside the panels: `--t-sub`. The white button is a small pill from 800 px, and takes the full width on a phone.
+- Loading, not found, error, sold out, not on sale and over: the same panel as on the Nights page.
+- A link inside the sentence of a tick box stays on one line on a phone, and its touch area is 45 px high (`forms.css`, for every form).
+- Lowest contrast: 9.81 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
