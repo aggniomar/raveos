@@ -107,7 +107,7 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - "Your requests": one panel for each request, 300 px wide at least.
 - Form of the artist profile: 960 px at most. Its button is outlined while a request is open, so one button is white.
 - Artist application: short fields two by two from 560 px.
-- Lowest contrast: 9.81 to 1.
+- Lowest contrast: 9.66 to 1.
 
 ## The style
 
