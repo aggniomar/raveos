@@ -158,6 +158,7 @@ Built in step 2.3.
 Built in step 2.4.
 
 - `FrontPage.jsx` is at `/home`. `/` sends staff to the dashboard and everyone else to `/home`.
+- `Snow.jsx` draws the falling particles behind every page, once, in `App.jsx`. `FadeIn.jsx` is a part of a page that fades in when it comes on screen.
 - `SiteHeader.jsx` (with the phone menu) and `SiteFooter.jsx` are for every public page. A page puts them inside `class="site"`, around its `<main id="main">`. Their styles are in `styles/header.css`.
 - `SiteLayout.jsx` puts that header and footer around every other public page, once: only the page inside changes. The front page has its own, because its header lies on the photo. `/privacy-account` and `/unauthorized` are inside it too, behind `ProtectedRoute`.
 - `/reserve/:eventId` is the page of one night: photos, facts and rules beside the form, then a summary before the reservation is sent. `ticketTypes.js` holds the rule for "can be reserved", used by the list, the front page and this page.

@@ -359,3 +359,14 @@ Add only. Never delete an older entry.
 - Rules: `DESIGN.md`, "The new look". Order: `STEPS.md`, steps 2.8 to 2.29, before Part 3.
 - Branch for the public pages: `feat/new-look`, started from `main`. The code of the site is not changed yet.
 - Next: step 2.8, shared look and front page. It stops for Omar's approval.
+
+## 2026-12-31 12:52 | Step 2.8, shared new look and front page
+- The new look is in the real site, on `feat/new-look`: smaller sizes, flat grey panels without border, header without a box, grey particles that fall behind every page, parts that fade in once.
+- The front page is rebuilt like the mockup `B2-home-soft-panel.png`, with the club's own crowd photo. Every text, link and state is kept. "See all nights" is now a word beside Reserve instead of a second button.
+- New components: `Snow.jsx` and `FadeIn.jsx`. Exact values: `DESIGN.md`, "The new look, exact values".
+- Checked in Chrome from 360 to 1920 px, in English and French: a night, sold out, empty, loading, error, long names, phone menu, keyboard, less motion. Lowest text contrast: 7.63 to 1. The 20 other pages open with the new values: nothing wider than the screen, lowest contrast 5.35 to 1.
+- The other pages are not restyled yet: some titles in the back office are still large.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass, 5 of them new. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The night on them is a sample.
+- Next: **STOP**. Omar looks at the screenshots. After his yes: step 2.9, Nights.

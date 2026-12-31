@@ -25,7 +25,54 @@ What Omar said: the old sizes were far too large, the grey boxes too heavy, the 
 | Particles | One canvas for the whole site, behind the content, hidden from screen readers and from clicks. Fewer on a phone, stopped when the tab is hidden |
 | Contrast | Still at least 4.5 to 1. The panel of the mockup is too light for white text: make it darker until the text passes |
 
-The exact values are written here at the end of step 2.8.
+### The new look, exact values
+
+Step 2.8, 31 December 2026. They are in `frontend/src/styles`, mostly in `tokens.css`. They replace the old values of the same name further down.
+
+**Colours and panel**
+
+| Name | Value | Use |
+|---|---|---|
+| `--glass` | White at 24% | The grey of a panel. Flat: no border, no shine |
+| `--glass-filter` | `blur(18px) brightness(0.25)` | Softens and darkens what is behind a panel |
+| `--on-glass` | `#f5f5f5` | Text on a panel. Titles are white |
+| `--solid` | `#2a2a2a` | Windows, messages, and panels when there is no blur |
+| `--photo` | `grayscale(1) brightness(0.8) contrast(1.5)` | Every photo |
+| `--radius`, `--radius-s` | 16 px, 10 px | Panels; photos and fields |
+
+Black, white, `--muted`, `--line`, `--control-line` and `--field` stay as they were. `--glass-line`, `--glass-tint` and `--glass-dark` are gone.
+
+Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and an example text in a field 4.54 to 1. If one value changes, calculate again.
+
+**Sizes**
+
+| Name | Value | Use |
+|---|---|---|
+| `--t-hero` | 32 to 56 px (3.3vw), weight 700 | Name of the club |
+| `--t-title` | 24 to 36 px (2.8vw), weight 600 | Title of a page, a part or a panel |
+| `--t-sub` | 17 to 20 px (1.4vw), weight 600 | Small titles, the night |
+| `--t-lead` | 16 to 18 px (1.2vw) | Slogan, introductions |
+| `--t-body` | 15 px | Text, buttons, links |
+| `--t-small` | 13 px | Labels, help |
+| `--control` | 40 px, and 44 px on a phone or a touch screen | Height of a button or a link |
+| Form field | 44 px high, 16 px text | |
+| `--section` | 72 to 144 px (10vw) | Above and below a part |
+| `--max` | 1120 px | Width of the content |
+| Panel, inside | 24 px, 32 px from 800 px | `glass-box` |
+
+**Header:** 64 px high, on the page itself. Logo 96 px on the left, the pages in the middle, language and session on the right. Behind it, black at 96% that disappears over the last 40 px, 32 px below the header.
+
+**Falling particles:** `components/Snow.jsx`, once for the whole site, in `App.jsx`. One for each 6000 square pixels, 220 at most: about 50 on a phone. Nine of ten are sharp (radius 0.5 to 1.3 px, 8 to 20 px per second), one of ten is out of focus (3 to 6 px, 16 to 30 px per second). 30 pictures per second at most. A page must not have a black background of its own, or it hides them.
+
+**Parts that fade in:** `components/FadeIn.jsx`. Put it in place of the element: `<FadeIn as="section" className="...">`. It starts when 15% of the part is on screen, lasts 600 ms, and happens once. Not for one part taller than six screens.
+
+**Front page**
+- First screen: name, slogan and night in the middle, 24% of the height empty below them. The photo takes the lower 56% of the screen, 62% from 800 px, and a mask makes it disappear into the black at the top and at the bottom.
+- Night panel: 960 px at most. One row from 1000 px, two rows from 800 px, one column on a phone. "See all nights" is a word beside Reserve, and an outlined button when nothing can be reserved.
+- "Planning your own night?": the photo also comes out of the black and goes back into it. Panel of 440 px.
+- Rows of the questions: 56 px high.
+
+**Measured** on the real page, in both languages, with a night, empty, loading and error, at every scroll position: the lowest contrast is 7.63 to 1.
 
 ## The style
 

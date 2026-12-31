@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import Snow from "./components/Snow.jsx";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import { applyPreferences, loadPreferences } from "./utils/uiPreferences.js";
 
@@ -18,5 +19,10 @@ export default function App() {
     }
   }, [pathname, hash, navigation]);
 
-  return <AppRoutes />;
+  return (
+    <>
+      <Snow />
+      <AppRoutes />
+    </>
+  );
 }

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext.jsx";
+import FadeIn from "../../components/FadeIn.jsx";
 import SiteHeader from "../../components/SiteHeader.jsx";
 import SiteFooter from "../../components/SiteFooter.jsx";
 import NextNight from "../../components/NextNight.jsx";
@@ -47,7 +48,7 @@ export default function FrontPage() {
     <div className="site">
       <SiteHeader />
       <main id="main">
-        <section className="hero">
+        <FadeIn as="section" className="hero">
           <img
             className="hero-photo"
             src="/club/about-photo-2.webp"
@@ -58,14 +59,13 @@ export default function FrontPage() {
             // eslint-disable-next-line react/no-unknown-property
             fetchpriority="high"
           />
-          <div className="hero-shade" />
           <div className="hero-content">
             <h1>{t("common.clubName")}</h1>
             <p className="hero-slogan">{t("home.slogan")}</p>
           </div>
           <NextNight />
-        </section>
-        <section className="section about">
+        </FadeIn>
+        <FadeIn as="section" className="section about">
           <div>
             <h2>{t("home.aboutTitle")}</h2>
             <p className="lead">{t("home.aboutText")}</p>
@@ -77,8 +77,8 @@ export default function FrontPage() {
             height="476"
             loading="lazy"
           />
-        </section>
-        <section className="section values">
+        </FadeIn>
+        <FadeIn as="section" className="section values">
           <h2>{t("home.valuesTitle")}</h2>
           <div className="values-list">
             {VALUES.map(([titleKey, textKey]) => (
@@ -88,8 +88,8 @@ export default function FrontPage() {
               </article>
             ))}
           </div>
-        </section>
-        <section className="section services">
+        </FadeIn>
+        <FadeIn as="section" className="section services">
           <div className="services-head">
             <h2>{t("home.servicesTitle")}</h2>
             <img
@@ -108,8 +108,8 @@ export default function FrontPage() {
               </li>
             ))}
           </ul>
-        </section>
-        <section className="book">
+        </FadeIn>
+        <FadeIn as="section" className="book">
           <img
             src="/club/hero-side1.webp"
             alt={t("photos.mixer")}
@@ -122,8 +122,8 @@ export default function FrontPage() {
             <p>{t("home.bookArtistText")}</p>
             <Link className="button" to="/book-artist">{t("home.bookArtistAction")}</Link>
           </div>
-        </section>
-        <section className="section team">
+        </FadeIn>
+        <FadeIn as="section" className="section team">
           <h2>{t("home.teamTitle")}</h2>
           <ul>
             {TEAM.map((member) => (
@@ -140,8 +140,8 @@ export default function FrontPage() {
               </li>
             ))}
           </ul>
-        </section>
-        <section className="section faq">
+        </FadeIn>
+        <FadeIn as="section" className="section faq">
           <h2>{t("home.faqTitle")}</h2>
           <div>
             {QUESTIONS.map(([questionKey, answerKey]) => (
@@ -151,7 +151,7 @@ export default function FrontPage() {
               </details>
             ))}
           </div>
-        </section>
+        </FadeIn>
       </main>
       <SiteFooter />
     </div>

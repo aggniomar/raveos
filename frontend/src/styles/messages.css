@@ -50,7 +50,7 @@
 .question {
   width: min(480px, 100vw - 2 * var(--gutter));
   padding: var(--space-5);
-  border-color: var(--glass-line);
+  border: 0;
   border-radius: var(--radius);
 }
 

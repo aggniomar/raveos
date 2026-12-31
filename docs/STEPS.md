@@ -252,7 +252,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 - Two pull requests only: one after 2.16 (public pages), one after 2.29 (back office). For the second one, continue on `feat/new-look-office`, started from the end of the first.
 - Each page: phone and desktop, English and French, empty, loading and error states, keyboard, contrast of 4.5 to 1, tests and lint pass. Screenshots go in `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 
-### 2.8 Shared look and front page `[ ]` **STOP**
+### 2.8 Shared look and front page `[x]` **STOP**
 - Shared parts in `frontend/src/styles` and `frontend/src/components`: values, panel, buttons, header without a box, falling particles, parts that fade in.
 - The front page, `/home`.
 - Write the final values in `DESIGN.md`.

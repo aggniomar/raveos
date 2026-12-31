@@ -51,10 +51,6 @@
   margin: 144px max(var(--gutter), calc((100% - var(--max)) / 2)) 0;
 }
 
-.notice h2 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;

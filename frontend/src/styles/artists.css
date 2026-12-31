@@ -55,7 +55,6 @@
 
 .page-part > h2 {
   margin-bottom: var(--space-6);
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
 }
 
 /* The artists, and the request beside them once one is chosen. */

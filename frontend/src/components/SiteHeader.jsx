@@ -22,7 +22,7 @@ export default function SiteHeader() {
   return (
     <>
       <a className="skip-link" href="#main">{t("common.skipToContent")}</a>
-      <header className="site-header glass">
+      <header className="site-header">
         <Link className="logo" to="/home">
           <img src="/logo-white.webp" alt={t("common.clubName")} width="640" height="160" />
         </Link>

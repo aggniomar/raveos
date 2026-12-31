@@ -1,7 +1,7 @@
+/* A flat grey panel: no border, no shine. */
 .glass {
-  border: 1px solid var(--glass-line);
   border-radius: var(--radius);
-  background: var(--glass-tint), var(--glass-dark);
+  background: var(--glass);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--on-glass);
@@ -16,13 +16,9 @@
   color: var(--white);
 }
 
-.glass-box :where(h1, h2) {
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-}
-
 @media (min-width: 800px) {
   .glass-box {
-    padding: var(--space-7);
+    padding: var(--space-6);
   }
 }
 
