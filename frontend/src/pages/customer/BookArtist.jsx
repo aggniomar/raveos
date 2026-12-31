@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import ArtistProfileForm from "../../components/ArtistProfileForm.jsx";
 import { Field } from "../../components/Field.jsx";
@@ -56,16 +56,26 @@ export default function BookArtist() {
   const { role, isAuthenticated } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const artists = useList(listAvailableArtists);
   const [myProfile, setMyProfile] = useState(null);
+  const [profileReady, setProfileReady] = useState(false);
   const [chosen, setChosen] = useState(null);
   const [requestsSaved, setRequestsSaved] = useState(0);
   const chosenButton = useRef(null);
   const loadArtists = artists.load;
 
+  // The profile is loaded after the page: go to it once its form is there.
+  useEffect(() => {
+    if (profileReady && hash === "#my-profile") {
+      document.getElementById("my-profile")?.scrollIntoView();
+    }
+  }, [profileReady, hash]);
+
   // The list shows the artist's own profile too, so it follows every change of it.
   const showProfile = useCallback((profile) => {
     setMyProfile(profile);
+    setProfileReady(true);
     loadArtists();
   }, [loadArtists]);
 

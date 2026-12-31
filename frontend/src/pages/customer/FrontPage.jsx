@@ -54,7 +54,9 @@ export default function FrontPage() {
             alt={t("photos.crowdLight")}
             width="1600"
             height="1181"
-            fetchPriority="high"
+            // React 18 only knows the name in small letters.
+            // eslint-disable-next-line react/no-unknown-property
+            fetchpriority="high"
           />
           <div className="hero-shade" />
           <div className="hero-content">

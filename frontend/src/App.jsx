@@ -1,17 +1,22 @@
 import { useEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import AppRoutes from "./routes/AppRoutes.jsx";
+import { applyPreferences, loadPreferences } from "./utils/uiPreferences.js";
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const navigation = useNavigationType();
 
-  // A new page starts at its top. The browser keeps the place itself for Back and Forward.
   useEffect(() => {
-    if (navigation !== "POP") {
+    applyPreferences(loadPreferences());
+  }, []);
+
+  // A new page starts at its top, unless the link names a part of it. The browser keeps the place itself for Back and Forward.
+  useEffect(() => {
+    if (navigation !== "POP" && !hash) {
       window.scrollTo(0, 0);
     }
-  }, [pathname, navigation]);
+  }, [pathname, hash, navigation]);
 
   return <AppRoutes />;
 }

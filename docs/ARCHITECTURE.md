@@ -179,4 +179,4 @@ Built in step 2.6.
 - An error stays in the page or in the open window, with what was typed. Only success is a short message in the corner. A deletion asks first, and names what will go.
 - `label("ticketStatus", "VALID")` gives the word for a value of the server. `serverPatterns.fr.json` translates server sentences that hold a name or a number, as in the activity list.
 - The charts are HTML and CSS with the numbers written. There is no chart library.
-- The display choices of Settings stay in the browser (`uiPreferences.js`) and are set on `<body>`.
+- The display choices of Settings stay in the browser (`uiPreferences.js`). `App.jsx` sets them on `<body>`, so they also count on the public pages.

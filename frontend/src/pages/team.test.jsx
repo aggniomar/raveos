@@ -67,11 +67,14 @@ test("a manager reads the activity but not the users", async () => {
   answers["get /activities"] = pageOf([
     { id: "1", title: "Opening night", type: "EVENT", action: "CREATED", actorName: "Ali", actorRole: "STAFF", createdAt: "2026-12-28T18:30:00Z" },
     { id: "2", title: "Closing night", type: "EVENT", action: "DELETED", createdAt: null },
+    { id: "3", title: "A customer signed up", type: "USER", action: "CREATED", actorName: "System", actorRole: "SYSTEM", createdAt: "2026-12-28T18:30:00Z" },
   ]);
   open("/activity");
 
   expect(await row("Opening night")).toHaveTextContent(/Night.*Ali.*Staff.*Created.*28 December 2026/);
   expect(await row("Closing night")).toHaveTextContent("The site");
+  expect(await row("A customer signed up")).toHaveTextContent("The site");
+  expect(screen.queryByText(/system/i)).toBeNull();
   expect(screen.queryByRole("link", { name: "Users" })).toBeNull();
 });
 
@@ -88,4 +91,11 @@ test("the display choices are kept on this device", async () => {
   expect(document.body.dataset).toMatchObject({ density: "compact", reducedMotion: "false" });
   await userEvent.selectOptions(screen.getByLabelText("Language of the site"), "fr");
   await vi.waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Paramètres"));
+});
+
+test("less movement also counts on the public pages", async () => {
+  localStorage.setItem("raveos_ui_preferences", JSON.stringify({ reducedMotion: true }));
+  open("/home");
+
+  await vi.waitFor(() => expect(document.body.dataset.reducedMotion).toBe("true"));
 });
