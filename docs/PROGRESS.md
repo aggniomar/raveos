@@ -442,3 +442,15 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.15, Account (`/privacy-account`, and `/unauthorized`), on `feat/new-look`.
+
+## 2026-12-31 13:54 | Step 2.15, Account in the new look
+- `/privacy-account` and `/unauthorized` have the new look: small panel titles, smaller buttons, and each panel fades in. Every text, link, check and message is kept: the code that saves, changes the password, exports and asks for deletion is not changed.
+- Corrected: with the artist application open, the page had two white buttons. "Save" is now outlined until the form is sent or closed. A test checks it.
+- Corrected: a very long artist name pushed the panels past the edge of a phone, and made the columns unequal on a desktop. It now goes to the next line. Values: `DESIGN.md`, "Account".
+- Files: `PrivacyAccount.jsx`, `Unauthorized.jsx`, `ChangePasswordForm.jsx`, `ArtistApplication.jsx`, `account.css`, `account.test.jsx`.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: customer, artist, administrator; profile, password, export and deletion with their errors, waiting and success; the confirmation window; the application in every state; very long texts, less motion, keyboard. A visitor goes to `/login`. Lowest text contrast: 9.81 to 1. Nothing goes past the edge of the screen.
+- One real test on the local database, in the browser, with an invented account: name and news choice saved, wrong password refused, password changed (the old one no longer signs in), data exported without any password in it, deletion asked then cancelled. The test records were removed, and the database is the same as before.
+- Not tested: an administrator really deleting an account, an artist application really sent (tested in step 2.12), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.16, Privacy policy (`/privacy`), on `feat/new-look`, then the first pull request.

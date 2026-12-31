@@ -117,6 +117,14 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - Register, account created: a message and "Sign in" as the white button take the place of the form.
 - Lowest contrast: 5.43 to 1 for Login, over the lights of the stage on a phone. 5.04 to 1 for Register, over the light beams.
 
+**Account** (step 2.15, `styles/account.css`)
+- Panels 16 px apart, in two equal columns from 960 px, 24 px apart. A very long name goes to the next line and never makes a panel wider.
+- Titles of the panels: `--t-sub`, 8 px above their sentence.
+- "Save" and "Change the password": small pills from 800 px, the full width on a phone.
+- "Save" is the white button. It is outlined while the artist application is open: there, "Send my application" is white.
+- `/unauthorized`: title, sentence and one white button, without a panel.
+- Lowest contrast: 9.81 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

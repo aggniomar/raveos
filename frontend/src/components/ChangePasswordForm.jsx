@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { changeMyPassword } from "../services/userService.js";
+import FadeIn from "./FadeIn.jsx";
 import { Field } from "./Field.jsx";
 
 export default function ChangePasswordForm() {
@@ -25,7 +26,7 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <section className="account-panel glass glass-box">
+    <FadeIn as="section" className="account-panel glass glass-box">
       <h2>{t("account.passwordTitle")}</h2>
       <p>{t("account.passwordIntro")}</p>
       <form className="form" noValidate onSubmit={handleSubmit(save)}>
@@ -58,6 +59,6 @@ export default function ChangePasswordForm() {
           {t(isSubmitting ? "artistProfile.saving" : "account.changePassword")}
         </button>
       </form>
-    </section>
+    </FadeIn>
   );
 }

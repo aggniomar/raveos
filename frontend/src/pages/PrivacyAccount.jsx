@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import ArtistApplication from "../components/ArtistApplication.jsx";
 import ChangePasswordForm from "../components/ChangePasswordForm.jsx";
+import FadeIn from "../components/FadeIn.jsx";
 import { Choice, Field } from "../components/Field.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
@@ -17,6 +18,7 @@ import {
 export default function PrivacyAccount() {
   const { role } = useAuth();
   const { t } = useLanguage();
+  const [applying, setApplying] = useState(false);
 
   return (
     <div className="page">
@@ -26,14 +28,14 @@ export default function PrivacyAccount() {
       </header>
       <div className="account-grid">
         <div className="account-column">
-          <ProfilePanel />
-          {role === "USER" && <ArtistApplication />}
+          <ProfilePanel quiet={role === "USER" && applying} />
+          {role === "USER" && <ArtistApplication writing={applying} onWriting={setApplying} />}
           {role === "ARTIST" && (
-            <section className="account-panel glass glass-box">
+            <FadeIn as="section" className="account-panel glass glass-box">
               <h2>{t("artistProfile.title")}</h2>
               <p>{t("artistProfile.accepted")}</p>
               <Link className="button" to="/book-artist">{t("artistProfile.open")}</Link>
-            </section>
+            </FadeIn>
           )}
         </div>
         <div className="account-column">
@@ -46,7 +48,8 @@ export default function PrivacyAccount() {
   );
 }
 
-function ProfilePanel() {
+/** quiet leaves the white button to the artist application. */
+function ProfilePanel({ quiet }) {
   const { user, updateSession } = useAuth();
   const { t, serverError } = useLanguage();
   const toast = useToast();
@@ -68,7 +71,7 @@ function ProfilePanel() {
   }
 
   return (
-    <section className="account-panel glass glass-box">
+    <FadeIn as="section" className="account-panel glass glass-box">
       <h2>{t("account.profileTitle")}</h2>
       <form className="form" noValidate onSubmit={handleSubmit(save)}>
         <Field
@@ -89,11 +92,11 @@ function ProfilePanel() {
         />
         <Choice id="account-news" {...register("marketingConsent")}>{t("account.marketing")}</Choice>
         {error && <p className="form-message" role="alert">{error}</p>}
-        <button className="button button-main" type="submit" disabled={isSubmitting}>
+        <button className={quiet ? "button" : "button button-main"} type="submit" disabled={isSubmitting}>
           {t(isSubmitting ? "artistProfile.saving" : "account.save")}
         </button>
       </form>
-    </section>
+    </FadeIn>
   );
 }
 
@@ -123,14 +126,14 @@ function ExportPanel() {
   }
 
   return (
-    <section className="account-panel glass glass-box">
+    <FadeIn as="section" className="account-panel glass glass-box">
       <h2>{t("account.exportTitle")}</h2>
       <p>{t("account.exportText")}</p>
       {error && <p className="form-message" role="alert">{error}</p>}
       <button className="button" type="button" disabled={exporting} onClick={download}>
         {t(exporting ? "accountMessages.exporting" : "account.exportAction")}
       </button>
-    </section>
+    </FadeIn>
   );
 }
 
@@ -160,12 +163,12 @@ function DeletionPanel() {
   }
 
   return (
-    <section className="account-panel glass glass-box">
+    <FadeIn as="section" className="account-panel glass glass-box">
       <h2>{t("account.deleteTitle")}</h2>
       <p>{t("account.deleteText")}</p>
       {asked && <p className="form-message">{t("accountMessages.deleteRequested", { date: formatMoment(asked) })}</p>}
       {error && <p className="form-message" role="alert">{error}</p>}
       <button className="button" type="button" onClick={change}>{action}</button>
-    </section>
+    </FadeIn>
   );
 }

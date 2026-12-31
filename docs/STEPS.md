@@ -276,7 +276,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.14 Register `[x]`
 - `/register`
 
-### 2.15 Account `[ ]`
+### 2.15 Account `[x]`
 - `/privacy-account`, and `/unauthorized`
 
 ### 2.16 Privacy policy `[ ]`
