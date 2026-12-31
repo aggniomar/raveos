@@ -370,3 +370,8 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass, 5 of them new. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The night on them is a sample.
 - Next: **STOP**. Omar looks at the screenshots. After his yes: step 2.9, Nights.
+
+## 2026-12-31 13:07 | Step 2.8 approved
+- Omar approved the front page: it is the model for every other page.
+- Steps 2.9 to 2.29 go on without waiting, one page per chat.
+- Next: step 2.9, Nights (`/join-party`), on `feat/new-look`.
