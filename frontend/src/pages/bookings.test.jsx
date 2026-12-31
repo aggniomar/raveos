@@ -95,3 +95,21 @@ test("an artist sees only the requests, and cannot delete a confirmed one", asyn
   expect(sent("get /bookings")).toHaveLength(0);
   expect(screen.getByRole("link", { name: "My artist profile" })).toHaveAttribute("href", "/book-artist#my-profile");
 });
+
+test("an artist without a profile is told to publish one, and the link goes to its form", async () => {
+  signIn(ARTIST);
+  answers["get /artist-booking-requests/inbox"] = { status: 404, message: "No artist profile is linked to your account" };
+  answers["get /artists/me"] = { status: 404, message: "No artist profile is linked to your account" };
+  const shown = vi.fn();
+  Element.prototype.scrollIntoView = function scrollIntoView() { shown(this.id); };
+  open("/bookings");
+
+  expect(await screen.findByText("Publish your artist profile to receive requests.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+
+  window.scrollTo.mockClear();
+  await userEvent.click(screen.getByRole("link", { name: "My artist profile" }));
+  await vi.waitFor(() => expect(shown).toHaveBeenCalledWith("my-profile"));
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  delete Element.prototype.scrollIntoView;
+});

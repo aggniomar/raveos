@@ -29,6 +29,8 @@ export default function ArtistRequests({ readPage, isArtist = false }) {
   const list = usePagedList(readPage);
   const [open, setOpen] = useState(null);
   const { run, busy, error, clear } = useAction();
+  // The server answers "not found" to an artist who has no published profile.
+  const noProfile = isArtist && list.error?.response?.status === 404;
 
   useEffect(() => {
     list.load();
@@ -62,9 +64,11 @@ export default function ArtistRequests({ readPage, isArtist = false }) {
       {error && !open && <p className="form-message" role="alert">{error}</p>}
       <ListState
         loading={list.loading}
-        error={list.error}
+        error={noProfile ? null : list.error}
         onRetry={list.reload}
-        empty={list.items.length === 0 && t(isArtist ? "officeRequests.noneForArtist" : "officeRequests.none")}
+        empty={noProfile
+          ? t("officeRequests.noProfile")
+          : list.items.length === 0 && t(isArtist ? "officeRequests.noneForArtist" : "officeRequests.none")}
       >
         <table className="rows">
           <thead>

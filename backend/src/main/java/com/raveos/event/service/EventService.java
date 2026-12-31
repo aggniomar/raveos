@@ -64,15 +64,8 @@ public class EventService {
     }
 
     public List<EventResponse> findAll(String query, EventStatus status) {
-        List<Event> events;
-        if (status != null) {
-            events = eventRepository.findByStatus(status);
-        } else if (query != null && !query.isBlank()) {
-            events = eventRepository.findByNameContainingIgnoreCase(query.trim());
-        } else {
-            events = eventRepository.findAll();
-        }
-        if (query != null && !query.isBlank() && status != null) {
+        List<Event> events = status != null ? eventRepository.findByStatus(status) : eventRepository.findAll();
+        if (query != null && !query.isBlank()) {
             String q = query.trim().toLowerCase();
             events = events.stream()
                     .filter(event -> event.getName().toLowerCase().contains(q)

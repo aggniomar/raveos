@@ -9,6 +9,8 @@ import { usePagedList } from "../../utils/usePagedList.js";
 export default function Activity() {
   const { t, label, serverText, formatMoment } = useLanguage();
   const list = usePagedList(listActivities);
+  // The server writes "System" when nobody was signed in.
+  const person = (item) => (item.actorRole === "SYSTEM" ? null : item.actorName);
 
   useEffect(() => {
     list.load();
@@ -43,8 +45,8 @@ export default function Activity() {
                 </td>
                 <td data-label={t("officeActivity.who")}>
                   <span>
-                    {item.actorName || t("officeActivity.system")}
-                    {item.actorRole && <small>{label("roles", item.actorRole)}</small>}
+                    {person(item) || t("officeActivity.system")}
+                    {person(item) && <small>{label("roles", item.actorRole)}</small>}
                   </span>
                 </td>
                 <td data-label={t("officeActivity.action")}><Status of="activityAction" value={item.action} strong={false} /></td>

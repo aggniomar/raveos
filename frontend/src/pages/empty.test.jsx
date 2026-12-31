@@ -35,7 +35,7 @@ test("the dashboard explains itself when there is no data", async () => {
   };
   open("/dashboard");
 
-  expect(await screen.findByText("No revenue yet.")).toBeInTheDocument();
+  expect(await screen.findByText("No revenue in these months.")).toBeInTheDocument();
   expect(screen.getByText("No nights yet.")).toBeInTheDocument();
   expect(screen.getByText("No bookings yet.")).toBeInTheDocument();
 });

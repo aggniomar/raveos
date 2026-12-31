@@ -93,6 +93,25 @@ class ListsTest extends IntegrationTest {
     }
 
     @Test
+    void nightsAreSearchedByNameAndPlace() throws Exception {
+        event("Atlas");
+        Event other = event("Closing");
+        other.setLocation("Rabat (Agdal)");
+        mongo.save(other);
+
+        for (String status : List.of("", "&status=CONFIRMED")) {
+            assertThat(nights("/api/events?q=atl" + status)).containsExactly("Atlas");
+            assertThat(nights("/api/events?q=RABAT" + status)).containsExactly("Closing");
+            assertThat(nights("/api/events?q=(agdal)" + status)).containsExactly("Closing");
+        }
+        assertThat(nights("/api/events?q=rabat&status=CANCELLED")).isEmpty();
+    }
+
+    private List<String> nights(String path) throws Exception {
+        return read(get(path, admin).andExpect(status().isOk()), "$[*].name");
+    }
+
+    @Test
     void theTicketFiguresCoverEveryPage() throws Exception {
         get("/api/tickets/stats", admin).andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.revenue").value(0));
         Event night = event("Night");

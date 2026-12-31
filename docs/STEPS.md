@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Steps 2.1 to 2.6 are done. Next step: 2.7.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Part 2 is done (steps 2.1 to 2.7). Next step: 3.1, which waits for Omar.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -238,7 +238,8 @@ One pull request each: reservations and door, dashboard, events and calendar, ar
 
 For every page: phone and desktop, empty, loading and error states, wording, keyboard, speed. Omar gets a short list each time.
 
-### 2.7 Close Part 2 `[ ]`
+### 2.7 Close Part 2 `[x]`
+Branch `fix/full-path-test`. Result: last entry of `PROGRESS.md`
 - Full path tested in a browser at phone and desktop sizes. Approved in advance if every check passes. Give Omar the result and the list of pull requests to merge. Part 3 waits for him.
 
 ---

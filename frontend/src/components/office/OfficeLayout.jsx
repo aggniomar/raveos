@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
 import { canAccess, isStaffRole } from "../../routes/access.js";
-import { applyPreferences, loadPreferences } from "../../utils/uiPreferences.js";
 import LanguageSwitch from "../LanguageSwitch.jsx";
 import Loading from "../Loading.jsx";
 import SiteLayout from "../SiteLayout.jsx";
@@ -24,10 +23,6 @@ export default function OfficeLayout() {
   const menu = useRef(null);
   const [searching, setSearching] = useState(false);
   const isTeam = isStaffRole(role);
-
-  useEffect(() => {
-    applyPreferences(loadPreferences());
-  }, []);
 
   useEffect(() => {
     if (!isTeam) {

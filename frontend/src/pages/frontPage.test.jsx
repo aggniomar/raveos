@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import fr from "../content/fr.json";
 import { PEOPLE, answers, open, sent, signIn } from "../test/app.jsx";
 
@@ -25,6 +25,16 @@ test("the next night comes from the server, with its date, price and Reserve", a
   expect(nextNight().getByText("DJ Noor, Venue")).toBeInTheDocument();
   expect(nextNight().getByText("From 150 DH")).toBeInTheDocument();
   expect(nextNight().getByRole("link", { name: "Reserve" })).toHaveAttribute("href", "/reserve/e1");
+});
+
+test("the first photo is asked for first, without a warning", async () => {
+  const warnings = vi.spyOn(console, "error").mockImplementation(() => {});
+  open("/home");
+  await screen.findByRole("heading", { name: "First night" });
+
+  expect(document.querySelector(".hero-photo")).toHaveAttribute("fetchpriority", "high");
+  expect(warnings).not.toHaveBeenCalled();
+  warnings.mockRestore();
 });
 
 test("of two nights on the same day, the first to start is shown", async () => {

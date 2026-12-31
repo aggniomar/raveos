@@ -11,8 +11,6 @@ public interface EventRepository extends MongoRepository<Event, String> {
 
     List<Event> findByStatus(EventStatus status);
 
-    List<Event> findByNameContainingIgnoreCase(String name);
-
     List<Event> findByDateGreaterThanEqualAndStatusNotOrderByDateAsc(LocalDate date, EventStatus status);
 
     long countByStatus(EventStatus status);

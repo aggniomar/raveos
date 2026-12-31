@@ -312,3 +312,29 @@ Add only. Never delete an older entry.
   6. [New equipment page](https://github.com/aggniomar/raveos/compare/main...feat/equipment?quick_pull=1&title=New%20equipment%20page&body=Step%202.6%2C%206%20of%207.%20What%20the%20club%20owns%2C%20what%20is%20free%20today%2C%20and%20for%20which%20night%20the%20rest%20is%20reserved.%0A%0A-%20More%20available%20than%20owned%20is%20refused%20in%20the%20form.%0A-%20Staff%20can%20read.%20Managers%20and%20administrators%20can%20change.%0A%0AMerge%20after%20%22New%20artist%20bookings%20page%22.)
   7. [Users, activity and settings](https://github.com/aggniomar/raveos/compare/main...feat/users-activity-settings?quick_pull=1&title=Users%2C%20activity%20and%20settings&body=Step%202.6%2C%207%20of%207.%20The%20last%20pages%20in%20the%20new%20look.%0A%0A-%20Users%3A%20requests%20to%20delete%20an%20account%20show%20their%20date%20limit.%0A-%20Settings%3A%20display%2C%20language%20and%20account.%0A-%20The%20old%20layout%2C%20its%20components%20and%20its%20stylesheet%20are%20removed.%0A-%20The%20project%20documents%20are%20updated%20for%20step%202.6.%0A%0AMerge%20last%2C%20after%20%22New%20equipment%20page%22.)
 - Next: step 2.7, close Part 2, in a new chat. Start from `feat/users-activity-settings` if the pull requests are not merged. Run the site with the local database and follow the full path: reserve, confirm, let in, for each role.
+
+## 2026-12-31 00:59 | Part 2, step 2.7 full path test done
+- One branch, `fix/full-path-test`, from `main`. The seven branches of step 2.6 were already merged.
+- Tested in Chrome against the real server and the local database, at phone and desktop size, in English and French:
+  - Visitor: front page, nights, reserve (also a double click and a blocked WhatsApp window), saved reservation, sold out, not on sale, unknown night, with and without a WhatsApp number. No WhatsApp message was sent.
+  - Team: confirm, cancel, let a group in twice, two doors at the same moment, an expired reservation confirmed late, then every page of the back office.
+  - Artist path: application, its acceptance, profile, request from a customer, answers of the artist and of the team, answer shown to the customer.
+  - Roles: 18 pages for visitor, customer, artist, staff, manager and administrator, and 13 server routes. Each opens only what it should.
+- Compared with `DESIGN.md`: 216 views and open windows from 360 to 1440 px. No overflow, contrast at least 4.5 to 1 on plain backgrounds, touch areas of 44 px, no English text left in French. Less motion and less transparency work, and the keyboard focus is always visible.
+- Fixed, with tests:
+  - Searching a night by its place found nothing unless a status was chosen (`EventService`).
+  - An artist without a published profile saw a server error on "My booking requests". The page now says to publish the profile.
+  - "My artist profile" opened the top of the Artists page. It now goes to the form.
+  - "Less movement" was lost on the public pages after a reload.
+  - The activity list showed "System, SYSTEM" for a sign-up. It now says "The site".
+  - The dashboard said "No revenue yet" beside a revenue, when the bookings were in later months.
+  - A warning of React about the first photo of the front page.
+- Left as it is, for Omar to know:
+  - The same artist can be booked twice on the same night. Only two different nights at the same time are refused.
+  - An artist who deletes their profile and publishes a new one no longer sees the old requests. The team still sees them.
+  - Without a WhatsApp number, the last button still says "Confirm on WhatsApp". The number comes at step 3.7.
+- Not tested: Safari, Firefox, a real phone, and pictures on Cloudinary (the local site keeps them on disk).
+- Tests: 289 backend and 154 frontend tests pass, 4 of them new. Lint has no error (14 warnings). The build passes.
+- The local database was put back as it was before the test. Screenshots: `D:\RAVE LIVE\mockups\full-path-test`, outside Git.
+- Pull request, the only one to merge: [Full path test, with seven small fixes](https://github.com/aggniomar/raveos/compare/main...fix/full-path-test?quick_pull=1&title=Full%20path%20test%2C%20with%20seven%20small%20fixes&body=Step%202.7%3A%20the%20whole%20site%20was%20tested%20in%20Chrome%20with%20the%20real%20server%20and%20the%20local%20database%2C%20for%20every%20role%2C%20on%20phone%20and%20desktop%2C%20in%20English%20and%20French.%0A%0AFixed%3A%0A-%20Searching%20a%20night%20by%20its%20place%20now%20finds%20it.%0A-%20An%20artist%20without%20a%20published%20profile%20is%20told%20to%20publish%20one%2C%20instead%20of%20an%20error.%0A-%20%22My%20artist%20profile%22%20opens%20at%20the%20profile%20form.%0A-%20%22Less%20movement%22%20also%20counts%20on%20the%20public%20pages%20after%20a%20reload.%0A-%20The%20activity%20list%20says%20%22The%20site%22%20for%20a%20sign-up%2C%20not%20%22SYSTEM%22.%0A-%20The%20dashboard%20no%20longer%20says%20%22no%20revenue%20yet%22%20when%20there%20is%20some%20in%20later%20months.%0A-%20A%20technical%20warning%20on%20the%20front%20page%20is%20gone.%0A%0ATests%3A%20289%20backend%20and%20154%20frontend%20tests%20pass.)
+- Next: Part 3, step 3.1. It waits for Omar.
