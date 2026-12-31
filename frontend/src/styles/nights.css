@@ -85,7 +85,7 @@
   }
 
   /* One night alone: one wide panel, the photo beside the text. */
-  .night-card:only-child {
+  .nights:not(.nights-beside) > .night-card:only-child {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 55% minmax(0, 1fr);
@@ -93,7 +93,7 @@
   }
 
   /* The text decides the height, not the photo. */
-  .night-card:only-child > img {
+  .nights:not(.nights-beside) > .night-card:only-child > img {
     contain: size;
     align-self: stretch;
     aspect-ratio: auto;
@@ -101,12 +101,12 @@
     mask-image: linear-gradient(to right, #000 65%, transparent);
   }
 
-  .night-card:only-child .night-card-text {
+  .nights:not(.nights-beside) > .night-card:only-child .night-card-text {
     justify-content: center;
     padding: var(--space-6);
   }
 
-  .night-card:only-child .night-card-actions {
+  .nights:not(.nights-beside) > .night-card:only-child .night-card-actions {
     margin-top: 0;
   }
 }

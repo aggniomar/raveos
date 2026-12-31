@@ -408,3 +408,15 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The reservations on them are samples.
 - Next: step 2.12, Book an artist (`/book-artist`), on `feat/new-look`.
+
+## 2026-12-31 13:37 | Step 2.12, Book an artist in the new look
+- `/book-artist` has the new look: the cover photo comes out of the black and goes back into it, the artists have flat grey cards like the nights, and the request opens in a panel beside them. "Your requests" is now one panel for each request. Every text, link, check and state is kept.
+- The artist profile and the artist application have the new look too. The application is on `/privacy-account`: only its form changed, the page itself is step 2.15.
+- Corrected: an artist who opened a request saw two white buttons, now one. On a very small phone the title was on a bright part of the photo (3.21 to 1), now it is on black. Values: `DESIGN.md`, "Book an artist".
+- Files: `BookArtist.jsx`, `ArtistProfileForm.jsx`, `ArtistApplication.jsx`, `artists.css`, and the rule for one night alone in `nights.css`, checked again on the Nights page.
+- Checked in Chrome from 320 to 1920 px, in English and French: visitor, customer, artist with and without a profile, loading, error, empty, one, three and eight artists, no photo, long names, panel open and closed, form errors, sending, refused, saved with and without WhatsApp, requests in every status, the application in every state, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen.
+- One real test on the local database, in the browser: an application was sent and approved, the artist published a profile, and a customer requested that artist. The test records were removed, and the database is the same as before.
+- Not tested: a photo really uploaded in the new look, a real WhatsApp message (the club has no number yet), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The artists on them are samples.
+- Next: step 2.13, Login (`/login`), on `feat/new-look`.

@@ -98,6 +98,17 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - No reservation in this window: the same panel as on the Nights page.
 - Lowest contrast: 9.81 to 1.
 
+**Book an artist** (step 2.12, `styles/artists.css`)
+- Cover photo: half of the screen high, 440 px at most. It comes out of the black and goes back into it. From 800 px its left edge fades too. The title starts 48 px above the end of the photo, where it is almost gone, however long the text is.
+- Cards: the same as on the Nights page, with a photo 4:5. One artist alone: the same wide panel as one night. The description is shown whole, because an artist has no page of their own.
+- Request panel: beside the cards from 960 px, above them below that. It stays on screen and scrolls inside when it is longer than the screen. It does not fade in: its title takes the focus.
+- Titles inside panels: `--t-sub`. A title that takes the focus has an outline with corners of 4 px.
+- One artist alone beside the open panel: photo 4:3.
+- "Your requests": one panel for each request, 300 px wide at least.
+- Form of the artist profile: 960 px at most. Its button is outlined while a request is open, so one button is white.
+- Artist application: short fields two by two from 560 px.
+- Lowest contrast: 9.81 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

@@ -59,7 +59,7 @@ export default function ArtistApplication() {
   }
 
   return (
-    <section className="account-panel glass glass-box">
+    <section className="account-panel application glass glass-box">
       <h2>{t("account.artistTitle")}</h2>
       {state === "loading" && <p role="status">{t("common.loading")}</p>}
       {state === "error" && (
@@ -113,38 +113,42 @@ function ApplicationForm({ onSent, onCancel }) {
       <h3 ref={heading} tabIndex={-1}>{t("artistProfile.rulesTitle")}</h3>
       <ol className="rules">{RULES.map((rule) => <li key={rule}>{t(rule)}</li>)}</ol>
       <form className="form" noValidate onSubmit={handleSubmit(send)}>
-        <Field
-          id="application-name"
-          label={t("artistProfile.stageName")}
-          maxLength={80}
-          error={errors.stageName && t("artistProfile.stageNameError")}
-          {...register("stageName", { validate: (value) => value.trim().length >= 2 })}
-        />
-        <Field
-          id="application-genre"
-          label={t("artistProfile.genre")}
-          placeholder={t("artistProfile.genreExample")}
-          maxLength={60}
-          error={errors.genre && t("artistProfile.genreError")}
-          {...register("genre", { validate: (value) => value.trim() !== "" })}
-        />
-        <Field
-          id="application-phone"
-          label={t("artistProfile.phone")}
-          type="tel"
-          autoComplete="tel"
-          maxLength={30}
-          {...register("phone")}
-        />
-        <Field
-          id="application-price"
-          label={t("artistProfile.price")}
-          type="number"
-          min="0"
-          step="0.01"
-          error={errors.bookingPrice && t("artistProfile.priceError")}
-          {...register("bookingPrice", { required: true, min: 0 })}
-        />
+        <div className="form-row">
+          <Field
+            id="application-name"
+            label={t("artistProfile.stageName")}
+            maxLength={80}
+            error={errors.stageName && t("artistProfile.stageNameError")}
+            {...register("stageName", { validate: (value) => value.trim().length >= 2 })}
+          />
+          <Field
+            id="application-genre"
+            label={t("artistProfile.genre")}
+            placeholder={t("artistProfile.genreExample")}
+            maxLength={60}
+            error={errors.genre && t("artistProfile.genreError")}
+            {...register("genre", { validate: (value) => value.trim() !== "" })}
+          />
+        </div>
+        <div className="form-row">
+          <Field
+            id="application-phone"
+            label={t("artistProfile.phone")}
+            type="tel"
+            autoComplete="tel"
+            maxLength={30}
+            {...register("phone")}
+          />
+          <Field
+            id="application-price"
+            label={t("artistProfile.price")}
+            type="number"
+            min="0"
+            step="0.01"
+            error={errors.bookingPrice && t("artistProfile.priceError")}
+            {...register("bookingPrice", { required: true, min: 0 })}
+          />
+        </div>
         <Field
           id="application-description"
           as="textarea"

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import ArtistProfileForm from "../../components/ArtistProfileForm.jsx";
+import FadeIn from "../../components/FadeIn.jsx";
 import { Field } from "../../components/Field.jsx";
 import SavedReference from "../../components/SavedReference.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -45,7 +46,7 @@ function useList(read) {
 function ListProblem({ text, onRetry }) {
   const { t } = useLanguage();
   return (
-    <div className="notice" role="alert">
+    <div className="nights-state glass glass-box" role="alert">
       <p>{text}</p>
       <button type="button" className="button" onClick={onRetry}>{t("common.tryAgain")}</button>
     </div>
@@ -106,7 +107,7 @@ export default function BookArtist() {
         {role === "ARTIST" && (
           <section className="page-part" id="my-profile">
             <h2>{t("artistProfile.title")}</h2>
-            <ArtistProfileForm onProfile={showProfile} />
+            <ArtistProfileForm onProfile={showProfile} quiet={Boolean(chosen)} />
           </section>
         )}
         <section className={chosen ? "page-part roster has-panel" : "page-part roster"} aria-label={t("nav.artists")}>
@@ -118,11 +119,11 @@ export default function BookArtist() {
               onSaved={() => setRequestsSaved((count) => count + 1)}
             />
           )}
-          {artists.state === "loading" && <p className="notice" role="status">{t("artists.loading")}</p>}
+          {artists.state === "loading" && <div className="nights-state glass glass-box" role="status"><p>{t("artists.loading")}</p></div>}
           {artists.state === "error" && <ListProblem text={t("artists.loadError")} onRetry={artists.load} />}
-          {artists.state === "ready" && artists.items.length === 0 && <p className="notice">{t("artists.empty")}</p>}
+          {artists.state === "ready" && artists.items.length === 0 && <div className="nights-state glass glass-box"><p>{t("artists.empty")}</p></div>}
           {artists.state === "ready" && artists.items.length > 0 && (
-            <div className="cards">
+            <div className={chosen ? "nights nights-beside" : "nights"}>
               {artists.items.map((artist) => (
                 <ArtistCard
                   key={artist.id}
@@ -148,13 +149,13 @@ function ArtistCard({ artist, own, onChoose }) {
   const action = t(isAuthenticated ? "artists.request" : "artists.signInToRequest");
 
   return (
-    <article className="photo-card photo-card-portrait glass">
+    <FadeIn as="article" className="night-card artist-card glass">
       <img src={artistPhoto(artist)} alt={t("photos.portrait", { name })} loading="lazy" />
-      <div className="photo-card-text">
-        {artist.genre && <p className="photo-card-date">{artist.genre}</p>}
+      <div className="night-card-text">
         <h2>{name}</h2>
+        {artist.genre && <p>{artist.genre}</p>}
         {artist.description && <p className="own-lines artist-about">{artist.description}</p>}
-        <div className="photo-card-actions">
+        <div className="night-card-actions">
           <p>{t("artists.startingPrice")} <strong>{money(artist.bookingPrice)}</strong></p>
           {own ? <a className="button" href="#my-profile">{t("artistProfile.own")}</a> : (
             <button
@@ -168,7 +169,7 @@ function ArtistCard({ artist, own, onChoose }) {
           )}
         </div>
       </div>
-    </article>
+    </FadeIn>
   );
 }
 
@@ -305,13 +306,13 @@ function MyRequests() {
   return (
     <section className="page-part">
       <h2>{t("artists.requestsTitle")}</h2>
-      {state === "loading" && <p className="notice" role="status">{t("common.loading")}</p>}
+      {state === "loading" && <div className="nights-state glass glass-box" role="status"><p>{t("common.loading")}</p></div>}
       {state === "error" && <ListProblem text={t("artists.requestsLoadError")} onRetry={load} />}
-      {state === "ready" && items.length === 0 && <p className="notice">{t("artists.requestsEmpty")}</p>}
+      {state === "ready" && items.length === 0 && <div className="nights-state glass glass-box"><p>{t("artists.requestsEmpty")}</p></div>}
       {state === "ready" && items.length > 0 && (
         <ul className="request-list">
           {items.map((request) => (
-            <li key={request.id}>
+            <FadeIn as="li" key={request.id} className="glass glass-box">
               <h3>{request.artistName}</h3>
               <p className="request-status">{t(STATUS[request.status])}</p>
               <dl className="facts">
@@ -327,7 +328,7 @@ function MyRequests() {
                   {t("saved.openWhatsapp")}
                 </a>
               )}
-            </li>
+            </FadeIn>
           ))}
         </ul>
       )}
