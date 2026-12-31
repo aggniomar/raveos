@@ -375,3 +375,14 @@ Add only. Never delete an older entry.
 - Omar approved the front page: it is the model for every other page.
 - Steps 2.9 to 2.29 go on without waiting, one page per chat.
 - Next: step 2.9, Nights (`/join-party`), on `feat/new-look`.
+
+## 2026-12-31 13:12 | Step 2.9, Nights in the new look
+- `/join-party` has the new look: flat grey cards, photos that disappear into the panel, parts that fade in once. One night alone gets one wide panel. Every text, link and state is kept, and only the first Reserve is white.
+- Empty, loading and error are now panels, like on the front page. Values: `DESIGN.md`, "Nights".
+- Files: `Nights.jsx` and `nights.css`. The page of one night uses other rules of `nights.css`, which did not change.
+- Checked in Chrome from 360 to 1920 px, in English and French: one, two and five nights, sold out, not on sale, long names, no photo, empty, loading, error, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen. `/reserve/:id` still opens correctly.
+- To look at in step 2.10: on a phone in French, the link to the privacy policy in the form is 42 px high, on two lines.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The nights on them are samples.
+- Next: step 2.10, Reserve a night (`/reserve/:eventId`), on `feat/new-look`.

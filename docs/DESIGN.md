@@ -74,6 +74,14 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 
 **Measured** on the real page, in both languages, with a night, empty, loading and error, at every scroll position: the lowest contrast is 7.63 to 1.
 
+**Nights** (step 2.9, `styles/nights.css`)
+- Cards of 300 px at least: one column on a phone, three on a desktop, 16 px between them, 24 px from 800 px.
+- Card: photo 4:3 that disappears into the panel over its last 35%, then date, name, artist and place, three lines of text at most, price and button. 24 px inside.
+- One night alone, from 800 px: one wide panel, 360 px high at least, the photo on the left (55%) and the text beside it.
+- Without a photo: the logo, whole, without the fade.
+- Empty, loading and error: one panel of 960 px at most, like the front page.
+- Lowest contrast: 9.81 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

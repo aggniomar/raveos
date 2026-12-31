@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import FadeIn from "../../components/FadeIn.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
 import { INSTAGRAM } from "../../data/club.js";
 import { listPublicEvents } from "../../services/artistBookingRequestService.js";
@@ -34,22 +35,26 @@ export default function Nights() {
         <h1>{t("nights.title")}</h1>
         <p className="lead">{t("nights.intro")}</p>
       </header>
-      {state === "loading" && <p className="notice" role="status">{t("nights.loading")}</p>}
+      {state === "loading" && (
+        <div className="nights-state glass glass-box" role="status">
+          <p>{t("nights.loading")}</p>
+        </div>
+      )}
       {state === "empty" && (
-        <div className="notice">
+        <div className="nights-state glass glass-box">
           <h2>{t("nights.emptyTitle")}</h2>
           <p>{t("nights.emptyText")}</p>
           <a className="button" href={INSTAGRAM}>{t("home.followInstagram")}</a>
         </div>
       )}
       {state === "error" && (
-        <div className="notice" role="alert">
+        <div className="nights-state glass glass-box" role="alert">
           <p>{t("nights.loadError")}</p>
           <button type="button" className="button" onClick={load}>{t("common.tryAgain")}</button>
         </div>
       )}
       {state === "ready" && (
-        <div className="cards">
+        <div className="nights">
           {nights.map((night) => <NightCard key={night.id} night={night} main={night === firstOnSale} />)}
         </div>
       )}
@@ -63,14 +68,14 @@ function NightCard({ night, main }) {
   const action = t(canReserve(night) ? "nights.reserve" : "nights.details");
 
   return (
-    <article className="photo-card glass">
+    <FadeIn as="article" className="night-card glass">
       <img src={eventPhotos(night)[0]} alt="" loading="lazy" />
-      <div className="photo-card-text">
-        <p className="photo-card-date"><time dateTime={startsAt(night)}>{formatNight(night)}</time></p>
+      <div className="night-card-text">
+        <p className="night-card-date"><time dateTime={startsAt(night)}>{formatNight(night)}</time></p>
         <h2>{night.name}</h2>
         <p>{[night.artistName, night.location].filter(Boolean).join(", ")}</p>
-        {night.description && <p className="photo-card-about">{night.description}</p>}
-        <div className="photo-card-actions">
+        {night.description && <p className="night-card-about">{night.description}</p>}
+        <div className="night-card-actions">
           <p>{night.soldOut ? t("nights.soldOut") : fromPrice(night)}</p>
           <Link
             className={main ? "button button-main" : "button"}
@@ -81,6 +86,6 @@ function NightCard({ night, main }) {
           </Link>
         </div>
       </div>
-    </article>
+    </FadeIn>
   );
 }

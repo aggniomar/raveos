@@ -258,7 +258,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 - Write the final values in `DESIGN.md`.
 - **STOP:** Omar looks at the screenshots and approves before 2.9, because every other page copies this one.
 
-### 2.9 Nights `[ ]`
+### 2.9 Nights `[x]`
 - `/join-party`
 
 ### 2.10 Reserve a night `[ ]`
