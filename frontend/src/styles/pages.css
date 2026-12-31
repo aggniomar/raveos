@@ -12,14 +12,11 @@
 
 .page-head {
   margin-bottom: var(--space-7);
+  overflow-wrap: anywhere;
 }
 
 .page-head .lead + .button {
   margin-top: var(--space-5);
-}
-
-.page-head h1 {
-  overflow-wrap: anywhere;
 }
 
 .page .lead {

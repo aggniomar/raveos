@@ -68,7 +68,7 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 
 **Front page**
 - First screen: name, slogan and night in the middle, 24% of the height empty below them. The photo takes the lower 56% of the screen, 62% from 800 px, and a mask makes it disappear into the black at the top and at the bottom.
-- Night panel: 960 px at most. One row from 1000 px, two rows from 800 px, one column on a phone. "See all nights" is a word beside Reserve, and an outlined button when nothing can be reserved.
+- Night panel: 960 px at most. One row from 1000 px, two rows from 800 px, one column on a phone. Below 375 px the two actions go on two lines when they do not fit. A very long name goes to the next line. "See all nights" is a word beside Reserve, and an outlined button when nothing can be reserved.
 - "Planning your own night?": the photo also comes out of the black and goes back into it. Panel of 440 px.
 - Rows of the questions: 56 px high.
 
@@ -123,6 +123,14 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - "Save" and "Change the password": small pills from 800 px, the full width on a phone.
 - "Save" is the white button. It is outlined while the artist application is open: there, "Send my application" is white.
 - `/unauthorized`: title, sentence and one white button, without a panel.
+- Lowest contrast: 9.81 to 1.
+
+**Privacy policy** (step 2.16, `styles/policy.css`)
+- One panel of 820 px at most, on the right from 960 px. The list of the parts is on the left and stays in place. Below 960 px it is above the panel.
+- Titles of the parts: `--t-sub`, 8 px above their text. 32 px between two parts.
+- A part opens 112 px from the top of the screen: 80 px for every page (`base.css`) and 32 px here.
+- The panel does not fade in: on a small phone it is more than seven screens high. Only the title does.
+- "Open Instagram" stays outlined: it is a way to ask a question, not the main action of the page. The page has no white button.
 - Lowest contrast: 9.81 to 1.
 
 ## The style

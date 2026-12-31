@@ -61,6 +61,10 @@
   font-size: var(--t-small);
 }
 
+.night-what {
+  overflow-wrap: anywhere;
+}
+
 .night-state {
   display: grid;
   gap: var(--space-3);
@@ -255,6 +259,13 @@
   padding-bottom: var(--space-4);
 }
 
+/* Two actions side by side do not fit on the smallest phones. */
+@media (max-width: 374px) {
+  .night-actions {
+    flex-wrap: wrap;
+  }
+}
+
 /* Desktop */
 @media (min-width: 800px) {
   .hero-photo {
@@ -272,6 +283,11 @@
     grid-template-columns: 1fr auto;
     align-items: center;
     gap: var(--space-4) var(--space-6);
+  }
+
+  .night-date,
+  .night-price {
+    white-space: nowrap;
   }
 
   .night-state > .button {
@@ -326,10 +342,5 @@
 @media (min-width: 1000px) {
   .night-ready {
     grid-template-columns: auto 1fr auto auto;
-  }
-
-  .night-date,
-  .night-price {
-    white-space: nowrap;
   }
 }

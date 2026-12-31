@@ -279,7 +279,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.15 Account `[x]`
 - `/privacy-account`, and `/unauthorized`
 
-### 2.16 Privacy policy `[ ]`
+### 2.16 Privacy policy `[x]`
 - `/privacy`
 - Then the first pull request: the public pages.
 

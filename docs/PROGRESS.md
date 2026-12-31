@@ -454,3 +454,49 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.16, Privacy policy (`/privacy`), on `feat/new-look`, then the first pull request.
+
+## 2026-12-31 14:02 | Step 2.16, Privacy policy in the new look, end of the public pages
+- `/privacy` has the new look: small titles, less space between the parts, and the panel lines up with the header and the footer. No word, date or link is changed. Values: `DESIGN.md`, "Privacy policy".
+- Corrected: an address that names one part, like `/privacy#rights`, stayed at the top of the page. It now opens at that part. A new test checks it. From the list, a part now stops closer to the header.
+- All the public pages were compared together, on phone and desktop, in English and French: titles, places, panels, space and buttons are the same, and no page has more than one white button.
+- Corrected in that comparison: on the front page, "Voir toutes les soirées" was cut on a 320 px phone, and a very long name of a night went past the panel. On Reserve, a very long place went past the edge of a 320 px phone. On other screens and with normal names, the front page has the same sizes as before.
+- Files: `PrivacyPolicy.jsx`, `policy.css`, `front-page.css`, `pages.css`, `AppRoutes.test.jsx`.
+- Checked in Chrome from 320 to 1920 px, in English and French: every link of the list, addresses with a part, very long names, less motion, keyboard. Lowest text contrast on `/privacy`: 9.81 to 1. Nothing goes past the edge of the screen. The database is the same as before.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Pull request, the first of two: [New look for the public pages](https://github.com/aggniomar/raveos/compare/main...feat/new-look?quick_pull=1&title=New%20look%20for%20the%20public%20pages&body=Steps%202.8%20to%202.16.%20Every%20public%20page%20has%20the%20new%20look%3A%20black%20with%20fine%20grey%20particles%20that%20fall%20like%20snow%2C%20flat%20grey%20panels%2C%20small%20titles%2C%20small%20buttons%2C%20and%20parts%20that%20fade%20in%20once.%20Only%20the%20look%20changes%3A%20every%20text%2C%20rule%20and%20function%20stays.%20The%20back%20office%20pages%20come%20in%20a%20second%20pull%20request.%20They%20already%20use%20the%20new%20shared%20colours%2C%20sizes%20and%20panels.%0A%0A%2A%2APage%20by%20page%2A%2A%0A-%20Front%20page%3A%20small%20name%20and%20slogan%2C%20the%20next%20night%20in%20one%20flat%20panel%2C%20the%20crowd%20photo%20rising%20from%20the%20bottom.%0A-%20Nights%3A%20smaller%20cards%2C%20and%20one%20wide%20panel%20when%20there%20is%20only%20one%20night.%0A-%20Reserve%20a%20night%3A%20the%20night%20and%20the%20form%20in%20two%20equal%20panels.%0A-%20Reservation%20saved%3A%20one%20ticket%20in%20two%20halves%2C%20with%20a%20smaller%20reference.%0A-%20Book%20an%20artist%3A%20cards%20like%20the%20nights%2C%20the%20request%20beside%20them%2C%20one%20panel%20for%20each%20past%20request.%0A-%20Login%20and%20Register%3A%20a%20full%20photo%20with%20one%20small%20panel.%0A-%20Account%3A%20small%20panels%20in%20two%20columns.%0A-%20Privacy%20policy%3A%20one%20panel%2C%20with%20the%20list%20of%20its%20parts%20beside%20it.%20No%20word%20is%20changed.%0A%0A%2A%2ACorrected%20on%20the%20way%2A%2A%0A-%20Book%20an%20artist%3A%20an%20artist%20who%20opened%20a%20request%20saw%20two%20white%20buttons.%20Now%20there%20is%20one.%0A-%20Account%3A%20the%20same%20with%20the%20artist%20application%20open.%0A-%20Account%3A%20a%20very%20long%20artist%20name%20pushed%20the%20panels%20past%20the%20edge%20of%20a%20phone.%0A-%20Front%20page%3A%20on%20the%20smallest%20phones%2C%20%22See%20all%20nights%22%20was%20cut%20in%20French.%20A%20very%20long%20name%20of%20a%20night%20went%20past%20the%20panel.%0A-%20Reserve%20a%20night%3A%20a%20very%20long%20place%20went%20past%20the%20edge%20of%20a%20phone.%0A-%20Privacy%20policy%3A%20an%20address%20that%20names%20one%20part%2C%20like%20%2Fprivacy%23rights%2C%20now%20opens%20at%20that%20part.%0A%0A%2A%2AChecked%2A%2A%0A-%20Chrome%20from%20320%20to%201920%20px%2C%20in%20English%20and%20French%3A%20normal%2C%20empty%2C%20loading%20and%20error%20states%2C%20very%20long%20texts%2C%20keyboard%2C%20reduced%20motion.%0A-%20Text%20contrast%20is%20at%20least%204.5%20to%201%20on%20every%20page.%0A-%20Real%20reservation%2C%20artist%20request%2C%20sign-up%2C%20sign-in%20and%20account%20changes%20on%20the%20local%20database.%20The%20test%20records%20were%20removed.%0A-%20160%20frontend%20tests%2C%20lint%20and%20build%20pass.%20The%20backend%20is%20not%20changed.%0A%0A%2A%2ANot%20tested%2A%2A%0A-%20Safari%2C%20Firefox%20and%20a%20real%20phone.%0A-%20A%20real%20WhatsApp%20message%3A%20the%20club%20has%20no%20number%20yet.%0A-%20A%20photo%20really%20uploaded%20in%20the%20new%20look.)
+- Its title: "New look for the public pages". Its text:
+
+  > Steps 2.8 to 2.16. Every public page has the new look: black with fine grey particles that fall like snow, flat grey panels, small titles, small buttons, and parts that fade in once. Only the look changes: every text, rule and function stays. The back office pages come in a second pull request. They already use the new shared colours, sizes and panels.
+  >
+  > **Page by page**
+  > - Front page: small name and slogan, the next night in one flat panel, the crowd photo rising from the bottom.
+  > - Nights: smaller cards, and one wide panel when there is only one night.
+  > - Reserve a night: the night and the form in two equal panels.
+  > - Reservation saved: one ticket in two halves, with a smaller reference.
+  > - Book an artist: cards like the nights, the request beside them, one panel for each past request.
+  > - Login and Register: a full photo with one small panel.
+  > - Account: small panels in two columns.
+  > - Privacy policy: one panel, with the list of its parts beside it. No word is changed.
+  >
+  > **Corrected on the way**
+  > - Book an artist: an artist who opened a request saw two white buttons. Now there is one.
+  > - Account: the same with the artist application open.
+  > - Account: a very long artist name pushed the panels past the edge of a phone.
+  > - Front page: on the smallest phones, "See all nights" was cut in French. A very long name of a night went past the panel.
+  > - Reserve a night: a very long place went past the edge of a phone.
+  > - Privacy policy: an address that names one part, like /privacy#rights, now opens at that part.
+  >
+  > **Checked**
+  > - Chrome from 320 to 1920 px, in English and French: normal, empty, loading and error states, very long texts, keyboard, reduced motion.
+  > - Text contrast is at least 4.5 to 1 on every page.
+  > - Real reservation, artist request, sign-up, sign-in and account changes on the local database. The test records were removed.
+  > - 160 frontend tests, lint and build pass. The backend is not changed.
+  >
+  > **Not tested**
+  > - Safari, Firefox and a real phone.
+  > - A real WhatsApp message: the club has no number yet.
+  > - A photo really uploaded in the new look.
+
+- Next: step 2.17, back office menu and dashboard (`/dashboard`), on the new branch `feat/new-look-office`, started from the end of `feat/new-look`.
