@@ -431,3 +431,14 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
 - Next: step 2.14, Register (`/register`), on `feat/new-look`.
+
+## 2026-12-31 13:47 | Step 2.14, Register in the new look
+- `/register` has the same look as `/login`: the photo comes out of the black and goes back into it, the panel is 440 px wide (before 520 px), the title is small and the white button is a small pill. Every text, link, check, tick box and message is kept: the sign-up code is not changed.
+- The class `auth-soft` is gone: its values are now the normal ones of `auth.css`. `/login` has exactly the same positions, sizes and fonts as before, measured on six screen sizes in both languages. Values: `DESIGN.md`, "Login and Register".
+- Files: `Register.jsx`, `Login.jsx` (one class name) and `auth.css`.
+- Checked in Chrome from 320 to 1920 px, in English and French: empty, field errors, privacy policy not ticked, email already used, server error, too many attempts, sending, account created, a very long name and email, less motion, keyboard. Someone already signed in does not see the form: each of the five roles lands on its page. Lowest text contrast: 5.04 to 1. Nothing is wider than the screen.
+- One real sign-up on the local database, in the browser: the account was created with the customer role, the privacy date saved and no marketing consent, then it signed in. The same email a second time was refused. The test records were removed, and the database is the same as before.
+- Not tested: too many real attempts (sample answer only), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.15, Account (`/privacy-account`, and `/unauthorized`), on `feat/new-look`.

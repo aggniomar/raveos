@@ -273,7 +273,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.13 Login `[x]`
 - `/login`
 
-### 2.14 Register `[ ]`
+### 2.14 Register `[x]`
 - `/register`
 
 ### 2.15 Account `[ ]`

@@ -31,7 +31,7 @@ export default function Login() {
   }
 
   return (
-    <FadeIn as="section" className="auth auth-soft">
+    <FadeIn as="section" className="auth">
       <img
         className="auth-photo"
         src="/club/about-photo-3.webp"
