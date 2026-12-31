@@ -420,3 +420,14 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The artists on them are samples.
 - Next: step 2.13, Login (`/login`), on `feat/new-look`.
+
+## 2026-12-31 13:42 | Step 2.13, Login in the new look
+- `/login` has the new look: the photo comes out of the black and goes back into it, the particles show, and the panel is smaller, with a small title and a small white button. Every text, link, check, message and redirection is kept: the sign-in code is not changed. Values: `DESIGN.md`, "Login".
+- Files: `Login.jsx` and `auth.css`. The new rules only apply with the class `auth-soft`, so `/register` looks the same as before: checked on phone and desktop.
+- Checked in Chrome from 320 to 1920 px, in English and French: empty, field errors, wrong password, server error, too many attempts, sending, a very long email, less motion, keyboard. Lowest text contrast: 5.43 to 1. Nothing is wider than the screen.
+- Redirections, with sample answers: each of the five roles lands on its page, a visitor goes back to the page they came from, a page that is not allowed leads to the front page, and someone already signed in does not see the form.
+- One real sign-in on the local database, in the browser: a wrong password was refused, then the right one opened the account page the visitor had asked for. The test records were removed, and the database is the same as before.
+- Not tested: too many real attempts (sample answer only), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.14, Register (`/register`), on `feat/new-look`.

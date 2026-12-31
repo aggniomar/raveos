@@ -31,8 +31,38 @@
   white-space: nowrap;
 }
 
+/* The photo comes out of the black and goes back into it. */
+.auth-soft .auth-photo {
+  -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+.auth-soft .auth-panel {
+  max-width: 440px;
+}
+
+.auth-soft h1 {
+  font-size: var(--t-sub);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+/* High enough for a finger. The sentence stays where it is. */
+@media (pointer: coarse), (max-width: 799px) {
+  .auth-soft .auth-other a {
+    display: inline-block;
+    margin-block: -11px;
+    padding-block: 11px;
+  }
+}
+
 @media (min-width: 800px) {
   .auth {
     padding: 104px max(var(--gutter), calc((100% - var(--max)) / 2)) var(--space-6);
+  }
+
+  .auth-soft .form > .button {
+    justify-self: start;
   }
 }

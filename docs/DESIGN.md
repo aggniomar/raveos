@@ -109,6 +109,13 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - Artist application: short fields two by two from 560 px.
 - Lowest contrast: 9.66 to 1.
 
+**Login** (step 2.13, `styles/auth.css`, class `auth-soft`)
+- The photo fills the screen. It comes out of the black over its first 25% and goes back into it over its last 25%, like "Planning your own night?".
+- One panel of 440 px at most: on the right from 800 px, the whole width on a phone.
+- Title: `--t-sub`, 8 px above its sentence. The white button is a small pill from 800 px, and takes the full width on a phone.
+- The link under the form has a touch area of 45 px on a phone.
+- Lowest contrast: 5.43 to 1, over the lights of the stage on a phone.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.

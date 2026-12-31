@@ -270,7 +270,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.12 Book an artist `[x]`
 - `/book-artist`, with the artist application and profile forms
 
-### 2.13 Login `[ ]`
+### 2.13 Login `[x]`
 - `/login`
 
 ### 2.14 Register `[ ]`
