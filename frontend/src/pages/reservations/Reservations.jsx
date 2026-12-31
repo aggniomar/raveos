@@ -140,12 +140,12 @@ function Reservation({ item, busy, onConfirm, onAdmit, onCancel }) {
         </div>
         <div>
           <dt>{t("office.tickets")}</dt>
-          <dd>{`${item.quantity} x ${ticketTypeName(item.ticketType, t)}`}</dd>
+          <dd className="door-count">{`${item.quantity} x ${ticketTypeName(item.ticketType, t)}`}</dd>
           <dd>{money(item.total)}</dd>
         </div>
       </dl>
       {item.status === "PENDING" && <p className="door-note">{t("officeReservations.heldUntil", { date: formatMoment(item.expiresAt) })}</p>}
-      {item.admitted > 0 && <p className="door-note">{t("officeReservations.inside", { admitted: item.admitted, quantity: item.quantity })}</p>}
+      {item.admitted > 0 && <p className="door-note door-count">{t("officeReservations.inside", { admitted: item.admitted, quantity: item.quantity })}</p>}
       <div className="door-actions">
         {["PENDING", "EXPIRED"].includes(item.status) && (
           <button className="button button-large" type="button" disabled={busy} onClick={onConfirm}>{t("office.confirm")}</button>
@@ -174,9 +174,9 @@ function Door({ item, busy, onClose, onAdmit }) {
         <br />
         {item.eventName}, {formatDay(item.eventDate)}
         <br />
-        {t("officeReservations.inside", { admitted: item.admitted, quantity: item.quantity })}
+        <span className="door-count">{t("officeReservations.inside", { admitted: item.admitted, quantity: item.quantity })}</span>
       </p>
-      <div className="form">
+      <div className="form door-form">
         <Field id="people" as="select" label={t("officeReservations.people")} value={people} onChange={(event) => setPeople(Number(event.target.value))}>
           {Array.from({ length: left }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
         </Field>

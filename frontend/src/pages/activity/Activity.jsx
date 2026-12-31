@@ -43,7 +43,7 @@ export default function Activity() {
                   <strong>{serverText(item.title)}</strong>
                   <small>{label("activityType", item.type)}</small>
                 </td>
-                <td data-label={t("officeActivity.who")}>
+                <td className="row-long" data-label={t("officeActivity.who")}>
                   <span>
                     {person(item) || t("officeActivity.system")}
                     {person(item) && <small>{label("roles", item.actorRole)}</small>}

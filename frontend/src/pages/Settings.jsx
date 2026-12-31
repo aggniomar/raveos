@@ -25,7 +25,7 @@ export default function Settings() {
       <header className="office-head">
         <h1>{t("office.settings")}</h1>
       </header>
-      <div className="panels">
+      <div className="panels settings-panels">
         <form className="panel glass form" onSubmit={(event) => { event.preventDefault(); save(preferences); }}>
           <h2>{t("officeSettings.display")}</h2>
           <Field

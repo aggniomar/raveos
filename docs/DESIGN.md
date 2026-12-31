@@ -133,6 +133,53 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - "Open Instagram" stays outlined: it is a way to ask a question, not the main action of the page. The page has no white button.
 - Lowest contrast: 9.81 to 1.
 
+**Back office, shared parts and dashboard** (step 2.17, `styles/office.css`)
+- Nothing fades in here, on any page: the team needs the numbers, the lists and the forms at once.
+- Page: 1120 px at most, like the public pages. Title `--t-title`, its sentence 8 px below, then 24 px. Every smaller title is `--t-sub`.
+- Menu from 1100 px: a flat panel of 240 px. Lines of 36 px, 44 px on a touch screen, 12 px between the groups, so it fits on a screen 768 px high. The page that is open has white at 14%. The search looks like a field.
+- Below 1100 px: the logo and "Menu" directly on the page, like the public header. In the window, lines have the height `--control`.
+- Figures: label 13 px, number 20 to 28 px (2vw), weight 600, help 13 px. 16 px inside.
+- Table: one flat panel around the whole list, 8 px and 24 px inside. Under 860 px, 16 px inside, and each row is a block.
+- Loading, error and nothing to show: one flat panel, 24 px inside.
+- Status: 13 px, 2 px and 10 px inside.
+- Window: title `--t-sub`, on the same line as "Close". A very long name goes to the next line.
+- Dashboard: panels 16 px apart, 16 px inside, 24 px from 860 px. Chart of the months 240 px high with bars of 40 px, lines of 4 px. No line above the first item of a short list. No white button: the quick actions are equal.
+- Lowest contrast: 5.39 to 1, in the phone menu over the white bars of the chart.
+
+**Reservations and door** (step 2.18, `styles/office.css`)
+- The door is used on a phone, in the dark, in a hurry. Admit and the number of people are the exception to the small sizes.
+- Large button (`button-large`), and the list "People coming in now": 64 px high on a phone and on a touch screen, text 20 px in the button and 24 px in the list, weight 600. With a mouse, from 860 px: 48 px high, 16 px text.
+- Number of tickets, and how many are inside (`door-count`): 20 px, weight 600, on the card and in the window.
+- Reference: 24 px, weight 600, on one line.
+- Admit is white on every reservation that can enter. This is the exception to "one white button": the finger must find it at once, and the list opens on the reservations to confirm, where no button is white. Confirm is outlined.
+- Cancel is 12 px below the large button.
+- Card: 16 px inside, 24 px from 860 px. From there, the buttons are on the right in 180 px, in the middle of the height. Cards 16 px apart.
+- Lowest contrast: 7 to 1 on the page, in the menu, and 13.17 to 1 in the window.
+
+**Tickets** (step 2.19, `styles/office.css`)
+- Only shared parts: figures, search, table, windows. The page has no style of its own.
+- Search with two lists: from 640 to 1199 px, the search has its own line, then the two lists and the button. From 1200 px, everything is on one line.
+- Column of the night (`row-long`): 7em at least. A very long name goes to the next line.
+- The question before cancelling breaks a very long name too.
+- Lowest contrast: 5.39 to 1.
+
+**Events** (step 2.20, `styles/office.css`)
+- Night in the list, from 860 px: photo of 128 x 96 px, name, date and place in the middle of the height, then 320 px with the status, the seats and the actions. About 128 px high. On a phone: photo of 96 px beside the text, the rest below.
+- Form: the hours (`form-row-short`) and the three prices are side by side from 360 px, also on a phone. Long texts start at 96 px high in every window, and can be pulled larger.
+- Equipment: the quantity is 80 px wide. 8 px between two items. Loading and error have no lines around them inside a form.
+- "Remove the photo" starts under the edge of the photo.
+- Lowest contrast: 7 to 1.
+
+**Calendar, equipment, artists, applications, artist bookings, users, activity and settings** (steps 2.21 to 2.28, `styles/office.css`)
+- Calendar: one flat panel. From 860 px, days at least 96 px high with thin lines between them, and today has a white outline with round corners. A night is 28 px high with a mouse, `--control` on a touch screen. Below 860 px it is a list of the days, and there is no empty panel in a month without a night.
+- Equipment and applications: photo of 56 px, lines 12 px apart, 16 px inside. On a phone, the status and the button of an application are under the name.
+- Artists: cards of 220 px at least, photo of 96 px beside the text on a phone.
+- Photo in a window: 48% of the height of the screen at most.
+- Artist bookings and activity: the columns of the artist, the event and the person (`row-long`) break a very long name.
+- Settings: two equal columns from 960 px, the display on the left, the language and the account on the right.
+- Users and activity: only shared parts.
+- Contrast not measured yet on these pages.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
@@ -341,8 +388,8 @@ Step 2.6, 30 December 2026. The same black, glass, white and Inter. These parts 
 | Part | Class | What to know |
 |---|---|---|
 | Page | `office-page`, `office-head` | One title, and one white button at most |
-| Menu | `office-side` | Glass, 240 px wide from 1100 px. Below that, a bar and a window with rows of 48 px |
-| Figures | `figures` | Label, number in `--t-sub` or larger, one line of help |
+| Menu | `office-side` | 240 px wide from 1100 px. Below that, a bar and a window. Sizes: "The new look" |
+| Figures | `figures` | Label, number, one line of help. Sizes: "The new look" |
 | Table | `rows` | Under 860 px each row becomes a block, with the name of each value on the left. Actions are underlined words |
 | Status | `status`, `status-strong` | Outlined. White only when someone must do something |
 | Window | `dialog` | `--solid`, 640 px at most. Closed with Escape, Close, or a click beside it |

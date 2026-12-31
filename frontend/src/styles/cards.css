@@ -34,31 +34,6 @@
   letter-spacing: -0.02em;
 }
 
-/* The page of the night has the whole text. */
-.photo-card-about {
-  display: -webkit-box;
-  overflow: hidden;
-  margin-top: var(--space-2);
-  font-size: var(--t-small);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.photo-card-date {
-  color: var(--white);
-  font-weight: 600;
-}
-
-.photo-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-4);
-}
-
 /* Name and value on one line: the summary of a reservation. */
 :where(h1, h2, h3) + .facts {
   margin-top: var(--space-5);

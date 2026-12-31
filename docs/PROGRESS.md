@@ -500,3 +500,66 @@ Add only. Never delete an older entry.
   > - A photo really uploaded in the new look.
 
 - Next: step 2.17, back office menu and dashboard (`/dashboard`), on the new branch `feat/new-look-office`, started from the end of `feat/new-look`.
+
+## 2026-12-31 14:12 | Step 2.17, back office menu and dashboard in the new look
+- Branch `feat/new-look-office`, started from the end of `feat/new-look`. The first pull request still waits for Omar.
+- Shared parts: menu, search, page title, figures, table, status, window, and the loading, error and empty states. Smaller sizes, flat panels. A table now lies on one panel. Exact values in `DESIGN.md`.
+- Dashboard: smaller numbers and charts, thinner lines. Nothing fades in.
+- Only `styles/office.css` changed. No component, text, role rule, link or CSV export was touched.
+- Corrected on the way: a very long name of a night or an artist pushed the short lists and the search results past their panel, and made a phone zoom out. On a touch screen from 1100 px, the lines of the menu now have their 44 px: the old rule was never used.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager, staff and artist; normal, empty, loading and error; very long names and very large numbers; search closed, open, loading, error, empty and with results; phone menu with Escape; keyboard; less motion. Staff see no revenue, no users, no activity page and two quick actions, as before.
+- Every other back office page opened on phone and desktop, with its first window, and at 860, 1100 and 1280 px in French: nothing past the edge with normal names. Lowest text contrast: 5.39 to 1. The database is the same as before.
+- Seen, not changed:
+  - Artist bookings: a name of more than 100 letters without a space makes the table wider than the screen. It was so before: step 2.25.
+  - Search with Ctrl K: the focus lands on "Close" and not in the field, so the first letters typed are lost. It was so before, and it is a function, not the look.
+  - Dashboard at 320 px: amounts above one billion DH touch the title of the chart.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.18, reservations and door (`/reservations`), on the same branch `feat/new-look-office`.
+
+## 2026-12-31 15:20 | Step 2.18, reservations and door in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- `/reservations` and the window "Admit": smaller reference and calmer cards, but Admit, the list of people and the number of people stay large for a phone in the dark. Exact values in `DESIGN.md`.
+- Changed: `styles/office.css`, and four class names in `Reservations.jsx`. No function, text, role rule or link was touched.
+- Decided: Admit stays white on every reservation that can enter. Confirm is outlined.
+- Corrected on the way: a very long name of a night went past the edge of the window "Admit". On a finished reservation, an empty line under the text is gone.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager and staff; every status; nobody, a part and everyone inside; one and many people; loading, error, nothing waiting, nothing found, several pages; a refusal, a busy button, the question before cancelling; very long names and large amounts; keyboard; less motion. Nothing past the edge, touch areas of 44 px at least. Lowest text contrast: 7 to 1.
+- Real run on the local database: two reservations made, one confirmed and admitted in two parts (1, then 2), one cancelled. The seat count of the night was right. The test records were removed and the database is the same as before.
+- Not tested: Safari, Firefox, a real phone, a touch tablet wider than 860 px.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.19, tickets (`/tickets`), on the same branch `feat/new-look-office`.
+
+## 2026-12-31 16:57 | Step 2.19, tickets in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- `/tickets` already had most of the new look from the shared parts of step 2.17. Corrected: the search with two lists between 640 and 1199 px, where the button was alone on a line, and very long names, which made the table and the question before cancelling wider than their place.
+- Changed: `styles/office.css`, `styles/messages.css`, and one class name in `Tickets.jsx`. No function, text, role rule or link was touched. Artist bookings also has two lists and gets the same search.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager and staff; every status; ticket of a reservation and of the team; a night that is not found; no figures, loading, error, no ticket, nothing found, several pages; the windows new, edit and view; form with errors, refused and busy; the question before cancelling and a cancel that fails; very long names and large amounts; keyboard; less motion. Nothing past the edge, touch areas of 44 px at least. Lowest text contrast: 5.39 to 1.
+- Real run on the local database: one ticket made, edited, viewed and cancelled. The test records were removed and the database is the same as before.
+- Not tested: Safari, Firefox, a real phone.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.20, events (`/events`), on the same branch.
+
+## 2026-12-31 17:02 | Step 2.20, events in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- `/events`, with the windows view, new and edit: calmer and lower rows, and a shorter form on a phone. Exact values in `DESIGN.md`.
+- Changed: `styles/office.css`, and one class name in `EventForm.jsx`. No function, text, role rule or link was touched.
+- Corrected on the way: a very long place or equipment name went past the edge of its panel.
+- Smaller boxes for long texts and the place of "Remove the photo" are shared: the forms of artists, equipment and artist bookings have them too. These pages, users and calendar were opened on phone and desktop: nothing past the edge.
+- Checked in Chrome from 320 to 1920 px, in English and French, with sample answers: administrator, manager and staff (staff only see "View", as before); every status; empty and full nights; loading, error, no night, nothing found; form with errors, refused and busy; equipment loading, failed, none, in repair and not free; the questions before cancelling and deleting; very long names and large numbers; keyboard; less motion. Touch areas of 44 px at least. Lowest text contrast: 7 to 1.
+- Real run on the local database: one night made, edited, viewed, cancelled and deleted. The test records were removed and the database is the same as before.
+- Not tested: Safari, Firefox, a real phone, sending a real photo.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git.
+- Next: step 2.21, calendar (`/calendar`), on the same branch.
+
+## 2026-12-31 17:15 | Steps 2.21 to 2.28, the last back office pages in the new look
+- Branch `feat/new-look-office`. The first pull request still waits for Omar.
+- Omar asked for all the remaining pages in one go, and will do the checks in the browser later.
+- Calendar, equipment, artists, applications, artist bookings, users, activity and settings. Exact values in `DESIGN.md`. Most of these pages already had the shared parts of 2.17 to 2.20.
+- Changed: `styles/office.css`, and class names in `Settings.jsx`, `Bookings.jsx`, `ArtistRequests.jsx` and `Activity.jsx`. No function, text, role rule or link was touched. Three card styles that no page uses were removed from `cards.css`.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Not tested: these eight pages were not opened in a browser. No screenshots, contrast, keyboard, phone or French check, and no real run.
+- Next: step 2.29. Look at every page, then the second pull request.

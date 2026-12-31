@@ -89,8 +89,8 @@ export default function ArtistRequests({ readPage, isArtist = false }) {
                   <strong>{request.customerName}</strong>
                   <small>{request.reference || "—"}</small>
                 </td>
-                {!isArtist && <td data-label={t("office.artist")}>{request.artistName}</td>}
-                <td data-label={t("officeRequests.event")}>{request.eventType}</td>
+                {!isArtist && <td className="row-long" data-label={t("office.artist")}>{request.artistName}</td>}
+                <td className="row-long" data-label={t("officeRequests.event")}>{request.eventType}</td>
                 <td className="one-line" data-label={t("office.date")}>{formatDay(request.eventDate)}</td>
                 <td className="one-line" data-label={t("office.price")}>{money(request.quotedPrice)}</td>
                 <td data-label={t("office.status")}><Status of="requestStatus" value={request.status} /></td>

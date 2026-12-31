@@ -164,7 +164,7 @@ function OfficeBookings() {
             {bookings.map((booking) => (
               <tr key={booking.id}>
                 <td className="row-title"><strong>{nightOf(booking)}</strong></td>
-                <td data-label={t("office.artist")}>{artistName(booking.artist) || "—"}</td>
+                <td className="row-long" data-label={t("office.artist")}>{artistName(booking.artist) || "—"}</td>
                 <td className="one-line" data-label={t("office.date")}>{formatDay(booking.bookingDate)}</td>
                 <td className="one-line" data-label={t("officeBookings.amount")}>{money(booking.amount)}</td>
                 <td data-label={t("office.status")}><Status of="bookingStatus" value={booking.status} /></td>

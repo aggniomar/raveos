@@ -8,9 +8,9 @@
 }
 
 .office-page {
-  max-width: 1280px;
+  max-width: calc(var(--max) + 2 * var(--space-7));
   margin-inline: auto;
-  padding: 104px var(--gutter) var(--space-8);
+  padding: 88px var(--gutter) var(--space-8);
 }
 
 .office-head {
@@ -19,17 +19,22 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 
-.office-head h1 {
-  font-size: clamp(2.5rem, 4.5vw, 4rem);
+.office-head > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.office-head h1 + p {
+  margin-top: var(--space-2);
 }
 
 .office-page h2 {
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  font-size: var(--t-sub);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .office-page > * + *:not(.office-head) {
@@ -39,7 +44,7 @@
 /* Menu */
 .office-nav {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .office .office-link {
@@ -48,7 +53,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   width: 100%;
-  min-height: 40px;
+  min-height: 36px;
   padding: var(--space-1) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-s);
@@ -72,6 +77,7 @@
 
 .office .office-search-button {
   border-color: var(--control-line);
+  background-color: var(--field);
 }
 
 .office kbd,
@@ -110,11 +116,11 @@
 }
 
 .menu.office-menu .office-link {
-  min-height: 48px;
+  min-height: var(--control);
 }
 
 .menu.office-menu .text-link:not(.menu-close) {
-  min-height: 48px;
+  min-height: var(--control);
   padding: 0 var(--space-3);
   font-size: var(--t-body);
   letter-spacing: 0;
@@ -149,7 +155,7 @@
     left: 12px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
     width: 240px;
     padding: var(--space-4) var(--space-3);
     overflow-y: auto;
@@ -181,13 +187,17 @@
   padding: var(--space-4);
 }
 
+.figures dt {
+  font-size: var(--t-small);
+}
+
 .figures dd {
   margin-top: var(--space-1);
   color: var(--white);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -200,7 +210,7 @@
 }
 
 @media (pointer: coarse) {
-  .office-link {
+  .office .office-link {
     min-height: 44px;
   }
 }
@@ -226,10 +236,29 @@
   }
 }
 
+/* With two lists: the search has its own line, so that no text is cut and the button is not alone. */
+@media (min-width: 640px) and (max-width: 1199px) {
+  .filters:has(.form-field:nth-child(3)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .filters:has(.form-field:nth-child(3)) > .filters-search {
+    grid-column: 1 / -1;
+  }
+}
+
 /* A list with columns. On a small screen, each row becomes a block with the name of each value. */
 .rows {
   width: 100%;
-  border-collapse: collapse;
+  padding: var(--space-2) var(--space-5);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  color: var(--on-glass);
   text-align: left;
 }
 
@@ -249,9 +278,14 @@
 }
 
 /* Only a name or an email may break in the middle of a word. */
-.rows .row-title {
+.rows .row-title,
+.rows .row-long {
   min-width: 9em;
   overflow-wrap: anywhere;
+}
+
+.rows .row-long {
+  min-width: 7em;
 }
 
 .rows small {
@@ -312,6 +346,14 @@ body[data-density="comfortable"] .rows td {
     display: block;
   }
 
+  .rows {
+    padding: 0 var(--space-4);
+  }
+
+  .rows tbody tr:first-child {
+    border-top: 0;
+  }
+
   .rows thead {
     position: absolute;
     overflow: hidden;
@@ -347,7 +389,7 @@ body[data-density="comfortable"] .rows td {
   }
 
   .row-title {
-    font-size: 1.125rem;
+    font-size: var(--t-sub);
   }
 
   .rows .row-actions {
@@ -367,7 +409,7 @@ body[data-density="comfortable"] .rows td {
 
 .status {
   display: inline-block;
-  padding: 3px var(--space-3);
+  padding: 2px 10px;
   border: 1px solid var(--control-line);
   border-radius: var(--pill);
   color: var(--white);
@@ -388,6 +430,16 @@ body[data-density="comfortable"] .rows td {
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-5);
+}
+
+/* Loading, error and nothing to show: one flat panel, like on the public pages. */
+.office-page > :is(.notice, .loading) {
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 /* A window over the page */
@@ -416,14 +468,15 @@ body[data-density="comfortable"] .rows td {
   align-items: start;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .dialog-head h2 {
-  padding-top: 6px;
+  min-width: 0;
+  padding-top: calc((var(--control) - 1.3em) / 2);
   color: var(--white);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: 1.1;
+  font-size: var(--t-sub);
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -434,6 +487,7 @@ body[data-density="comfortable"] .rows td {
 
 .dialog-lead {
   margin-bottom: var(--space-5);
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 640px) {
@@ -469,6 +523,15 @@ body[data-density="comfortable"] .rows td {
   font-weight: 500;
 }
 
+.search-results a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-results a > small {
+  flex: none;
+}
+
 /* Reservations and door */
 .door-list {
   display: grid;
@@ -489,9 +552,9 @@ body[data-density="comfortable"] .rows td {
 }
 
 .door-card .door-card-main h2 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .door-facts {
@@ -516,38 +579,72 @@ body[data-density="comfortable"] .rows td {
   color: var(--white);
 }
 
+/* The number of people: read in the dark, in a hurry. */
+.door-card .door-count,
+.dialog .door-count {
+  color: var(--white);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .door-actions {
   display: grid;
   justify-items: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
 }
 
+.door-actions:empty {
+  display: none;
+}
+
+/* For a finger at a dark door. Smaller for a mouse: see below. */
 .button-large {
   width: 100%;
-  min-height: 72px;
-  font-size: var(--t-sub);
+  min-height: 64px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.door-form .form-field select {
+  min-height: 64px;
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
 @media (min-width: 560px) {
   .door-facts {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 860px) {
   .door-card {
-    grid-template-columns: 1fr 220px;
+    grid-template-columns: minmax(0, 1fr) 180px;
     padding: var(--space-5);
+    gap: 0 var(--space-6);
   }
 
   .door-card > * {
     grid-column: 1;
   }
 
+  .door-card > * + :not(.door-actions) {
+    margin-top: var(--space-4);
+  }
+
   .door-card > .door-actions {
     grid-column: 2;
     grid-row: 1 / span 4;
     align-content: center;
+  }
+}
+
+@media (min-width: 860px) and (pointer: fine) {
+  .button-large,
+  .door-form .form-field select {
+    min-height: 48px;
+    font-size: 1rem;
   }
 }
 
@@ -568,15 +665,12 @@ body[data-density="comfortable"] .rows td {
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.panel .panel-head h2 {
-  font-size: var(--t-sub);
+  margin-bottom: var(--space-3);
 }
 
 .panel-actions {
   display: flex;
+  flex-wrap: wrap;
   margin-inline: calc(var(--space-3) * -1);
 }
 
@@ -585,7 +679,7 @@ body[data-density="comfortable"] .rows td {
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: var(--space-2);
-  height: 280px;
+  height: 240px;
 }
 
 .month-bars li {
@@ -601,22 +695,23 @@ body[data-density="comfortable"] .rows td {
 .month-bar {
   flex: none;
   align-self: center;
-  width: min(100%, 72px);
-  height: calc((100% - 88px) * var(--share));
+  width: min(100%, 40px);
+  height: calc((100% - 104px) * var(--share));
   min-height: 2px;
   margin-block: var(--space-2);
-  border-radius: 6px 6px 0 0;
+  border-radius: 4px 4px 0 0;
   background: var(--white);
 }
 
 .month-bars strong {
   color: var(--white);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .line-bars {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .line-bars > div {
@@ -637,7 +732,7 @@ body[data-density="comfortable"] .rows td {
 /* How full, or how much of the largest. The number is always written next to it. */
 .meter {
   overflow: hidden;
-  height: 6px;
+  height: 4px;
   border-radius: var(--pill);
   background: rgba(255, 255, 255, 0.18);
 }
@@ -662,10 +757,27 @@ body[data-density="comfortable"] .rows td {
   border-top: 1px solid var(--line);
 }
 
+.short-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.short-list li:last-child {
+  padding-bottom: 0;
+}
+
+.short-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.short-list .status {
+  flex: none;
+}
+
 .short-list strong {
   color: var(--white);
   font-weight: 500;
-  overflow-wrap: anywhere;
 }
 
 @media (min-width: 860px) {
@@ -708,11 +820,30 @@ body[data-density="comfortable"] .rows td {
   font-weight: 600;
 }
 
+.form-group section {
+  display: grid;
+  gap: var(--space-2);
+}
+
 .gear-pick {
   display: grid;
-  grid-template-columns: 1fr 96px;
+  grid-template-columns: minmax(0, 1fr) 80px;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
+}
+
+.gear-pick .choice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gear-pick .choice:only-child {
+  grid-column: 1 / -1;
+}
+
+.gear-pick .form-field select {
+  padding-inline: var(--space-3) var(--space-6);
+  background-position: right var(--space-3) center;
 }
 
 .gear-pick .choice:has(:disabled) {
@@ -733,10 +864,38 @@ body[data-density="comfortable"] .rows td {
   object-fit: cover;
 }
 
-@media (min-width: 560px) {
-  .form-row.form-row-3 {
-    grid-template-columns: repeat(3, 1fr);
+.photos .text-link {
+  margin-left: calc(var(--space-3) * -1);
+}
+
+.form-group > :is(.notice, .loading) {
+  padding: 0;
+  border: 0;
+}
+
+.form-row-short > .form-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.form-row-short > .form-field input {
+  padding-inline: var(--space-3);
+}
+
+/* Hours and prices are short: side by side on a phone too. */
+@media (min-width: 360px) {
+  .form-row.form-row-short {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .form-row.form-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+/* The window of the team is long: smaller boxes for long texts. They can be pulled larger. */
+.dialog .form-field textarea {
+  min-height: 96px;
 }
 
 /* Nights */
@@ -762,6 +921,11 @@ body[data-density="comfortable"] .rows td {
 
 .night-row h2 {
   font-size: var(--t-sub);
+  overflow-wrap: anywhere;
+}
+
+.night-row-text {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -796,22 +960,22 @@ body[data-density="comfortable"] .rows td {
 
 @media (min-width: 860px) {
   .night-row {
-    grid-template-columns: 160px minmax(0, 1fr) 300px;
+    grid-template-columns: 128px minmax(0, 1fr) 320px;
     align-items: center;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-1) var(--space-5);
   }
 
-  .night-row > img {
+  .night-row > img,
+  .night-row > .night-row-text {
     grid-row: 1 / span 2;
-    height: 120px;
   }
 
-  .night-row-seats {
+  .night-row-seats,
+  .night-row > .row-actions {
     grid-column: 3;
   }
 
   .night-row > .row-actions {
-    grid-column: 2 / -1;
     justify-self: end;
     margin-block: 0;
   }
@@ -820,8 +984,26 @@ body[data-density="comfortable"] .rows td {
 /* Calendar. On a phone it is a list of the days that have a night. */
 .calendar {
   width: 100%;
-  border-collapse: collapse;
+  padding: 0 var(--space-4);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  color: var(--on-glass);
   table-layout: fixed;
+}
+
+/* No line above the first day, and no empty panel under "no night this month". */
+.calendar tbody {
+  overflow: hidden;
+}
+
+@media (max-width: 859px) {
+  .notice + .calendar {
+    display: none;
+  }
 }
 
 .calendar thead {
@@ -843,8 +1025,9 @@ body[data-density="comfortable"] .rows td {
 }
 
 .calendar .has-nights {
-  padding-block: var(--space-4);
+  padding-block: var(--space-3);
   border-top: 1px solid var(--line);
+  margin-top: -1px;
 }
 
 .calendar time {
@@ -864,9 +1047,9 @@ body[data-density="comfortable"] .rows td {
 .calendar-night {
   display: block;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control);
   margin-top: var(--space-2);
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--control-line);
   border-radius: var(--radius-s);
   background: none;
@@ -892,6 +1075,10 @@ body[data-density="comfortable"] .rows td {
 }
 
 @media (min-width: 860px) {
+  .calendar {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+
   .calendar thead {
     position: static;
     display: table-header-group;
@@ -907,7 +1094,7 @@ body[data-density="comfortable"] .rows td {
   }
 
   .calendar th {
-    padding: var(--space-3);
+    padding: var(--space-2);
     color: var(--muted);
     font-size: var(--t-small);
     font-weight: 400;
@@ -917,10 +1104,19 @@ body[data-density="comfortable"] .rows td {
   .calendar td,
   .calendar .has-nights {
     display: table-cell;
-    height: 112px;
+    height: 96px;
     padding: var(--space-2);
-    border: 1px solid var(--line);
+    border: 0 solid var(--line);
+    border-width: 1px 0 0 1px;
     vertical-align: top;
+  }
+
+  .calendar td:first-child {
+    border-left-width: 0;
+  }
+
+  .calendar-night {
+    padding: var(--space-1) var(--space-2);
   }
 
   .calendar time {
@@ -934,6 +1130,7 @@ body[data-density="comfortable"] .rows td {
 
   .calendar [aria-current] {
     box-shadow: inset 0 0 0 2px var(--white);
+    border-radius: var(--radius-s);
   }
 
   .calendar [aria-current] time {
@@ -942,14 +1139,20 @@ body[data-density="comfortable"] .rows td {
   }
 }
 
+@media (min-width: 860px) and (pointer: fine) {
+  .calendar-night {
+    min-height: 28px;
+  }
+}
+
 /* Artists: smaller cards than on the public page, because the team looks for one of many. */
 .cards.office-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: var(--space-4);
 }
 
 .office-cards .photo-card-text {
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
 }
 
 .office-cards .status {
@@ -965,7 +1168,7 @@ body[data-density="comfortable"] .rows td {
 @media (max-width: 559px) {
   .office-cards .photo-card {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
   }
 
   .office-cards .photo-card > img {
@@ -978,20 +1181,20 @@ body[data-density="comfortable"] .rows td {
 /* People to answer */
 .people-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .person-row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-4);
   padding: var(--space-4);
 }
 
 .person-row > img {
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -1003,21 +1206,27 @@ body[data-density="comfortable"] .rows td {
 
 .person-row > .status {
   justify-self: start;
+  grid-column: 2;
 }
 
 .person-row > .button {
-  justify-self: end;
+  justify-self: start;
+  grid-column: 2;
 }
 
 @media (min-width: 640px) {
   .person-row {
-    grid-template-columns: 72px minmax(0, 1fr) auto auto;
+    grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  }
+
+  .person-row > :is(.status, .button) {
+    grid-column: auto;
   }
 }
 
 .photo-full {
   width: 100%;
-  max-height: 60dvh;
+  max-height: 48dvh;
   margin-bottom: var(--space-5);
   border-radius: var(--radius-s);
   object-fit: contain;
@@ -1030,20 +1239,20 @@ body[data-density="comfortable"] .rows td {
 /* Equipment: one wide line for each item. On a phone its parts go under each other. */
 .gear-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .gear-card {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-4);
   padding: var(--space-4);
 }
 
 .gear-photo {
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1097,7 +1306,7 @@ body[data-density="comfortable"] .rows td {
 
 @media (min-width: 860px) {
   .gear-card {
-    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.6fr) 104px;
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.6fr) 104px;
   }
 
   .gear-stock {
@@ -1125,6 +1334,18 @@ body[data-density="comfortable"] .rows td {
 }
 
 /* Settings */
+@media (min-width: 960px) {
+  .settings-panels {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .settings-panels > :first-child {
+    grid-row: 1 / span 2;
+  }
+}
+
 .panel.form {
   align-content: start;
 }
