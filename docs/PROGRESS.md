@@ -397,3 +397,14 @@ Add only. Never delete an older entry.
 - Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
 - Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The nights on them are samples.
 - Next: step 2.11, Reservation saved (`/reservation`), on `feat/new-look`.
+
+## 2026-12-31 13:22 | Step 2.11, Reservation saved in the new look
+- `/reservation` has the new look: one flat grey ticket in two halves, the reference and the details, side by side from 960 px. The two round holes are really cut out: before, they were painted black over the particles. Every text, link and state is kept.
+- The reference is smaller (56 px at most, before 136 px) but is still the largest text. Without a reservation, the page shows a panel like on Nights. Values: `DESIGN.md`, "Reservation saved".
+- Files: `ReservationSaved.jsx` and `ticket.css`. The saved request on `/book-artist` uses the same reference: checked too.
+- Checked in Chrome from 320 to 1920 px, in English and French: with and without a WhatsApp link, WhatsApp blocked, with and without an end time, no reservation, long names, a long reference, the widest possible reference, less motion, keyboard. Lowest text contrast: 9.81 to 1. Nothing is wider than the screen.
+- One real reservation was made in the browser on the local database, from `/reserve/:eventId` to `/reservation`: 2 tickets, right total, seats taken, reference shown. This also closes the open point of step 2.10. The test records were removed, and the database is the same as before.
+- Not tested: a real WhatsApp message (the club has no number yet), Safari, Firefox, a real phone.
+- Tests: 159 frontend tests pass. Lint has no error (14 warnings, as before). The build passes. The backend is not changed.
+- Screenshots: `D:\RAVE LIVE\mockups\new-look-built`, outside Git. The reservations on them are samples.
+- Next: step 2.12, Book an artist (`/book-artist`), on `feat/new-look`.

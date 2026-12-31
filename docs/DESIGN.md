@@ -91,6 +91,13 @@ Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and 
 - A link inside the sentence of a tick box stays on one line on a phone, and its touch area is 45 px high (`forms.css`, for every form).
 - Lowest contrast: 9.81 to 1.
 
+**Reservation saved** (step 2.11, `styles/ticket.css`)
+- One ticket in two halves that touch: the reference, then the details. From 960 px they are side by side and equal, below that one under the other. 24 px inside, 32 px from 800 px.
+- Between them, a dashed line and two round holes of 12 px. The holes are cut out of the panels with a mask, so the particles show through.
+- Reference: 56 px at most, weight 700, 12.5% of the width of its half. It is the largest text of the page, and the widest possible reference stays on one line from 320 px. The panel of a saved artist request has the same one.
+- No reservation in this window: the same panel as on the Nights page.
+- Lowest contrast: 9.81 to 1.
+
 ## The style
 
 - **Glassmorphism, minimalist, professional**, and clearly a techno club.
@@ -285,7 +292,7 @@ Step 2.5, 30 December 2026. Everything above stays true. These parts are new, in
 |---|---|---|
 | Every page | `pages.css` | Title, short introduction, then the content. Empty, loading and error states: one sentence between two lines (`notice`), with a button when there is something to do |
 | Nights, one night | `nights.css` | One link on each card. The page of a night has its photos in a grid, no carousel, beside the form |
-| Reservation saved | `ticket.css` | One glass ticket. The reference is the largest text and stays on one line |
+| Reservation saved | `ticket.css` | One ticket in two halves. The reference is the largest text and stays on one line |
 | Artists | `artists.css` | Photo at the top that fades into black. The request form opens beside the portraits, and above them on a phone |
 | Login, register | `auth.css` | Full photo, one glass panel of 520 px at most: on the right for login, on the left for register |
 | Account | `account.css` | Panels in two columns from 960 px |
