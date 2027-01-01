@@ -29,16 +29,17 @@
   }
 }
 
+/* No glass: every panel is a plain dark grey. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--solid);
+  .site,
+  body > :is(.toast-stack, .question) {
+    --glass: var(--solid);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  .site,
+  body > :is(.toast-stack, .question) {
+    --glass: var(--solid);
   }
 }

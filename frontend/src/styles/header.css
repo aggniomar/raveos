@@ -96,9 +96,13 @@
   top: 72px;
   right: var(--gutter);
   width: min(380px, 100vw - 2 * var(--gutter));
+  --glass-filter: var(--glass-filter-dark);
   padding: var(--space-5);
   border-radius: var(--radius);
-  background: var(--solid);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   color: var(--on-glass);
 }
 

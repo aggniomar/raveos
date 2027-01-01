@@ -453,7 +453,10 @@ body[data-density="comfortable"] .rows td {
   overflow-y: auto;
   border: 0;
   border-radius: var(--radius);
-  background: var(--solid);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   color: var(--on-glass);
 }
 

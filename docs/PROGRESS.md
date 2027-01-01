@@ -588,3 +588,16 @@ Add only. Never delete an older entry.
 - Not checked: French, forms with errors, other browsers (step 4).
 - Screenshots: `D:\RAVE LIVE\mockups\clear-glass`, names that start with `step2`, outside Git.
 - STOP: Omar asked to stop here. Next: step 3, windows, messages, phone menu and dropdowns.
+
+## 2027-01-01 01:37 | Clear glass panels, step 3 of 5: windows, messages, menus and dropdowns
+- Omar asked for step 3. The phone menus already had the new glass since step 1.
+- Changed: windows and questions, short messages, the answer to an artist request, and the open list of a dropdown. Files: `tokens.css`, `glass.css`, `office.css`, `messages.css`, `header.css`, `forms.css`.
+- New value `--glass-filter-dark`: `blur(16px) brightness(0.3)`, for parts that can stand over anything.
+- Dropdowns: glass only with a mouse and in a browser that has `appearance: base-select`. Elsewhere the browser draws its own list, now black. A phone keeps its own list.
+- The plain grey for browsers without blur, or for visitors who ask for less transparency, now covers every panel. Not opened in such a browser.
+- Measured over a pure white page, at 1440 and 390 px, in English: lowest contrast 5.19 to 1 (search window). The two messages were sample ones put in the page.
+- Dropdown tried on `/events` with the mouse and the keyboard (space, arrows, enter, escape): it works. The question before deleting was opened, and nothing was deleted.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes.
+- Not checked: French, Safari, Firefox, a real phone, the dropdown of the equipment picker.
+- Screenshots: `D:\RAVE LIVE\mockups\clear-glass`, names that start with `step3`, outside Git.
+- STOP: Omar asked to stop here. Next: step 4, every page, computer and phone, English and French.

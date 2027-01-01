@@ -41,7 +41,44 @@
 }
 
 .form-field option {
-  background: var(--solid);
+  background: var(--black);
+}
+
+/* With a mouse, where the browser allows it, the open list is glass too. A phone keeps its own list. */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    .form-field select,
+    .form-field select::picker(select) {
+      appearance: base-select;
+    }
+
+    .form-field select::picker-icon {
+      display: none;
+    }
+
+    .form-field select::picker(select) {
+      --glass-filter: var(--glass-filter-dark);
+      margin-block: var(--space-1);
+      padding: var(--space-1);
+      border: 0;
+      border-radius: var(--radius-s);
+      background: var(--glass);
+      box-shadow: var(--glass-edge);
+      backdrop-filter: var(--glass-filter);
+      color: var(--white);
+    }
+
+    .form-field option {
+      min-height: 36px;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-s);
+      background: none;
+    }
+
+    .form-field option:is(:hover, :focus-visible) {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+  }
 }
 
 .form-field textarea {
@@ -76,7 +113,7 @@
 /* Browsers paint filled-in fields light blue. */
 .form-field input:autofill {
   -webkit-text-fill-color: #ffffff;
-  box-shadow: inset 0 0 0 100px var(--solid);
+  box-shadow: inset 0 0 0 100px var(--black);
 }
 
 .form-help,

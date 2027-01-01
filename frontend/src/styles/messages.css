@@ -14,15 +14,18 @@
 
 .toast-popup,
 .question {
-  border: 1px solid var(--white);
   border-radius: var(--radius-s);
-  background: var(--solid);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   color: var(--white);
   font: 500 var(--t-body)/1.45 Inter, "Segoe UI", system-ui, sans-serif;
   animation: fade 180ms ease;
 }
 
 .toast-popup {
+  --glass-filter: var(--glass-filter-dark);
   display: flex;
   align-items: center;
   justify-content: space-between;
