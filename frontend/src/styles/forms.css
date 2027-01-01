@@ -52,6 +52,14 @@
       appearance: base-select;
     }
 
+    /* One line, cut before the arrow when it is too long. */
+    .form-field select {
+      padding-right: 36px;
+      overflow: clip;
+      overflow-clip-margin: content-box;
+      white-space: nowrap;
+    }
+
     .form-field select::picker-icon {
       display: none;
     }
@@ -66,6 +74,7 @@
       box-shadow: var(--glass-edge);
       backdrop-filter: var(--glass-filter);
       color: var(--white);
+      white-space: normal;
     }
 
     .form-field option {

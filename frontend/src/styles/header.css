@@ -202,3 +202,10 @@
     margin-right: auto;
   }
 }
+
+/* An artist has one more link: in French the words need the room. */
+@media (min-width: 960px) {
+  .header-side .text-link {
+    white-space: nowrap;
+  }
+}

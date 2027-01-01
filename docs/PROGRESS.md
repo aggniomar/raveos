@@ -601,3 +601,18 @@ Add only. Never delete an older entry.
 - Not checked: French, Safari, Firefox, a real phone, the dropdown of the equipment picker.
 - Screenshots: `D:\RAVE LIVE\mockups\clear-glass`, names that start with `step3`, outside Git.
 - STOP: Omar asked to stop here. Next: step 4, every page, computer and phone, English and French.
+
+## 2027-01-01 01:49 | Clear glass panels, step 4 of 5: every page
+- Omar asked for step 4. Checked in Chrome: 34 states of the 22 pages, at 1440 and 390 px, in English and French. Sample answers, so the database was not used. Included: empty forms sent with their errors, and the forms of nights, tickets, equipment, artists, artist bookings and users.
+- Looked for: text contrast, a page wider than the screen, text past its panel, grey left over, missing texts, errors in the browser.
+- Lowest text contrast: 6.53 to 1 (sign in, phone, French). Nothing wider than the screen, no grey left, no missing text, no error.
+- Found and corrected, in `forms.css`, `ticket.css` and `header.css`:
+  - a dropdown text on two lines in French, since step 3. It stays on one line now;
+  - a second line along the tear of the saved ticket, since step 1;
+  - the links at the top on two lines for an artist in French, from 960 px. This one is older.
+- The pages these changes touch were checked again, also at 1000 px.
+- Seen and left: with very long names, a price in the list of tickets goes on two lines ("150" and "DH"). Between 800 and 959 px, the links of an artist in French can still take two lines.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes.
+- Not checked: Safari, Firefox, a real phone, the pages as manager or staff, loading and failure messages, the dropdown of the equipment picker.
+- Screenshots: `D:\RAVE LIVE\mockups\clear-glass\all-pages`, outside Git.
+- STOP: Omar asked to stop here. Next: step 5, `DESIGN.md` and the pull request.
