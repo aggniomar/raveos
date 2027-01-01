@@ -1,6 +1,6 @@
 # RaveOS: the plan, step by step
 
-Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Part 2 is done (steps 2.1 to 2.7). On 31 December 2026 Omar asked for a new look: steps 2.8 to 2.29, before Part 3. Next step: the first one of these that is not ticked.**
+Status: **APPROVED by Omar on 30 December 2026. Part 1 is done and approved. Part 2 is done (steps 2.1 to 2.7). On 31 December 2026 Omar asked for a new look: steps 2.8 to 2.29, before Part 3. They are done and merged. Next: Part 3, step 3.1, when Omar says so.**
 Status marks: `[ ]` to do, `[~]` in progress, `[x]` done and checked, `STOP` = wait for Omar.
 
 ## 0. Start here (new chat)
@@ -319,7 +319,7 @@ Omar confirmed this look on 31 December 2026: `DESIGN.md`, part "The new look". 
 ### 2.28 Settings `[x]`
 - `/settings`
 
-### 2.29 Close the new look `[ ]`
+### 2.29 Close the new look `[x]`
 - Steps 2.21 to 2.28 are built, but not yet looked at in a browser: that check is part of this step.
 - Every page once more, from 360 to 1440 px, in both languages: same sizes, same panels, nothing left of the old look. Remove unused styles.
 - Then the second pull request: the back office. Part 3 waits for Omar.

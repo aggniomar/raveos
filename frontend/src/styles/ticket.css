@@ -4,7 +4,9 @@
   padding: var(--space-5);
 }
 
+/* The thin edge goes around the whole ticket, not along the tear. */
 .ticket-main {
+  --glass-edge: inset 1px 0 rgba(255, 255, 255, 0.18), inset -1px 0 rgba(255, 255, 255, 0.18), inset 0 1px rgba(255, 255, 255, 0.18);
   display: grid;
   align-content: center;
   gap: var(--space-5);
@@ -15,6 +17,7 @@
 }
 
 .ticket-facts {
+  --glass-edge: inset 1px 0 rgba(255, 255, 255, 0.18), inset -1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px rgba(255, 255, 255, 0.18);
   border-top: 1px dashed var(--control-line);
   border-radius: 0 0 var(--radius) var(--radius);
   --cut:
@@ -68,6 +71,7 @@
   }
 
   .ticket-main {
+    --glass-edge: inset 1px 0 rgba(255, 255, 255, 0.18), inset 0 1px rgba(255, 255, 255, 0.18), inset 0 -1px rgba(255, 255, 255, 0.18);
     border-radius: var(--radius) 0 0 var(--radius);
     --cut:
       radial-gradient(circle at 100% 0, transparent 12px, #000 12.5px) top / 100% 51% no-repeat,
@@ -75,6 +79,7 @@
   }
 
   .ticket-facts {
+    --glass-edge: inset -1px 0 rgba(255, 255, 255, 0.18), inset 0 1px rgba(255, 255, 255, 0.18), inset 0 -1px rgba(255, 255, 255, 0.18);
     border-top: 0;
     border-left: 1px dashed var(--control-line);
     border-radius: 0 var(--radius) var(--radius) 0;

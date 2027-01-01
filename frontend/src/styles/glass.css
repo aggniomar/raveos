@@ -1,10 +1,17 @@
-/* A flat grey panel: no border, no shine. */
+/* A clear dark panel with a thin light edge. The edge is a shadow, so it takes no space. */
 .glass {
   border-radius: var(--radius);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--on-glass);
+}
+
+/* Over the bright lights of a photo, the glass is darker so the text stays readable. */
+.hero,
+.auth {
+  --glass-filter: blur(16px) brightness(0.36);
 }
 
 /* The space inside a panel that holds a form or a text. */
@@ -22,16 +29,17 @@
   }
 }
 
+/* No glass: every panel is a plain dark grey. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--solid);
+  .site,
+  body > :is(.toast-stack, .question) {
+    --glass: var(--solid);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  .site,
+  body > :is(.toast-stack, .question) {
+    --glass: var(--solid);
   }
 }
