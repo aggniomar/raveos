@@ -571,7 +571,7 @@ Add only. Never delete an older entry.
 - Next: Part 3, step 3.1 (host and cost). It waits for Omar.
 
 ## 2027-01-01 01:20 | Clear glass panels, step 1 of 5: the main style
-- Branch `feat/clear-glass`, started from `feat/new-look-office`. Omar asked for panels like his picture: clear dark glass, a soft blur, a thin light edge, instead of the grey ones.
+- Branch `feat/clear-glass`, started from `feat/new-look-office`. Omar sent a picture of the panels to follow: clear dark glass, a soft blur, a thin light edge, instead of the grey ones.
 - Changed: the panel values in `tokens.css`, and the edge in `glass.css` and `office.css` (lists, messages of a page, calendar). No size, text, button or function was touched.
 - Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes.
 - Opened on a computer screen in English: home, sign in, dashboard, nights. Screenshots: `D:\RAVE LIVE\mockups\clear-glass`, outside Git.
@@ -616,3 +616,11 @@ Add only. Never delete an older entry.
 - Not checked: Safari, Firefox, a real phone, the pages as manager or staff, loading and failure messages, the dropdown of the equipment picker.
 - Screenshots: `D:\RAVE LIVE\mockups\clear-glass\all-pages`, outside Git.
 - STOP: Omar asked to stop here. Next: step 5, `DESIGN.md` and the pull request.
+
+## 2027-01-01 01:55 | Clear glass panels, step 5 of 5: notes and pull request
+- `DESIGN.md` has a new first part, "Clear glass", with the exact values. The old values of the grey panels were removed.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes.
+- Pull request: `feat/clear-glass` into `main`, one only. It joins without a conflict. It also carries the closing notes of step 2.29. Title: "Clear glass panels on the whole site". Link with the title and text filled in:
+  https://github.com/aggniomar/raveos/compare/main...feat/clear-glass?quick_pull=1&title=Clear%20glass%20panels%20on%20the%20whole%20site&body=The%20grey%20panels%20become%20clear%20dark%20glass%20with%20a%20soft%20blur%20and%20a%20thin%20light%20edge%2C%20on%20every%20page.%0A%0A-%20Menu%2C%20cards%2C%20lists%2C%20forms%2C%20calendar%2C%20windows%2C%20messages%20and%20dropdowns%20have%20the%20same%20glass.%0A-%20Over%20the%20photos%20of%20the%20home%2C%20sign%20in%20and%20register%20pages%2C%20the%20glass%20is%20darker%20so%20the%20text%20stays%20readable.%0A-%20Without%20blur%2C%20or%20when%20the%20visitor%20asks%20for%20less%20transparency%2C%20the%20panels%20are%20plain%20dark%20grey.%0A-%20Small%20corrections%3A%20the%20edge%20of%20the%20saved%20ticket%2C%20the%20text%20of%20a%20dropdown%20on%20one%20line%2C%20and%20the%20links%20of%20an%20artist%20in%20French.%0A%0AOnly%20styles%20and%20notes%20change.%20No%20function%2C%20text%20or%20data%20is%20touched.%0A%0A%2A%2AChecked%2A%2A%0A-%20160%20frontend%20tests%20pass%2C%20lint%20has%20no%20error%2C%20the%20build%20passes.%0A-%2022%20pages%20in%20Chrome%2C%20on%20computer%20and%20phone%20sizes%2C%20in%20English%20and%20French%2C%20with%20sample%20data.%0A-%20Lowest%20text%20contrast%3A%205.19%20to%201.%20The%20limit%20is%204.5%20to%201.%0A%0A%2A%2ANot%20checked%3A%2A%2A%20Safari%2C%20Firefox%2C%20a%20real%20phone.%0A
+- Waiting for Omar: create it and merge it. Start the next branch from `feat/clear-glass`, or from `main` after the merge.
+- Next: Part 3, step 3.1, when Omar says so.

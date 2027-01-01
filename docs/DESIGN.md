@@ -3,6 +3,25 @@
 Omar approved this style on 30 December 2026: "We're keeping it that way." It applies to every page of Part 2.
 The 22 mockups are in `D:\RAVE LIVE\mockups` (outside Git). Start with `overview-public.jpg` and `overview-back-office.jpg`.
 
+## Clear glass (1 January 2027)
+
+Omar sent a picture of the panels to follow: clear dark glass, a soft blur of what is behind, a thin light edge, white text. They replace the grey panels on the whole site. **This part wins over everything below where they differ.** Sizes, texts, buttons and photos stay as they are.
+
+| Name | Value | Use |
+|---|---|---|
+| `--glass` | Gradient at 165 degrees: white 13%, 3% in the middle, 5% at the end | A faint light from the top, then almost clear |
+| `--glass-edge` | Inner shadow of 1 px, white at 18% | The thin edge. It takes no space |
+| `--glass-filter` | `blur(16px) brightness(0.7)` | Every panel |
+| `--glass-filter` inside `.hero` and `.auth` | `blur(16px) brightness(0.36)` | Panels over a photo with bright lights |
+| `--glass-filter-dark` | `blur(16px) brightness(0.3)` | Parts that can stand over anything: short messages, the answer to an artist request, the open list of a dropdown |
+| `--solid` | `#2a2a2a` | Every panel when the browser has no blur, or when the visitor asks for less transparency |
+
+- Windows and questions are glass too, over a page darkened with black at 75%.
+- Saved ticket: the edge goes around the whole ticket, not along the tear.
+- Dropdown: the open list is glass with a mouse, in a browser that has `appearance: base-select`. Elsewhere the browser draws its own list, in black. The chosen text stays on one line.
+- The blur hides the small particles behind a panel. They show around it.
+- Lowest text contrast: 5.19 to 1 over a completely white page (search window), 5.43 to 1 on the real pages (register). The limit is still 4.5 to 1. If one value changes, measure again.
+
 ## The new look (31 December 2026)
 
 Omar confirmed this look on 31 December 2026, for the whole site. **This part wins over everything below where they differ.** What it does not mention stays as it is below.
@@ -13,7 +32,7 @@ What Omar said: the old sizes were far too large, the grey boxes too heavy, the 
 | Part | Rule |
 |---|---|
 | Background | Black, `#050505`, with fine grey particles that fall slowly like snow. Different sizes, a few larger and out of focus. Discreet: they never make a text harder to read |
-| Panels | Flat, lighter grey, see-through, soft blur of what is behind. No bright edge, no reflection, no bevel, no outline. Corners about 16 px |
+| Panels | Clear dark glass with a thin light edge: see "Clear glass" above. Corners about 16 px |
 | Header | No box, no border, no line: small words directly on the page. A soft black fade behind them keeps them readable when the page moves under them |
 | Sizes | Everything smaller, with more empty space. Starting values: name of the club 32 to 56 px, title of a part 24 to 36 px, small titles 17 to 20 px, text 15 px, labels 13 px, buttons 40 px high |
 | Smallest sizes | On a phone, touch areas stay 44 px and the text in a form field stays 16 px |
@@ -33,16 +52,12 @@ Step 2.8, 31 December 2026. They are in `frontend/src/styles`, mostly in `tokens
 
 | Name | Value | Use |
 |---|---|---|
-| `--glass` | White at 24% | The grey of a panel. Flat: no border, no shine |
-| `--glass-filter` | `blur(18px) brightness(0.25)` | Softens and darkens what is behind a panel |
+| `--glass`, `--glass-edge`, `--glass-filter`, `--solid` | See "Clear glass" above | Panels |
 | `--on-glass` | `#f5f5f5` | Text on a panel. Titles are white |
-| `--solid` | `#2a2a2a` | Windows, messages, and panels when there is no blur |
 | `--photo` | `grayscale(1) brightness(0.8) contrast(1.5)` | Every photo |
 | `--radius`, `--radius-s` | 16 px, 10 px | Panels; photos and fields |
 
 Black, white, `--muted`, `--line`, `--control-line` and `--field` stay as they were. `--glass-line`, `--glass-tint` and `--glass-dark` are gone.
-
-Over a completely white photo, `--on-glass` keeps 4.67 to 1, white 5.1 to 1 and an example text in a field 4.54 to 1. If one value changes, calculate again.
 
 **Sizes**
 
@@ -314,7 +329,7 @@ Inter, with its large-size shapes (`opsz` 14 to 32). Weights 400, 500 and 600.
 
 - Signed in, the header shows My account (Back office for staff) and Sign out in place of Sign in.
 - Sold out or not on sale: the words take the place of the price, and only See all nights stays.
-- The team's answer to an artist request: a panel under the header, `--solid` background, title in `--t-sub`, 48 px close button.
+- The team's answer to an artist request: a panel under the header, clear glass, title in `--t-sub`, 48 px close button.
 
 ## Forms and cards, exactly
 
@@ -379,7 +394,7 @@ Step 2.5, 30 December 2026. Everything above stays true. These parts are new, in
 | Login, register | `auth.css` | Full photo, one glass panel of 520 px at most: on the right for login, on the left for register |
 | Account | `account.css` | Panels in two columns from 960 px |
 | Privacy policy | `policy.css` | Text 820 px wide at most, with the list of its parts beside it from 960 px |
-| Messages and questions | `messages.css` | `--solid` background. The safe answer has the focus, and Escape closes |
+| Messages and questions | `messages.css` | Clear glass. The safe answer has the focus, and Escape closes |
 
 ## The back office, as built
 
@@ -392,7 +407,7 @@ Step 2.6, 30 December 2026. The same black, glass, white and Inter. These parts 
 | Figures | `figures` | Label, number, one line of help. Sizes: "The new look" |
 | Table | `rows` | Under 860 px each row becomes a block, with the name of each value on the left. Actions are underlined words |
 | Status | `status`, `status-strong` | Outlined. White only when someone must do something |
-| Window | `dialog` | `--solid`, 640 px at most. Closed with Escape, Close, or a click beside it |
+| Window | `dialog` | Clear glass, 640 px at most. Closed with Escape, Close, or a click beside it |
 | Charts | `month-bars`, `line-bars`, `meter` | White on grey, with every number written |
 | Night, equipment, artist, application | `night-row`, `gear-card`, `office-cards`, `person-row` | A small photo with the facts beside it, so many fit on one screen |
 | Calendar | `calendar` | A month in a grid. On a phone, a list of the days that have a night |
