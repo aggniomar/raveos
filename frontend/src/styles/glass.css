@@ -8,6 +8,12 @@
   color: var(--on-glass);
 }
 
+/* Over the bright lights of a photo, the glass is darker so the text stays readable. */
+.hero,
+.auth {
+  --glass-filter: blur(16px) brightness(0.36);
+}
+
 /* The space inside a panel that holds a form or a text. */
 .glass-box {
   padding: var(--space-5);

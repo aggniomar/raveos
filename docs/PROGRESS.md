@@ -578,3 +578,13 @@ Add only. Never delete an older entry.
 - Not done yet: contrast is not measured, phone and French are not checked. The values in `DESIGN.md` are still the old ones (step 5).
 - With this blur, the small particles do not show through a panel.
 - STOP: Omar looks at the screenshots. Next: step 2, the panels over photos. Then 3, windows, messages and menus. 4, every page. 5, notes and pull request.
+
+## 2027-01-01 01:31 | Clear glass panels, step 2 of 5: the panels over photos
+- Omar saw step 1 and asked for step 2.
+- Before: text went down to 2.08 to 1 on register, 2.49 on sign in and 3.04 on the first screen of the front page with a long night.
+- Changed: one rule in `glass.css`. Inside `.hero` and `.auth`, what is behind the glass is darker: `blur(16px) brightness(0.36)`. The artist panel of the front page was already fine (7.5 to 1) and stays as it was.
+- Measured on the brightest point inside each panel, in English, at 320, 390, 768, 1024, 1440 and 1920 px: lowest contrast 5.43 to 1 (register). The long night is a panel made larger for the test, not a real night.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes.
+- Not checked: French, forms with errors, other browsers (step 4).
+- Screenshots: `D:\RAVE LIVE\mockups\clear-glass`, names that start with `step2`, outside Git.
+- STOP: Omar asked to stop here. Next: step 3, windows, messages, phone menu and dropdowns.
