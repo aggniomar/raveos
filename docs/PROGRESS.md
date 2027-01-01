@@ -569,3 +569,12 @@ Add only. Never delete an older entry.
 - Omar closed Part 2. The pages of 2.21 to 2.28 have no recorded browser check here (contrast, keyboard, phone, French): anything found later is a small fix.
 - This entry is on `feat/new-look-office`, after the merge. Start the next branch from it, so it goes along with the next pull request.
 - Next: Part 3, step 3.1 (host and cost). It waits for Omar.
+
+## 2027-01-01 01:20 | Clear glass panels, step 1 of 5: the main style
+- Branch `feat/clear-glass`, started from `feat/new-look-office`. Omar asked for panels like his picture: clear dark glass, a soft blur, a thin light edge, instead of the grey ones.
+- Changed: the panel values in `tokens.css`, and the edge in `glass.css` and `office.css` (lists, messages of a page, calendar). No size, text, button or function was touched.
+- Tests: 160 frontend tests pass. Lint has no error (14 warnings, as before). The build passes.
+- Opened on a computer screen in English: home, sign in, dashboard, nights. Screenshots: `D:\RAVE LIVE\mockups\clear-glass`, outside Git.
+- Not done yet: contrast is not measured, phone and French are not checked. The values in `DESIGN.md` are still the old ones (step 5).
+- With this blur, the small particles do not show through a panel.
+- STOP: Omar looks at the screenshots. Next: step 2, the panels over photos. Then 3, windows, messages and menus. 4, every page. 5, notes and pull request.

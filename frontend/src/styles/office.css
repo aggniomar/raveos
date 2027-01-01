@@ -256,6 +256,7 @@
   border-spacing: 0;
   border-radius: var(--radius);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--on-glass);
@@ -438,6 +439,7 @@ body[data-density="comfortable"] .rows td {
   border: 0;
   border-radius: var(--radius);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
 }
@@ -989,6 +991,7 @@ body[data-density="comfortable"] .rows td {
   border-spacing: 0;
   border-radius: var(--radius);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--on-glass);

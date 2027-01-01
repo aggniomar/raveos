@@ -11,9 +11,10 @@ body > :is(.toast-stack, .question) {
   --line: rgba(255, 255, 255, 0.16);
   --control-line: rgba(255, 255, 255, 0.55);
 
-  /* The filter darkens what is behind, so the text stays readable over a white photo. */
-  --glass: rgba(255, 255, 255, 0.24);
-  --glass-filter: blur(18px) brightness(0.25);
+  /* Clear dark glass: a faint light from the top, a thin edge, and a soft blur of what is behind. */
+  --glass: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.05));
+  --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  --glass-filter: blur(16px) brightness(0.7);
   --field: rgba(5, 5, 5, 0.35);
 
   --photo: grayscale(1) brightness(0.8) contrast(1.5);

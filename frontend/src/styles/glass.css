@@ -1,7 +1,8 @@
-/* A flat grey panel: no border, no shine. */
+/* A clear dark panel with a thin light edge. The edge is a shadow, so it takes no space. */
 .glass {
   border-radius: var(--radius);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--on-glass);
